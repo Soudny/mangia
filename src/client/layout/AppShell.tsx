@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Suspense } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useT, type MessageKey } from '../i18n/i18n';
+import { useNewOrderCount } from '../features/menus/api';
 import { authClient } from '../lib/auth-client';
 import { Spinner } from '../ui/Field';
 import { navItems } from './nav';
@@ -32,7 +33,7 @@ export function AppShell() {
         <div className="px-5 py-5 text-xl font-bold tracking-tight text-accent">{t('app.name')}</div>
         <nav className="flex-1 space-y-0.5 px-3">
           {navItems.map((item) => (
-            <NavItem key={item.to} to={item.to} label={item.label} end={item.end} />
+            <NavItem key={item.to} to={item.to} label={item.label} end={item.end} badge={item.badge} />
           ))}
         </nav>
         <div className="space-y-2 border-t border-line px-5 py-4 text-sm">
@@ -53,7 +54,7 @@ export function AppShell() {
       </header>
       <nav className="flex gap-1 overflow-x-auto border-b border-line bg-surface px-2 py-1.5 md:hidden">
         {navItems.map((item) => (
-          <NavItem key={item.to} to={item.to} label={item.label} end={item.end} compact />
+          <NavItem key={item.to} to={item.to} label={item.label} end={item.end} badge={item.badge} compact />
         ))}
       </nav>
 
@@ -68,7 +69,19 @@ export function AppShell() {
   );
 }
 
-function NavItem({ to, label, end, compact }: { to: string; label: MessageKey; end?: boolean; compact?: boolean }) {
+function NavItem({
+  to,
+  label,
+  end,
+  compact,
+  badge,
+}: {
+  to: string;
+  label: MessageKey;
+  end?: boolean;
+  compact?: boolean;
+  badge?: 'orders';
+}) {
   const t = useT();
   return (
     <NavLink
@@ -83,6 +96,14 @@ function NavItem({ to, label, end, compact }: { to: string; label: MessageKey; e
       }
     >
       <span>{t(label)}</span>
+      {badge === 'orders' && <OrdersBadge />}
     </NavLink>
   );
+}
+
+function OrdersBadge() {
+  const count = useNewOrderCount();
+  const n = count.data?.new ?? 0;
+  if (n === 0) return null;
+  return <span className="num rounded-full bg-tag px-1.5 text-xs font-semibold leading-5 text-tag-ink">{n}</span>;
 }

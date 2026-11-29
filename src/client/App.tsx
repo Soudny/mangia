@@ -17,6 +17,7 @@ const queryClient = new QueryClient({
 // Every page is lazy so each route only downloads what it needs
 // (guests opening /m/<slug> never load the cookbook).
 const router = createBrowserRouter([
+  { path: '/m/:slug', lazy: async () => ({ Component: (await import('./pages/PublicMenuPage')).PublicMenuPage }) },
   { path: '/login', lazy: async () => ({ Component: (await import('./pages/LoginPage')).LoginPage }) },
   {
     path: '/forgot-password',
@@ -35,6 +36,9 @@ const router = createBrowserRouter([
       { path: 'ingredients', lazy: async () => ({ Component: (await import('./pages/IngredientsPage')).IngredientsPage }) },
       { path: 'lab', lazy: async () => ({ Component: (await import('./pages/LabPage')).LabPage }) },
       { path: 'lab/:dishId', lazy: async () => ({ Component: (await import('./pages/DishLabPage')).DishLabPage }) },
+      { path: 'menus', lazy: async () => ({ Component: (await import('./pages/MenusPage')).MenusPage }) },
+      { path: 'menus/:id', lazy: async () => ({ Component: (await import('./pages/MenuPage')).MenuPage }) },
+      { path: 'orders', lazy: async () => ({ Component: (await import('./pages/OrdersPage')).OrdersPage }) },
       { path: 'prices', lazy: async () => ({ Component: (await import('./pages/PricesPage')).PricesPage }) },
       { path: 'stores', lazy: async () => ({ Component: (await import('./pages/StoresPage')).StoresPage }) },
     ],

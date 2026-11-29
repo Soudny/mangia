@@ -30,6 +30,7 @@ const FRIENDLY_TABLES: Record<string, string> = {
   menus: 'a menu',
   menu_sections: 'a menu section',
   menu_items: 'a menu',
+  guest_order_items: 'an order',
   guest_orders: 'an order',
   pantry_items: 'the pantry',
 };

@@ -268,3 +268,83 @@ export const matchups = pgTable(
     check('matchups_distinct_ck', sql`${t.cookLogAId} <> ${t.cookLogBId}`),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Menus and guest orders
+// ---------------------------------------------------------------------------
+
+export const ORDER_STATUSES = ['new', 'seen', 'done'] as const;
+
+export const menus = pgTable(
+  'menus',
+  {
+    id: id(),
+    userId: ownerId(),
+    name: text('name').notNull(),
+    description: text('description'),
+    publicSlug: text('public_slug').notNull().unique(),
+    isPublic: boolean('is_public').notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [index('menus_user_idx').on(t.userId)],
+);
+
+export const menuSections = pgTable(
+  'menu_sections',
+  {
+    id: id(),
+    menuId: integer('menu_id')
+      .notNull()
+      .references(() => menus.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    position: integer('position').notNull(),
+  },
+  (t) => [index('menu_sections_menu_idx').on(t.menuId)],
+);
+
+export const menuItems = pgTable(
+  'menu_items',
+  {
+    menuId: integer('menu_id')
+      .notNull()
+      .references(() => menus.id, { onDelete: 'cascade' }),
+    sectionId: integer('section_id').references(() => menuSections.id, { onDelete: 'set null' }),
+    dishId: integer('dish_id')
+      .notNull()
+      .references(() => dishes.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.menuId, t.dishId] }), index('menu_items_dish_idx').on(t.dishId)],
+);
+
+export const guestOrders = pgTable(
+  'guest_orders',
+  {
+    id: id(),
+    menuId: integer('menu_id')
+      .notNull()
+      .references(() => menus.id, { onDelete: 'cascade' }),
+    guestName: text('guest_name').notNull(),
+    note: text('note'),
+    status: text('status', { enum: ORDER_STATUSES }).notNull().default('new'),
+    ...timestamps,
+  },
+  (t) => [
+    index('guest_orders_menu_idx').on(t.menuId, t.status),
+    check('guest_orders_status_ck', sql`${t.status} in ('new', 'seen', 'done')`),
+  ],
+);
+
+export const guestOrderItems = pgTable(
+  'guest_order_items',
+  {
+    id: id(),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => guestOrders.id, { onDelete: 'cascade' }),
+    dishId: integer('dish_id').references(() => dishes.id, { onDelete: 'set null' }),
+    /** Snapshot: the order still reads right after the dish is renamed or deleted. */
+    dishName: text('dish_name').notNull(),
+  },
+  (t) => [index('guest_order_items_order_idx').on(t.orderId)],
+);
