@@ -1,7 +1,9 @@
 import { Controller, Get, Module } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
+import { Public } from '../auth/session.js';
 import { GetHealthHandler, GetHealthQuery } from './health.queries.js';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly queryBus: QueryBus) {}
