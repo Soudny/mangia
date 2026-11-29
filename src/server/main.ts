@@ -16,7 +16,8 @@ async function bootstrap(): Promise<void> {
   app.useBodyParser('json', { limit: '1mb' });
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
-  app.set('trust proxy', 'loopback');
+  const trust = config.env.TRUST_PROXY;
+  app.set('trust proxy', /^\d+$/.test(trust) ? Number(trust) : trust === 'true' ? true : trust === 'false' ? false : trust);
   await app.listen(config.env.PORT);
   new Logger('Mangia').log(`Listening on http://localhost:${config.env.PORT}`);
 }

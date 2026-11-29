@@ -12,6 +12,8 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.string().url().default('http://localhost:5173'),
   GOOGLE_CLIENT_ID: optionalString,
   GOOGLE_CLIENT_SECRET: optionalString,
+  /** Express "trust proxy" setting, so guest-order throttling sees real client IPs behind a proxy. */
+  TRUST_PROXY: z.preprocess(emptyToUndefined, z.string().default('loopback')),
   CIJENE_API_URL: z.preprocess(emptyToUndefined, z.string().url().default('https://api.cijene.dev')),
   /** Without a key the app runs, but price features answer "price lookup is not set up". */
   CIJENE_API_KEY: optionalString,
