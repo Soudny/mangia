@@ -18,7 +18,7 @@ export function DishPage() {
   const [params, setParams] = useSearchParams();
 
   if (dish.isPending) return <Spinner label={t('common.loading')} />;
-  if (dish.isError) return <Alert>{errorMessage(dish.error, t('common.somethingWrong'))}</Alert>;
+  if (dish.isError) return <Alert>{errorMessage(dish.error, t)}</Alert>;
 
   const requested = Number(params.get('v'));
   const versionId = dish.data.versions.some((v) => v.id === requested) ? requested : (dish.data.mainVersionId ?? dish.data.versions[0]?.id ?? null);
@@ -52,7 +52,7 @@ function DishHeader({ dish }: { dish: DishDetail }) {
       await update.mutateAsync({ id: dish.id, patch: { name: values.name, description: values.description } });
       setEditing(false);
     } catch (err) {
-      setError(errorMessage(err, t('common.somethingWrong')));
+      setError(errorMessage(err, t));
     }
   };
 
@@ -62,7 +62,7 @@ function DishHeader({ dish }: { dish: DishDetail }) {
       await remove.mutateAsync(dish.id);
       navigate(dish.kind === 'component' ? '/dishes?kind=component' : '/dishes', { replace: true });
     } catch (err) {
-      setError(errorMessage(err, t('common.somethingWrong')));
+      setError(errorMessage(err, t));
     }
   };
 
@@ -169,7 +169,7 @@ function VersionEditor({ versionId, dish, onSelect }: { versionId: number; dish:
   const t = useT();
   const version = useVersion(versionId);
   if (version.isPending) return <Spinner label={t('common.loading')} />;
-  if (version.isError) return <Alert>{errorMessage(version.error, t('common.somethingWrong'))}</Alert>;
+  if (version.isError) return <Alert>{errorMessage(version.error, t)}</Alert>;
   return <VersionForm version={version.data} dish={dish} onSelect={onSelect} />;
 }
 
@@ -194,7 +194,7 @@ function VersionForm({ version, dish, onSelect }: { version: VersionDetail; dish
     setDirty(true);
   };
 
-  const fail = (err: unknown) => setMessage({ kind: 'error', text: errorMessage(err, t('common.somethingWrong')) });
+  const fail = (err: unknown) => setMessage({ kind: 'error', text: errorMessage(err, t) });
 
   async function save() {
     const converted = fromDrafts(lines);

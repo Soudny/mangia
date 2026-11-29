@@ -66,7 +66,7 @@ function AddIngredientForm() {
       await create.mutateAsync(result.data);
       setValues({ name: '', category: values.category, isStaple: false });
     } catch (err) {
-      setError(errorMessage(err, t('common.somethingWrong')));
+      setError(errorMessage(err, t));
     }
   }
 
@@ -125,7 +125,7 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
       await fn();
       return true;
     } catch (err) {
-      setError(errorMessage(err, t('common.somethingWrong')));
+      setError(errorMessage(err, t));
       return false;
     }
   };
@@ -231,7 +231,7 @@ function LinkProductDialog({ ingredient, onClose }: { ingredient: Ingredient; on
             await link.mutateAsync({ id: ingredient.id, product: { ean: p.ean, label: productLabel(p).slice(0, 200) } });
             onClose();
           } catch (err) {
-            setError(errorMessage(err, t('common.somethingWrong')));
+            setError(errorMessage(err, t));
           }
         }}
       />

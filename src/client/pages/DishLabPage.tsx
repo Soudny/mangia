@@ -20,7 +20,7 @@ export function DishLabPage() {
   const [logging, setLogging] = useState(false);
 
   if (lab.isPending) return <Spinner label={t('common.loading')} />;
-  if (lab.isError) return <Alert>{errorMessage(lab.error, t('common.somethingWrong'))}</Alert>;
+  if (lab.isError) return <Alert>{errorMessage(lab.error, t)}</Alert>;
   const { cookLogs, matchups, records } = lab.data;
   const byId = new Map(cookLogs.map((l) => [l.id, l]));
 
@@ -151,7 +151,7 @@ function MatchupForm({ cookLogs }: { cookLogs: CookLog[] }) {
       setCriteria([]);
       setNotes('');
     } catch (err) {
-      setError(errorMessage(err, t('common.somethingWrong')));
+      setError(errorMessage(err, t));
     }
   }
 

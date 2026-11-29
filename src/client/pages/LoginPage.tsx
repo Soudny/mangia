@@ -50,7 +50,16 @@ export function LoginPage() {
         : await authClient.signUp.email(signUpSchema.parse(values));
     setBusy(false);
     if (res.error) {
-      setFormError(res.error.status === 401 ? t('auth.invalidCredentials') : (res.error.message ?? t('common.somethingWrong')));
+      const code = (res.error as { code?: string }).code ?? '';
+      setFormError(
+        res.error.status === 401
+          ? t('auth.invalidCredentials')
+          : code.startsWith('USER_ALREADY_EXISTS')
+            ? t('serverErrors.userExists')
+            : code === 'PASSWORD_TOO_SHORT'
+              ? t('auth.passwordTooShort')
+              : t('common.somethingWrong'),
+      );
       return;
     }
     navigate(next, { replace: true });

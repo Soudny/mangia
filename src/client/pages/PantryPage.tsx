@@ -54,7 +54,7 @@ export function PantryPage() {
       setDirty(false);
       setMessage({ kind: 'success', text: t('pantry.saved') });
     } catch (err) {
-      setMessage({ kind: 'error', text: errorMessage(err, t('common.somethingWrong')) });
+      setMessage({ kind: 'error', text: errorMessage(err, t) });
     }
   }
 

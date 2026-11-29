@@ -85,7 +85,7 @@ function NewDishForm({ kind }: { kind: DishKind }) {
       const { id } = await create.mutateAsync(result.data);
       navigate(`/dishes/${id}`);
     } catch (err) {
-      setError(errorMessage(err, t('common.somethingWrong')));
+      setError(errorMessage(err, t));
     }
   }
 

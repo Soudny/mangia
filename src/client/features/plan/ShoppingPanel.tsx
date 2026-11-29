@@ -56,7 +56,7 @@ export function ShoppingPanel({ dishIds }: { dishIds: number[] }) {
           </div>
           <p className="text-xs text-ink-soft">{t('shop.visitCostHelp')}</p>
           {plan.isPending && <Spinner />}
-          {plan.isError && <Alert>{errorMessage(plan.error, t('common.somethingWrong'))}</Alert>}
+          {plan.isError && <Alert>{errorMessage(plan.error, t)}</Alert>}
           {plan.data && <PlanResult result={plan.data} />}
         </>
       )}

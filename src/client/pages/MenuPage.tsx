@@ -30,7 +30,7 @@ export function MenuPage() {
   const menuId = Number(useParams().id);
   const menu = useMenu(menuId);
   if (menu.isPending) return <Spinner label={t('common.loading')} />;
-  if (menu.isError) return <Alert>{errorMessage(menu.error, t('common.somethingWrong'))}</Alert>;
+  if (menu.isError) return <Alert>{errorMessage(menu.error, t)}</Alert>;
   return <MenuEditor menu={menu.data} />;
 }
 
@@ -96,7 +96,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
       setDirty(false);
       setMessage({ kind: 'success', text: t('menus.saved') });
     } catch (err) {
-      setMessage({ kind: 'error', text: errorMessage(err, t('common.somethingWrong')) });
+      setMessage({ kind: 'error', text: errorMessage(err, t) });
     }
   }
 

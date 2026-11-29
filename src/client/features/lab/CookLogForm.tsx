@@ -63,7 +63,7 @@ export function CookLogForm({ fixedDishId, onDone }: { fixedDishId?: number; onD
       setMessage({ kind: 'success', text: t('lab.logged') });
       onDone?.(dishId);
     } catch (err) {
-      setMessage({ kind: 'error', text: errorMessage(err, t('common.somethingWrong')) });
+      setMessage({ kind: 'error', text: errorMessage(err, t) });
     }
   }
 

@@ -56,7 +56,7 @@ export function CookPage() {
           {suggestions.isPending ? (
             <Spinner label={t('common.loading')} />
           ) : suggestions.isError ? (
-            <Alert>{errorMessage(suggestions.error, t('common.somethingWrong'))}</Alert>
+            <Alert>{errorMessage(suggestions.error, t)}</Alert>
           ) : (
             <>
               {suggestions.data.hints.length > 0 && (
@@ -149,7 +149,7 @@ function MenuSuggester({ menuId, onSelect }: { menuId?: number; onSelect: (ids: 
           {t('cook.suggest')}
         </button>
       </div>
-      {suggest.isError && <Alert>{errorMessage(suggest.error, t('common.somethingWrong'))}</Alert>}
+      {suggest.isError && <Alert>{errorMessage(suggest.error, t)}</Alert>}
       {suggest.data && (
         <div className="space-y-2 text-sm">
           <ol className="list-decimal space-y-1 pl-5">

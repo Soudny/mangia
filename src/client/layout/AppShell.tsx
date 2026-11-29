@@ -5,6 +5,7 @@ import { useT, type MessageKey } from '../i18n/i18n';
 import { useNewOrderCount } from '../features/menus/api';
 import { authClient } from '../lib/auth-client';
 import { Spinner } from '../ui/Field';
+import { LanguageSwitch } from '../ui/LanguageSwitch';
 import { navItems } from './nav';
 
 /** Signed-in layout: navigation plus the current page. Redirects to /login without a session. */
@@ -40,17 +41,23 @@ export function AppShell() {
           <div className="truncate text-ink-soft" title={session.data.user.email}>
             {session.data.user.name}
           </div>
-          <button type="button" className="text-ink-soft hover:text-ink" onClick={signOut}>
-            {t('nav.signOut')}
-          </button>
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" className="text-ink-soft hover:text-ink" onClick={signOut}>
+              {t('nav.signOut')}
+            </button>
+            <LanguageSwitch />
+          </div>
         </div>
       </aside>
 
       <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
         <span className="text-lg font-bold text-accent">{t('app.name')}</span>
-        <button type="button" className="text-sm text-ink-soft" onClick={signOut}>
-          {t('nav.signOut')}
-        </button>
+        <div className="flex items-center gap-3">
+          <LanguageSwitch />
+          <button type="button" className="text-sm text-ink-soft" onClick={signOut}>
+            {t('nav.signOut')}
+          </button>
+        </div>
       </header>
       <nav className="flex gap-1 overflow-x-auto border-b border-line bg-surface px-2 py-1.5 md:hidden">
         {navItems.map((item) => (

@@ -24,7 +24,7 @@ export function MenusPage() {
       const { id } = await create.mutateAsync(result.data);
       navigate(`/menus/${id}`);
     } catch (err) {
-      setError(errorMessage(err, t('common.somethingWrong')));
+      setError(errorMessage(err, t));
     }
   }
 

@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { en, type Messages } from './messages/en';
+import { hr } from './messages/hr';
 
 export type Lang = 'en' | 'hr';
 export const LANGS: Lang[] = ['hr', 'en'];
 
-const catalogs: Record<Lang, Messages> = { en, hr: en };
+const catalogs: Record<Lang, Messages> = { en, hr };
 
 /** "auth.signIn" style keys for every string in the catalog. */
 type Leaves<T, P extends string = ''> = {
