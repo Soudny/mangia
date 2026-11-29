@@ -17,6 +17,8 @@ const envSchema = z.object({
   CIJENE_API_URL: z.preprocess(emptyToUndefined, z.string().url().default('https://api.cijene.dev')),
   /** Without a key the app runs, but price features answer "price lookup is not set up". */
   CIJENE_API_KEY: optionalString,
+  /** Apply pending migrations before starting. Defaults to on in production, off otherwise. */
+  MIGRATE_ON_START: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -31,6 +33,10 @@ export class AppConfig {
 
   get isProduction(): boolean {
     return this.env.NODE_ENV === 'production';
+  }
+
+  get migrateOnStart(): boolean {
+    return this.env.MIGRATE_ON_START ? this.env.MIGRATE_ON_START === 'true' : this.isProduction;
   }
 
   static load(source: NodeJS.ProcessEnv = process.env): AppConfig {

@@ -73,6 +73,11 @@ npm run dev
 
 Open <http://localhost:5173> and create an account.
 
+In development, migrations are not applied automatically: run
+`npm run db:migrate` after pulling changes that add files to `./drizzle`
+(it skips migrations that are already applied). In production the server
+applies them itself on startup (see `MIGRATE_ON_START`).
+
 `npm run dev` runs three things together: the TypeScript compiler in watch
 mode, the Nest server on :3000 (restarted on change), and the Vite dev
 server on :5173, which proxies `/api` to :3000. Always use the :5173 URL in
@@ -103,6 +108,7 @@ CIJENE_API_KEY=dev
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | | Enable "Continue with Google" when both are set. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` (in development `http://localhost:5173/api/auth/callback/google`). Accounts with the same email are linked. |
 | `CIJENE_API_KEY` | no | | Key for the [Cijene API](https://cijene.dev). Without it, the app runs and price features answer "price lookup is not set up". |
 | `CIJENE_API_URL` | no | `https://api.cijene.dev` | Base URL of the Cijene API (or the mock). |
+| `MIGRATE_ON_START` | no | `true` in production, `false` otherwise | Apply pending migrations from `./drizzle` before the server starts listening. If a migration fails, the server exits without starting. |
 | `TRUST_PROXY` | no | `loopback` | Express `trust proxy`. Behind a reverse proxy on another host, set it (e.g. `1` for one hop) so guest-order throttling sees real client IPs. |
 
 `.env` is read by `npm run dev`, `npm start` and `npm run db:migrate`
@@ -125,14 +131,15 @@ subscription from cijene.dev.
 ```sh
 npm ci                  # dev dependencies are needed to build
 npm run build           # client -> dist/client, server -> dist/server
-npm run db:migrate
-NODE_ENV=production npm start
+NODE_ENV=production npm start   # applies pending migrations, then starts
 ```
 
 `npm start` runs `node dist/server/main.js`, which serves the API under
 `/api` and the built client for every other path (client routes fall back to
-`index.html`). After building you may `npm prune --omit=dev`; the runtime
-and `db:migrate` only need production dependencies.
+`index.html`). On startup in production it first applies any pending
+migrations from `./drizzle`, so keep that folder next to `dist/` when you
+deploy. After building you may `npm prune --omit=dev`; the runtime only needs
+production dependencies.
 
 Production checklist:
 
@@ -140,7 +147,6 @@ Production checklist:
   `<BETTER_AUTH_URL>/api/auth/callback/google` with Google if you use it.
 - Put the app behind HTTPS (a reverse proxy such as Caddy or nginx, or your
   platform's TLS) and set `TRUST_PROXY` accordingly.
-- Run `npm run db:migrate` on every deploy, before starting the new version.
 - Run a single instance: guest-order throttling and the price cache live in
   memory.
 
@@ -155,7 +161,6 @@ After=network.target postgresql.service
 WorkingDirectory=/srv/mangia
 EnvironmentFile=/srv/mangia/.env
 Environment=NODE_ENV=production
-ExecStartPre=/usr/bin/npm run db:migrate
 ExecStart=/usr/bin/node --enable-source-maps dist/server/main.js
 Restart=on-failure
 User=mangia
@@ -166,7 +171,7 @@ WantedBy=multi-user.target
 
 Platforms that run a Node app from a repository (Render, Railway, Fly.io…)
 work the same way: build command `npm ci && npm run build`, start command
-`npm run db:migrate && npm start`.
+`npm start`.
 
 ## Scripts
 
@@ -178,7 +183,7 @@ work the same way: build command `npm ci && npm run build`, start command
 | `npm test` | Unit tests (Vitest). |
 | `npm run typecheck` | Type-check server and client. |
 | `npm run db:generate` | Generate a migration from `src/server/db/schema.ts` changes. |
-| `npm run db:migrate` | Apply migrations to `DATABASE_URL`. |
+| `npm run db:migrate` | Apply migrations to `DATABASE_URL` (manual; production also does this on startup). |
 
 ## Project layout
 

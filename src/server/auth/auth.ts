@@ -11,7 +11,10 @@ export function createAuth(config: AppConfig, db: Db, mailer: Mailer) {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     basePath: '/api/auth',
-    trustedOrigins: [env.BETTER_AUTH_URL],
+    // In development the Node server on PORT can also serve a built client, so trust it too.
+    trustedOrigins: config.isProduction
+      ? [env.BETTER_AUTH_URL]
+      : [env.BETTER_AUTH_URL, `http://localhost:${env.PORT}`],
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: { user: schema.user, session: schema.session, account: schema.account, verification: schema.verification },
