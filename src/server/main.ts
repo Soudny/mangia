@@ -2,12 +2,17 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { toNodeHandler } from 'better-auth/node';
 import { AppModule } from './app.module.js';
+import { AUTH, type Auth } from './auth/auth.js';
 import { AppConfig } from './config.js';
 
 async function bootstrap(): Promise<void> {
   const config = AppConfig.load();
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config), { bodyParser: false });
+  // Better Auth reads its own request bodies, so mount it before the JSON body parser.
+  const auth = app.get<Auth>(AUTH);
+  app.getHttpAdapter().getInstance().all('/api/auth/{*path}', toNodeHandler(auth));
   app.useBodyParser('json', { limit: '1mb' });
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();

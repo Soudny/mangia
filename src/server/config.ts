@@ -7,6 +7,11 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().url({ message: 'DATABASE_URL must be a Postgres connection URL' }),
+  BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
+  /** Public URL the browser uses (the Vite dev server in development). */
+  BETTER_AUTH_URL: z.string().url().default('http://localhost:5173'),
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_CLIENT_SECRET: optionalString,
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -14,6 +19,10 @@ export type Env = z.infer<typeof envSchema>;
 /** Validated runtime configuration. Inject it by class. */
 export class AppConfig {
   constructor(readonly env: Env) {}
+
+  get googleEnabled(): boolean {
+    return Boolean(this.env.GOOGLE_CLIENT_ID && this.env.GOOGLE_CLIENT_SECRET);
+  }
 
   get isProduction(): boolean {
     return this.env.NODE_ENV === 'production';
@@ -29,4 +38,3 @@ export class AppConfig {
   }
 }
 
-export { optionalString };

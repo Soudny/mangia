@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { I18nProvider } from './i18n/i18n';
 import { ApiError } from './lib/api';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -12,15 +14,31 @@ const queryClient = new QueryClient({
   },
 });
 
-// Pages are lazy so each route only downloads what it needs.
+// Every page is lazy so each route only downloads what it needs
+// (guests opening /m/<slug> never load the cookbook).
 const router = createBrowserRouter([
-  { path: '/', lazy: async () => ({ Component: (await import('./pages/HomePage')).HomePage }) },
+  { path: '/login', lazy: async () => ({ Component: (await import('./pages/LoginPage')).LoginPage }) },
+  {
+    path: '/forgot-password',
+    lazy: async () => ({ Component: (await import('./pages/ForgotPasswordPage')).ForgotPasswordPage }),
+  },
+  {
+    path: '/reset-password',
+    lazy: async () => ({ Component: (await import('./pages/ResetPasswordPage')).ResetPasswordPage }),
+  },
+  {
+    lazy: async () => ({ Component: (await import('./layout/AppShell')).AppShell }),
+    children: [{ index: true, lazy: async () => ({ Component: (await import('./pages/HomePage')).HomePage }) }],
+  },
+  { path: '*', Component: NotFoundPage },
 ]);
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </I18nProvider>
   );
 }
