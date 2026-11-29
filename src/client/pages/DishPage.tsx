@@ -4,6 +4,7 @@ import { VERSION_STATUSES, type DishDetail, type VersionDetail, type VersionStat
 import { useDish, useDishMutations, useVersion, useVersionMutations } from '../features/cookbook/api';
 import { fromDrafts, toDrafts, type DraftLine } from '../features/cookbook/drafts';
 import { LinesEditor } from '../features/cookbook/LinesEditor';
+import { useDishLab } from '../features/lab/api';
 import { useT } from '../i18n/i18n';
 import { errorMessage } from '../lib/errors';
 import { ConfirmButton } from '../ui/ConfirmButton';
@@ -115,6 +116,9 @@ function DishHeader({ dish }: { dish: DishDetail }) {
             )}
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link to={`/lab/${dish.id}`} className="btn-secondary">
+              {t('versions.lab')}
+            </Link>
             <button type="button" className="btn-secondary" onClick={() => setEditing(true)}>
               {t('common.edit')}
             </button>
@@ -172,6 +176,7 @@ function VersionEditor({ versionId, dish, onSelect }: { versionId: number; dish:
 function VersionForm({ version, dish, onSelect }: { version: VersionDetail; dish: DishDetail; onSelect: (id: number) => void }) {
   const t = useT();
   const m = useVersionMutations();
+  const lab = useDishLab(dish.id);
   const [meta, setMeta] = useState({
     name: version.name,
     status: version.status,
@@ -286,6 +291,7 @@ function VersionForm({ version, dish, onSelect }: { version: VersionDetail; dish
             setDirty(true);
           }}
           excludeComponentId={dish.kind === 'component' ? dish.id : undefined}
+          records={lab.data?.records}
         />
       </div>
 

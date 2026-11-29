@@ -1,4 +1,6 @@
 import { TIERS, type Tier } from '../../../shared/cookbook';
+import type { ChoiceRecords } from '../../../shared/lab';
+import { findRecord, RecordBadge } from '../lab/RecordsTable';
 import { useT } from '../../i18n/i18n';
 import { emptyItem, emptyOption, emptySlot, type DraftLine, type DraftOption } from './drafts';
 import { RefPicker } from './RefPicker';
@@ -15,10 +17,13 @@ export function LinesEditor({
   lines,
   onChange,
   excludeComponentId,
+  records,
 }: {
   lines: DraftLine[];
   onChange: (lines: DraftLine[]) => void;
   excludeComponentId?: number;
+  /** Option records from the Lab, shown next to the tiers as evidence. */
+  records?: ChoiceRecords[];
 }) {
   const t = useT();
   const update = (i: number, line: DraftLine) => onChange(lines.map((l, j) => (j === i ? line : l)));
@@ -91,6 +96,7 @@ export function LinesEditor({
               options={line.options}
               onChange={(options) => update(i, { ...line, options })}
               excludeComponentId={excludeComponentId}
+              recordFor={(ref) => findRecord(records, line.slotName, ref)}
             />
           )}
         </div>
@@ -111,10 +117,12 @@ function OptionsEditor({
   options,
   onChange,
   excludeComponentId,
+  recordFor,
 }: {
   options: DraftOption[];
   onChange: (options: DraftOption[]) => void;
   excludeComponentId?: number;
+  recordFor: (ref: DraftOption['ref']) => ReturnType<typeof findRecord>;
 }) {
   const t = useT();
   const update = (i: number, o: DraftOption) => onChange(options.map((x, j) => (j === i ? o : x)));
@@ -135,6 +143,7 @@ function OptionsEditor({
               </option>
             ))}
           </select>
+          <RecordBadge record={recordFor(o.ref)} />
           <input
             className="input w-full sm:w-40"
             placeholder={t('versions.note')}

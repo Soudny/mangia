@@ -4,7 +4,9 @@ import {
   boolean,
   check,
   index,
+  date,
   integer,
+  jsonb,
   numeric,
   pgTable,
   primaryKey,
@@ -208,5 +210,61 @@ export const slotOptions = pgTable(
     index('slot_options_component_idx').on(t.componentDishId),
     check('slot_options_ref_ck', sql`num_nonnulls(${t.ingredientId}, ${t.componentDishId}) = 1`),
     check('slot_options_tier_ck', sql`${t.tier} in ('best', 'good', 'fallback', 'no')`),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Lab
+// ---------------------------------------------------------------------------
+
+export const WINNERS = ['a', 'b', 'draw'] as const;
+
+/** Snapshot of the option used per choice: survives later recipe edits. */
+export type ChoiceSnapshotJson = { slotName: string; ref: { type: 'ingredient' | 'component'; id: number; name: string } }[];
+
+export const cookLogs = pgTable(
+  'cook_logs',
+  {
+    id: id(),
+    userId: ownerId(),
+    variantId: integer('variant_id')
+      .notNull()
+      .references(() => variants.id, { onDelete: 'cascade' }),
+    cookedAt: date('cooked_at', { mode: 'string' }).notNull(),
+    rating: integer('rating'),
+    notes: text('notes'),
+    choices: jsonb('choices').$type<ChoiceSnapshotJson>().notNull().default([]),
+    ...timestamps,
+  },
+  (t) => [
+    index('cook_logs_user_idx').on(t.userId, t.cookedAt),
+    index('cook_logs_variant_idx').on(t.variantId),
+    check('cook_logs_rating_ck', sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+  ],
+);
+
+export const matchups = pgTable(
+  'matchups',
+  {
+    id: id(),
+    userId: ownerId(),
+    dishId: integer('dish_id')
+      .notNull()
+      .references(() => dishes.id, { onDelete: 'cascade' }),
+    cookLogAId: integer('cook_log_a_id')
+      .notNull()
+      .references(() => cookLogs.id, { onDelete: 'cascade' }),
+    cookLogBId: integer('cook_log_b_id')
+      .notNull()
+      .references(() => cookLogs.id, { onDelete: 'cascade' }),
+    winner: text('winner', { enum: WINNERS }).notNull(),
+    criteria: text('criteria').array().notNull().default(sql`'{}'::text[]`),
+    notes: text('notes'),
+    ...timestamps,
+  },
+  (t) => [
+    index('matchups_dish_idx').on(t.dishId),
+    check('matchups_winner_ck', sql`${t.winner} in ('a', 'b', 'draw')`),
+    check('matchups_distinct_ck', sql`${t.cookLogAId} <> ${t.cookLogBId}`),
   ],
 );

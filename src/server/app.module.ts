@@ -9,6 +9,7 @@ import { CookbookModule } from './cookbook/cookbook.module.js';
 import { AllErrorsFilter } from './common/error.filter.js';
 import { AppConfig } from './config.js';
 import { DbModule } from './db/db.module.js';
+import { LabModule } from './lab/lab.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PricesModule } from './prices/prices.module.js';
 
@@ -32,7 +33,7 @@ export class AppModule {
       : [];
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, PricesModule, CookbookModule, ...staticClient],
+      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, PricesModule, CookbookModule, LabModule, ...staticClient],
       providers: [{ provide: APP_FILTER, useClass: AllErrorsFilter }],
     };
   }
