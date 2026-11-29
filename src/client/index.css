@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Colour tokens: light by default, redefined for dark mode. */
+:root {
+  color-scheme: light;
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --surface-2: #e8ece6;
+  --line: #d5dcd3;
+  --ink: #22302a;
+  --ink-soft: #5b6b62;
+  --accent: #3d6b4f;
+  --accent-ink: #ffffff;
+  --accent-soft: #dde9e0;
+  --danger: #a33a2c;
+  --danger-soft: #f6e1dd;
+  --tag: #f5c518;
+  --tag-ink: #22302a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #151c18;
+    --surface: #1d2621;
+    --surface-2: #26312b;
+    --line: #34413a;
+    --ink: #e5ece7;
+    --ink-soft: #9fb0a6;
+    --accent: #7fb393;
+    --accent-ink: #10180f;
+    --accent-soft: #263a2e;
+    --danger: #e58b7d;
+    --danger-soft: #3d231f;
+    --tag: #f5c518;
+    --tag-ink: #22302a;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-tag: var(--tag);
+  --color-tag-ink: var(--tag-ink);
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Prices and numbers. */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Shelf-label price tag marking the cheapest price. */
+.price-tag {
+  display: inline-block;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-family: var(--font-num);
+  font-weight: 600;
+  padding: 0.05rem 0.45rem;
+  border-radius: 2px;
+  transform: rotate(-2deg);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-accent-ink hover:opacity-90;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+}
+
+@utility btn-ghost {
+  @apply btn text-ink-soft hover:bg-surface-2 hover:text-ink;
+}
+
+@utility btn-danger {
+  @apply btn border border-line bg-surface text-danger hover:bg-danger-soft;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25;
+}
+
+@utility label {
+  @apply mb-1 block text-sm font-medium text-ink;
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-surface;
+}
+
+@utility chip {
+  @apply inline-flex items-center rounded-full border border-line px-2 py-0.5 text-xs text-ink-soft;
+}
