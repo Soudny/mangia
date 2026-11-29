@@ -5,6 +5,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { CqrsModule } from '@nestjs/cqrs';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { AuthModule } from './auth/auth.module.js';
+import { CookbookModule } from './cookbook/cookbook.module.js';
 import { AllErrorsFilter } from './common/error.filter.js';
 import { AppConfig } from './config.js';
 import { DbModule } from './db/db.module.js';
@@ -31,7 +32,7 @@ export class AppModule {
       : [];
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, PricesModule, ...staticClient],
+      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, PricesModule, CookbookModule, ...staticClient],
       providers: [{ provide: APP_FILTER, useClass: AllErrorsFilter }],
     };
   }

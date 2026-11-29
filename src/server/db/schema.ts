@@ -1,5 +1,18 @@
 // Drizzle schema. Keep this file free of relative imports so drizzle-kit can load it on its own.
-import { boolean, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  type AnyPgColumn,
+} from 'drizzle-orm/pg-core';
 
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -73,4 +86,127 @@ export const userPreferredChains = pgTable(
     chainCode: text('chain_code').notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.chainCode] })],
+);
+
+// ---------------------------------------------------------------------------
+// Cookbook
+// ---------------------------------------------------------------------------
+
+export const DISH_KINDS = ['dish', 'component'] as const;
+export const VERSION_STATUSES = ['experimental', 'active', 'retired'] as const;
+export const LINE_KINDS = ['item', 'slot'] as const;
+export const TIERS = ['best', 'good', 'fallback', 'no'] as const;
+
+const id = () => integer('id').primaryKey().generatedAlwaysAsIdentity();
+const ownerId = () =>
+  text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' });
+
+export const ingredients = pgTable(
+  'ingredients',
+  {
+    id: id(),
+    userId: ownerId(),
+    name: text('name').notNull(),
+    category: text('category'),
+    isStaple: boolean('is_staple').notNull().default(false),
+    /** The only price-related data we store: which store product this ingredient is. */
+    productEan: text('product_ean'),
+    productLabel: text('product_label'),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('ingredients_user_name_uq').on(t.userId, sql`lower(${t.name})`)],
+);
+
+export const dishes = pgTable(
+  'dishes',
+  {
+    id: id(),
+    userId: ownerId(),
+    name: text('name').notNull(),
+    description: text('description'),
+    kind: text('kind', { enum: DISH_KINDS }).notNull().default('dish'),
+    championVariantId: integer('champion_variant_id').references((): AnyPgColumn => variants.id, {
+      onDelete: 'set null',
+    }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('dishes_user_name_uq').on(t.userId, sql`lower(${t.name})`),
+    check('dishes_kind_ck', sql`${t.kind} in ('dish', 'component')`),
+  ],
+);
+
+export const variants = pgTable(
+  'variants',
+  {
+    id: id(),
+    dishId: integer('dish_id')
+      .notNull()
+      .references(() => dishes.id, { onDelete: 'cascade' }),
+    parentVariantId: integer('parent_variant_id').references((): AnyPgColumn => variants.id, {
+      onDelete: 'set null',
+    }),
+    name: text('name').notNull(),
+    instructions: text('instructions').notNull().default(''),
+    status: text('status', { enum: VERSION_STATUSES }).notNull().default('experimental'),
+    servings: integer('servings'),
+    ...timestamps,
+  },
+  (t) => [
+    index('variants_dish_idx').on(t.dishId),
+    check('variants_status_ck', sql`${t.status} in ('experimental', 'active', 'retired')`),
+    check('variants_servings_ck', sql`${t.servings} is null or ${t.servings} > 0`),
+  ],
+);
+
+export const variantLines = pgTable(
+  'variant_lines',
+  {
+    id: id(),
+    variantId: integer('variant_id')
+      .notNull()
+      .references(() => variants.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    kind: text('kind', { enum: LINE_KINDS }).notNull(),
+    ingredientId: integer('ingredient_id').references(() => ingredients.id, { onDelete: 'restrict' }),
+    componentDishId: integer('component_dish_id').references(() => dishes.id, { onDelete: 'restrict' }),
+    slotName: text('slot_name'),
+    quantity: numeric('quantity', { precision: 12, scale: 3, mode: 'number' }),
+    unit: text('unit'),
+    note: text('note'),
+  },
+  (t) => [
+    index('variant_lines_variant_idx').on(t.variantId),
+    index('variant_lines_ingredient_idx').on(t.ingredientId),
+    index('variant_lines_component_idx').on(t.componentDishId),
+    check(
+      'variant_lines_shape_ck',
+      sql`(${t.kind} = 'item' and num_nonnulls(${t.ingredientId}, ${t.componentDishId}) = 1)
+        or (${t.kind} = 'slot' and ${t.slotName} is not null and num_nonnulls(${t.ingredientId}, ${t.componentDishId}) = 0)`,
+    ),
+  ],
+);
+
+export const slotOptions = pgTable(
+  'slot_options',
+  {
+    id: id(),
+    lineId: integer('line_id')
+      .notNull()
+      .references(() => variantLines.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    ingredientId: integer('ingredient_id').references(() => ingredients.id, { onDelete: 'restrict' }),
+    componentDishId: integer('component_dish_id').references(() => dishes.id, { onDelete: 'restrict' }),
+    tier: text('tier', { enum: TIERS }).notNull(),
+    note: text('note'),
+  },
+  (t) => [
+    index('slot_options_line_idx').on(t.lineId),
+    index('slot_options_ingredient_idx').on(t.ingredientId),
+    index('slot_options_component_idx').on(t.componentDishId),
+    check('slot_options_ref_ck', sql`num_nonnulls(${t.ingredientId}, ${t.componentDishId}) = 1`),
+    check('slot_options_tier_ck', sql`${t.tier} in ('best', 'good', 'fallback', 'no')`),
+  ],
 );

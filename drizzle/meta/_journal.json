@@ -15,6 +15,13 @@
       "when": 1795935132683,
       "tag": "0001_stores",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795935265194,
+      "tag": "0002_cookbook",
+      "breakpoints": true
     }
   ]
 }

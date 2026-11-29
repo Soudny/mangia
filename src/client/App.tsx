@@ -30,6 +30,9 @@ const router = createBrowserRouter([
     lazy: async () => ({ Component: (await import('./layout/AppShell')).AppShell }),
     children: [
       { index: true, lazy: async () => ({ Component: (await import('./pages/HomePage')).HomePage }) },
+      { path: 'dishes', lazy: async () => ({ Component: (await import('./pages/DishesPage')).DishesPage }) },
+      { path: 'dishes/:id', lazy: async () => ({ Component: (await import('./pages/DishPage')).DishPage }) },
+      { path: 'ingredients', lazy: async () => ({ Component: (await import('./pages/IngredientsPage')).IngredientsPage }) },
       { path: 'prices', lazy: async () => ({ Component: (await import('./pages/PricesPage')).PricesPage }) },
       { path: 'stores', lazy: async () => ({ Component: (await import('./pages/StoresPage')).StoresPage }) },
     ],
