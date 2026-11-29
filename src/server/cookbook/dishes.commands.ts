@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, Inject, UnprocessableEntityException } from '@nestjs/common';
 import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { asc, count, eq } from 'drizzle-orm';
+import { and, asc, count, eq } from 'drizzle-orm';
 import type { DishInput, DishPatch, LineInput, VersionPatch } from '../../shared/cookbook.js';
 import { DB, type Db } from '../db/db.module.js';
-import { dishes, slotOptions, variantLines, variants } from '../db/schema.js';
+import { dishes, pantryItems, slotOptions, variantLines, variants } from '../db/schema.js';
 import type { GraphLine } from '../domain/graph.js';
 import { lineRefs } from '../domain/graph.js';
 import { findLoop } from '../domain/loops.js';
@@ -162,6 +162,9 @@ export class DeleteDishHandler implements ICommandHandler<DeleteDishCommand, voi
       await tx.update(dishes).set({ championVariantId: null }).where(eq(dishes.id, id));
       // Components used in other recipes are protected by RESTRICT foreign keys (409).
       await tx.delete(dishes).where(eq(dishes.id, id));
+      await tx
+        .delete(pantryItems)
+        .where(and(eq(pantryItems.userId, userId), eq(pantryItems.itemType, 'component'), eq(pantryItems.itemId, id)));
     });
   }
 }

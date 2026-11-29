@@ -36,6 +36,13 @@
       "when": 1795935907463,
       "tag": "0004_menus",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795936637951,
+      "tag": "0005_pantry",
+      "breakpoints": true
     }
   ]
 }

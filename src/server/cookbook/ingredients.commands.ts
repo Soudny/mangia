@@ -1,9 +1,9 @@
 import { Inject } from '@nestjs/common';
 import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { IngredientInput, IngredientPatch, LinkProductInput } from '../../shared/cookbook.js';
 import { DB, type Db } from '../db/db.module.js';
-import { ingredients } from '../db/schema.js';
+import { ingredients, pantryItems } from '../db/schema.js';
 import { CookbookOwnership } from './ownership.js';
 
 export class CreateIngredientCommand extends Command<{ id: number }> {
@@ -70,8 +70,13 @@ export class DeleteIngredientHandler implements ICommandHandler<DeleteIngredient
 
   async execute({ userId, id }: DeleteIngredientCommand) {
     await this.owns.ingredient(userId, id);
-    // Recipe lines reference ingredients with RESTRICT: still-used ingredients fail with 409.
-    await this.db.delete(ingredients).where(eq(ingredients.id, id));
+    await this.db.transaction(async (tx) => {
+      // Recipe lines reference ingredients with RESTRICT: still-used ingredients fail with 409.
+      await tx.delete(ingredients).where(eq(ingredients.id, id));
+      await tx
+        .delete(pantryItems)
+        .where(and(eq(pantryItems.userId, userId), eq(pantryItems.itemType, 'ingredient'), eq(pantryItems.itemId, id)));
+    });
   }
 }
 

@@ -348,3 +348,23 @@ export const guestOrderItems = pgTable(
   },
   (t) => [index('guest_order_items_order_idx').on(t.orderId)],
 );
+
+// ---------------------------------------------------------------------------
+// What's at home
+// ---------------------------------------------------------------------------
+
+export const PANTRY_ITEM_TYPES = ['ingredient', 'component'] as const;
+
+/** A set of ingredient and component ids; no quantities. Replaced as a whole when saved. */
+export const pantryItems = pgTable(
+  'pantry_items',
+  {
+    userId: ownerId(),
+    itemType: text('item_type', { enum: PANTRY_ITEM_TYPES }).notNull(),
+    itemId: integer('item_id').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.itemType, t.itemId] }),
+    check('pantry_items_type_ck', sql`${t.itemType} in ('ingredient', 'component')`),
+  ],
+);

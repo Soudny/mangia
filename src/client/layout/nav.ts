@@ -10,6 +10,8 @@ export interface NavEntry {
 
 export const navItems: NavEntry[] = [
   { to: '/', label: 'nav.home', end: true },
+  { to: '/cook', label: 'nav.cook' },
+  { to: '/pantry', label: 'nav.pantry' },
   { to: '/dishes', label: 'nav.dishes' },
   { to: '/ingredients', label: 'nav.ingredients' },
   { to: '/lab', label: 'nav.lab' },
