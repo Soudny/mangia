@@ -9,6 +9,7 @@ import { AllErrorsFilter } from './common/error.filter.js';
 import { AppConfig } from './config.js';
 import { DbModule } from './db/db.module.js';
 import { HealthModule } from './health/health.module.js';
+import { PricesModule } from './prices/prices.module.js';
 
 /** dist/server/app.module.js -> dist/client */
 export const CLIENT_DIR = join(import.meta.dirname, '..', 'client');
@@ -30,7 +31,7 @@ export class AppModule {
       : [];
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, ...staticClient],
+      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, PricesModule, ...staticClient],
       providers: [{ provide: APP_FILTER, useClass: AllErrorsFilter }],
     };
   }

@@ -6,4 +6,8 @@ export interface NavEntry {
   end?: boolean;
 }
 
-export const navItems: NavEntry[] = [{ to: '/', label: 'nav.home', end: true }];
+export const navItems: NavEntry[] = [
+  { to: '/', label: 'nav.home', end: true },
+  { to: '/prices', label: 'nav.prices' },
+  { to: '/stores', label: 'nav.stores' },
+];

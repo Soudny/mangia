@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, HttpException, HttpStatus, Logger, type ExceptionFilter } from '@nestjs/common';
 import type { Response } from 'express';
 import { ZodError } from 'zod';
+import { CijeneApiError, PriceLookupNotConfiguredError } from '../prices/cijene.client.js';
 import { describeReferencingTable, findPgError } from './pg-errors.js';
 
 interface ErrorBody {
@@ -34,6 +35,12 @@ export class AllErrorsFilter implements ExceptionFilter {
     }
     if (exception instanceof ZodError) {
       return { statusCode: HttpStatus.BAD_REQUEST, message: 'Invalid input', issues: zodIssues(exception) };
+    }
+    if (exception instanceof PriceLookupNotConfiguredError) {
+      return { statusCode: HttpStatus.SERVICE_UNAVAILABLE, message: 'Price lookup is not set up' };
+    }
+    if (exception instanceof CijeneApiError) {
+      return { statusCode: HttpStatus.BAD_GATEWAY, message: 'Store prices are unavailable right now' };
     }
     const pg = findPgError(exception);
     if (pg?.code === '23503') {

@@ -1,5 +1,5 @@
 // Drizzle schema. Keep this file free of relative imports so drizzle-kit can load it on its own.
-import { boolean, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -58,3 +58,19 @@ export const verification = pgTable('verification', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   ...timestamps,
 });
+
+// ---------------------------------------------------------------------------
+// Stores
+// ---------------------------------------------------------------------------
+
+/** Chains a user shops at. No rows means "all known chains". */
+export const userPreferredChains = pgTable(
+  'user_preferred_chains',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    chainCode: text('chain_code').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.chainCode] })],
+);
