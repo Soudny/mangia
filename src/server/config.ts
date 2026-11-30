@@ -40,7 +40,9 @@ export class AppConfig {
   }
 
   static load(source: NodeJS.ProcessEnv = process.env): AppConfig {
-    const parsed = envSchema.safeParse(source);
+    // On Render, default the public URL to the one Render assigns the service.
+    const withDefaults = { ...source, BETTER_AUTH_URL: source.BETTER_AUTH_URL || source.RENDER_EXTERNAL_URL };
+    const parsed = envSchema.safeParse(withDefaults);
     if (!parsed.success) {
       const lines = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);
       throw new Error(`Invalid configuration:\n${lines.join('\n')}`);
