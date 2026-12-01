@@ -85,9 +85,38 @@ development: auth cookies and `BETTER_AUTH_URL` are set up for it.
 
 ### Store prices without an API key
 
-The app runs without a Cijene API key; price features then say "price lookup
-is not set up". To try prices locally without a key, run the bundled mock
-API, which serves a handful of Croatian products at a few chains:
+Without `CIJENE_API_KEY`, prices come from the free daily archives that
+cijene.dev publishes (a zip of every chain's price lists, about 300 MB). A
+worker imports the newest one into the database and keeps only what the app
+uses: for each chain and barcode, the lowest, highest and average price
+across the chain's stores. Each import replaces the previous prices.
+
+- In production the worker runs inside the server: shortly after startup and
+  then every `PRICE_IMPORT_INTERVAL_HOURS` (default 6), it imports the newest
+  archive if it isn't imported yet. An import takes about two minutes and the
+  app keeps serving meanwhile.
+- In development the worker is off by default. Import once by hand (after
+  `npm run build:server` or while `npm run dev` runs):
+
+```sh
+npm run prices:import                  # newest archive, unless already imported
+npm run prices:import -- --force       # import it again
+npm run prices:import -- --file 2026-11-30.zip --date 2026-11-30   # a zip on disk
+```
+
+`npm run prices:import` also suits a cron job if you'd rather turn the
+in-process worker off. Two imports never run at once (a Postgres advisory
+lock), and the server notices an import done by another process within five
+minutes. Until the first import finishes, price features say prices are not
+loaded yet.
+
+The imported data takes about 350 MB in Postgres (some 700,000 chain prices
+for 385,000 products). Products whose barcode isn't a valid EAN/GTIN are
+skipped, since they can't be matched across chains. A chain missing from a
+day's archive keeps its previous prices; each price shows its date.
+
+To try the API path locally without a key, run the bundled mock API, which
+serves a handful of Croatian products at a few chains:
 
 ```sh
 node scripts/mock-cijene.mjs 4010
@@ -106,8 +135,11 @@ CIJENE_API_KEY=dev
 | `PORT` | no | `3000` | Port the Node server listens on. |
 | `NODE_ENV` | no | `development` | `production` in production. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | | Enable "Continue with Google" when both are set. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` (in development `http://localhost:5173/api/auth/callback/google`). Accounts with the same email are linked. |
-| `CIJENE_API_KEY` | no | | Key for the [Cijene API](https://cijene.dev). Without it, the app runs and price features answer "price lookup is not set up". |
+| `CIJENE_API_KEY` | no | | Key for the [Cijene API](https://cijene.dev). Without it, prices come from the daily archives (see above). |
 | `CIJENE_API_URL` | no | `https://api.cijene.dev` | Base URL of the Cijene API (or the mock). |
+| `PRICE_SOURCE` | no | `auto` | `api`, `archive`, or `auto`: the API when `CIJENE_API_KEY` is set, otherwise the archives. |
+| `PRICE_IMPORT_INTERVAL_HOURS` | no | `6` in production, `0` otherwise | How often the in-process worker looks for a newer archive. `0` turns it off. |
+| `PRICE_ARCHIVE_LIST_URL` | no | `https://api.cijene.dev/v0/list` | List of daily archives. |
 | `MIGRATE_ON_START` | no | `true` in production, `false` otherwise | Apply pending migrations from `./drizzle` before the server starts listening. If a migration fails, the server exits without starting. |
 | `TRUST_PROXY` | no | `loopback` | Express `trust proxy`. Behind a reverse proxy on another host, set it (e.g. `1` for one hop) so guest-order throttling sees real client IPs. |
 
@@ -118,13 +150,18 @@ environment variables instead.
 ### About store prices
 
 Croatian retailers must publish their price lists; the open-source
-[cijene-api](https://github.com/senko/cijene-api) project collects them and
-runs a hosted API. Mangia only calls that API, on demand. It never crawls or
-stores prices: the only price-related data in the database is which product
-(EAN) an ingredient is linked to. Responses are cached in memory for an hour.
+[cijene-api](https://github.com/senko/cijene-api) project collects them,
+runs a hosted API and publishes a daily archive of the raw data. Mangia uses
+either:
 
-The hosted API is free for non-commercial use; commercial use needs a paid
-subscription from cijene.dev.
+- **the hosted API** (with `CIJENE_API_KEY`), called on demand. Nothing is
+  stored; responses are cached in memory for an hour. Free for
+  non-commercial use; commercial use needs a paid subscription.
+- **the daily archives** (no key), imported into the `price_chain_products`
+  and `price_products` tables, which hold only the latest prices.
+
+Either way, the rest of the app only stores which product (EAN) an
+ingredient is linked to.
 
 ## Deploy to Render (free preview)
 
@@ -143,6 +180,14 @@ to the service's `onrender.com` URL (`RENDER_EXTERNAL_URL`).
 Free-plan limits: the service sleeps after about 15 minutes without traffic
 and takes up to a minute to wake, and the free database expires after 30
 days unless upgraded. Fine for a preview, not for real guests.
+
+Store prices: the Blueprint also creates `mangia-prices`, a Render Cron Job
+that runs `npm run prices:import` at 15:00 and 21:00 UTC, and turns the web
+service's in-process worker off (`PRICE_IMPORT_INTERVAL_HOURS=0`). Cron jobs
+have no free plan; at about two minutes a day it costs roughly $1 a month.
+The free 1 GB database fits the imported prices (about 350 MB). After the
+first deploy, start a run from the cron job's page (**Trigger Run**) instead
+of waiting for the schedule.
 
 ## Deploy as one Node process
 
@@ -167,6 +212,9 @@ Production checklist:
   platform's TLS) and set `TRUST_PROXY` accordingly.
 - Run a single instance: guest-order throttling and the price cache live in
   memory.
+- Without an API key, give Postgres room for about 350 MB of price data and
+  the server a few hundred MB of free disk in the temp directory while an
+  archive downloads.
 
 A minimal systemd unit:
 
@@ -202,6 +250,7 @@ work the same way: build command `npm ci && npm run build`, start command
 | `npm run typecheck` | Type-check server and client. |
 | `npm run db:generate` | Generate a migration from `src/server/db/schema.ts` changes. |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` (manual; production also does this on startup). |
+| `npm run prices:import` | Import the newest daily price archive once (needs a server build). |
 
 ## Project layout
 
@@ -209,7 +258,7 @@ work the same way: build command `npm ci && npm run build`, start command
 src/
   server/            NestJS app, one module per feature
     auth/            Better Auth, session guard, @Public()
-    prices/          CijeneClient, chains, price search
+    prices/          price sources (CijeneClient, archive import worker), chains, search
     cookbook/        ingredients, dishes, versions
     lab/             cook logs, matchups, option records
     menus/           menus, public menu, guest orders

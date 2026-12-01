@@ -1,6 +1,7 @@
-# Render Blueprint: one free Node web service and one free Postgres in Frankfurt.
+# Render Blueprint: a free Node web service, a free Postgres and a small cron
+# job that imports store prices, all in Frankfurt.
 # Create it in the Render dashboard with New > Blueprint and pick this repo.
-# Every push to master redeploys; migrations run when the server starts.
+# Every push to master redeploys; migrations run when the web server starts.
 services:
   - type: web
     name: mangia
@@ -29,12 +30,44 @@ services:
       # Render's proxies set X-Forwarded-For.
       - key: TRUST_PROXY
         value: "true"
+      # Without a key, prices come from the free daily archives, imported by the
+      # mangia-prices cron job below. Set a key to use the hosted API instead.
       - key: CIJENE_API_KEY
         sync: false
+      # The cron job imports prices, so the web service doesn't (it would only run
+      # while the free instance is awake, and needs memory the instance lacks).
+      - key: PRICE_IMPORT_INTERVAL_HOURS
+        value: "0"
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+
+  # Imports the newest Cijene daily archive (about 2 minutes) and exits; when it
+  # is already imported, a run takes seconds. Archives appear in the afternoon
+  # (Croatian time) and are sometimes re-published in the evening, hence two
+  # runs a day. Cron jobs have no free plan: billed by runtime, about $1/month.
+  - type: cron
+    name: mangia-prices
+    runtime: node
+    plan: starter
+    region: frankfurt
+    branch: master
+    autoDeployTrigger: commit
+    schedule: "0 15,21 * * *" # UTC
+    buildCommand: npm ci --include=dev && npm run build:server
+    startCommand: npm run prices:import
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mangia-db
+          property: connectionString
+      # The import fits in a 128 MB heap; 256 MB keeps it quick and well inside
+      # the instance's 512 MB.
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=256
 
 databases:
   - name: mangia-db

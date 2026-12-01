@@ -76,6 +76,7 @@ export const en = {
     asOf: 'prices as of {date}',
     cheapest: 'cheapest',
     notSetUp: 'Price lookup is not set up. Add a CIJENE_API_KEY to enable store prices.',
+    notImported: 'Store prices are not loaded yet. They are imported from the daily price archive; try again in a few minutes.',
     unavailable: 'Store prices are unavailable right now.',
     limitedTo: 'Searching {count} chains you picked.',
     allChains: 'Searching all chains. Pick the ones you shop at under My stores.',

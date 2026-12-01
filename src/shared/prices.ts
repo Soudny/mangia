@@ -89,4 +89,8 @@ export interface PreferredChains {
 
 export interface PriceStatus {
   configured: boolean;
+  /** The hosted Cijene API, or our copy of its latest daily archive. */
+  source: 'api' | 'archive';
+  /** Date of the imported archive (archive source only). */
+  asOf: string | null;
 }

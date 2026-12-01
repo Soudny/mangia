@@ -78,6 +78,7 @@ export const hr: Messages = {
     asOf: 'cijene od {date}',
     cheapest: 'najjeftinije',
     notSetUp: 'Dohvat cijena nije postavljen. Dodaj CIJENE_API_KEY za cijene iz trgovina.',
+    notImported: 'Cijene iz trgovina još nisu učitane. Uvoze se iz dnevne arhive cijena; pokušaj ponovno za nekoliko minuta.',
     unavailable: 'Cijene iz trgovina trenutno nisu dostupne.',
     limitedTo: 'Pretražujem {count} odabranih trgovačkih lanaca.',
     allChains: 'Pretražujem sve lance. Odaberi svoje pod Moje trgovine.',

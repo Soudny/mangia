@@ -20,7 +20,7 @@ import type { CookbookGraph } from '../domain/graph.js';
 import { createResolver, isCookable, type ResolvedChoice } from '../domain/resolve.js';
 import { planShopping } from '../domain/shopping.js';
 import { suggestDishes, suggestMenu, unlockHints } from '../domain/suggest.js';
-import { CijeneClient } from '../prices/cijene.client.js';
+import { PriceSource } from '../prices/price-source.js';
 import { PreferredChainsRepo } from '../prices/preferred-chains.repo.js';
 import { PantryRepo } from './pantry.repo.js';
 
@@ -161,7 +161,7 @@ export class GetShoppingPlanHandler implements IQueryHandler<GetShoppingPlanQuer
     private readonly graphs: CookbookGraphRepo,
     private readonly pantries: PantryRepo,
     private readonly chains: PreferredChainsRepo,
-    private readonly cijene: CijeneClient,
+    private readonly prices: PriceSource,
   ) {}
 
   async execute({ userId, input }: GetShoppingPlanQuery): Promise<ShoppingPlanResult> {
@@ -191,13 +191,13 @@ export class GetShoppingPlanHandler implements IQueryHandler<GetShoppingPlanQuer
 
     const eans = [...new Set(items.map((i) => i.ean).filter((e): e is string => Boolean(e)))];
     if (eans.length === 0) return { ...base, plans: [], unpriced: unpricedOnly, note: null };
-    if (!this.cijene.isConfigured) return { ...base, plans: [], unpriced: unpricedOnly, note: 'notConfigured' };
+    if (!this.prices.isConfigured) return { ...base, plans: [], unpriced: unpricedOnly, note: 'notConfigured' };
 
     // 2. Price each linked EAN live at the user's chains, at most 5 requests at a time.
     let failures = 0;
     const products = await mapLimit(eans, 5, async (ean) => {
       try {
-        return await this.cijene.getProduct(ean, preferred.effective);
+        return await this.prices.getProduct(ean, preferred.effective);
       } catch (err) {
         failures++;
         this.logger.warn(`Price lookup failed for ${ean}: ${err instanceof Error ? err.message : String(err)}`);

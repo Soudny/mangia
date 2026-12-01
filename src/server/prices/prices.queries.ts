@@ -1,16 +1,16 @@
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import type { PreferredChains, PriceStatus, Product } from '../../shared/prices.js';
-import { CijeneClient } from './cijene.client.js';
+import { PriceSource } from './price-source.js';
 import { PreferredChainsRepo } from './preferred-chains.repo.js';
 
 export class GetPriceStatusQuery extends Query<PriceStatus> {}
 
 @QueryHandler(GetPriceStatusQuery)
 export class GetPriceStatusHandler implements IQueryHandler<GetPriceStatusQuery, PriceStatus> {
-  constructor(private readonly cijene: CijeneClient) {}
+  constructor(private readonly prices: PriceSource) {}
 
   async execute(): Promise<PriceStatus> {
-    return { configured: this.cijene.isConfigured };
+    return { configured: this.prices.isConfigured, source: this.prices.kind, asOf: this.prices.asOf() };
   }
 }
 
@@ -43,13 +43,13 @@ export class SearchProductsQuery extends Query<Product[]> {
 @QueryHandler(SearchProductsQuery)
 export class SearchProductsHandler implements IQueryHandler<SearchProductsQuery, Product[]> {
   constructor(
-    private readonly cijene: CijeneClient,
+    private readonly prices: PriceSource,
     private readonly repo: PreferredChainsRepo,
   ) {}
 
   async execute({ userId, q, limit }: SearchProductsQuery): Promise<Product[]> {
     const { effective } = await this.repo.forUser(userId);
-    const products = await this.cijene.searchProducts({ q, chains: effective, limit });
+    const products = await this.prices.searchProducts({ q, chains: effective, limit });
     return products.map((p) => restrictToChains(p, effective)).filter((p) => p.chains.length > 0);
   }
 }
@@ -66,13 +66,13 @@ export class GetProductQuery extends Query<Product | null> {
 @QueryHandler(GetProductQuery)
 export class GetProductHandler implements IQueryHandler<GetProductQuery, Product | null> {
   constructor(
-    private readonly cijene: CijeneClient,
+    private readonly prices: PriceSource,
     private readonly repo: PreferredChainsRepo,
   ) {}
 
   async execute({ userId, ean }: GetProductQuery): Promise<Product | null> {
     const { effective } = await this.repo.forUser(userId);
-    const product = await this.cijene.getProduct(ean, effective);
+    const product = await this.prices.getProduct(ean, effective);
     return product && restrictToChains(product, effective);
   }
 }

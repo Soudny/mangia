@@ -17,6 +17,15 @@ const envSchema = z.object({
   CIJENE_API_URL: z.preprocess(emptyToUndefined, z.string().url().default('https://api.cijene.dev')),
   /** Without a key the app runs, but price features answer "price lookup is not set up". */
   CIJENE_API_KEY: optionalString,
+  /**
+   * Where store prices come from: the hosted API (needs a key), the daily archives imported into our
+   * database, or "auto" (the API when a key is set, otherwise the archives).
+   */
+  PRICE_SOURCE: z.preprocess(emptyToUndefined, z.enum(['auto', 'api', 'archive']).default('auto')),
+  /** List of daily archives (JSON: { archives: [{ date, url, updated }] }). */
+  PRICE_ARCHIVE_LIST_URL: z.preprocess(emptyToUndefined, z.string().url().default('https://api.cijene.dev/v0/list')),
+  /** How often the in-process worker looks for a newer archive. 0 turns it off. Defaults to 6 in production, 0 otherwise. */
+  PRICE_IMPORT_INTERVAL_HOURS: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(168).optional()),
   /** Apply pending migrations before starting. Defaults to on in production, off otherwise. */
   MIGRATE_ON_START: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
 });
@@ -37,6 +46,15 @@ export class AppConfig {
 
   get migrateOnStart(): boolean {
     return this.env.MIGRATE_ON_START ? this.env.MIGRATE_ON_START === 'true' : this.isProduction;
+  }
+
+  get priceSource(): 'api' | 'archive' {
+    const s = this.env.PRICE_SOURCE;
+    return s === 'auto' ? (this.env.CIJENE_API_KEY ? 'api' : 'archive') : s;
+  }
+
+  get priceImportIntervalHours(): number {
+    return this.env.PRICE_IMPORT_INTERVAL_HOURS ?? (this.isProduction ? 6 : 0);
   }
 
   static load(source: NodeJS.ProcessEnv = process.env): AppConfig {

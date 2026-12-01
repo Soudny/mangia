@@ -11,7 +11,6 @@ import {
 import { UserId } from '../auth/session.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import { CookbookModule } from '../cookbook/cookbook.module.js';
-import { PricesModule } from '../prices/prices.module.js';
 import { PantryRepo } from './pantry.repo.js';
 import { SetPantryCommand, SetPantryHandler } from './plan.commands.js';
 import {
@@ -62,7 +61,7 @@ export class PlanController {
 }
 
 @Module({
-  imports: [CookbookModule, PricesModule],
+  imports: [CookbookModule], // PricesModule is global
   controllers: [PlanController],
   providers: [PantryRepo, SetPantryHandler, GetPantryHandler, GetSuggestionsHandler, SuggestMenuHandler, GetShoppingPlanHandler],
 })

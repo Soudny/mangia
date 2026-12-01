@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { parseCents } from '../../shared/money.js';
 import type { ChainPrice, Product, StorePrice } from '../../shared/prices.js';
+import { PriceSource } from './price-source.js';
 
 /** Raised when no CIJENE_API_KEY is configured. */
 export class PriceLookupNotConfiguredError extends Error {
@@ -124,7 +125,8 @@ const RETRY_STATUSES = new Set([502, 503, 504]);
  * Typed client for the hosted Cijene API (https://api.cijene.dev).
  * Prices are fetched on demand and only cached in memory.
  */
-export class CijeneClient {
+export class CijeneClient extends PriceSource {
+  readonly kind = 'api' as const;
   private readonly baseUrl: string;
   private readonly apiKey: string | undefined;
   private readonly fetchImpl: typeof fetch;
@@ -136,6 +138,7 @@ export class CijeneClient {
   private readonly cache = new Map<string, { expires: number; value: unknown }>();
 
   constructor(options: CijeneClientOptions) {
+    super();
     this.baseUrl = options.baseUrl.replace(/\/+$/, '');
     this.apiKey = options.apiKey || undefined;
     this.fetchImpl = options.fetch ?? fetch;

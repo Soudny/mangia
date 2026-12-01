@@ -368,3 +368,52 @@ export const pantryItems = pgTable(
     check('pantry_items_type_ck', sql`${t.itemType} in ('ingredient', 'component')`),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Store prices imported from the Cijene daily archives (only the latest)
+// ---------------------------------------------------------------------------
+
+/** One chain's latest price summary for one product (EAN), across all of its stores. */
+export const priceChainProducts = pgTable(
+  'price_chain_products',
+  {
+    chain: text('chain').notNull(),
+    ean: text('ean').notNull(),
+    name: text('name').notNull(),
+    brand: text('brand'),
+    category: text('category'),
+    quantity: text('quantity'),
+    unit: text('unit'),
+    minCents: integer('min_cents').notNull(),
+    maxCents: integer('max_cents').notNull(),
+    avgCents: integer('avg_cents').notNull(),
+    /** Archive date (YYYY-MM-DD) these prices come from. */
+    priceDate: date('price_date', { mode: 'string' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.chain, t.ean] }), index('price_chain_products_ean_idx').on(t.ean)],
+);
+
+/** One row per EAN, rebuilt from price_chain_products after each import; used for name search. */
+export const priceProducts = pgTable(
+  'price_products',
+  {
+    ean: text('ean').primaryKey(),
+    name: text('name').notNull(),
+    brand: text('brand'),
+    /** Lowercased names and brands from every chain, without diacritics. */
+    searchText: text('search_text').notNull(),
+    chainCount: integer('chain_count').notNull(),
+  },
+  (t) => [index('price_products_search_idx').using('gin', sql`${t.searchText} gin_trgm_ops`)],
+);
+
+/** Archives that were imported. The newest row is what the price tables hold. */
+export const priceImports = pgTable('price_imports', {
+  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  archiveDate: date('archive_date', { mode: 'string' }).notNull(),
+  /** The archive's "updated" stamp from the list, so a re-published archive is imported again. */
+  archiveUpdated: text('archive_updated'),
+  chains: integer('chains').notNull(),
+  products: integer('products').notNull(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }).notNull().defaultNow(),
+});

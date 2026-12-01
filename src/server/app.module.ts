@@ -35,7 +35,7 @@ export class AppModule {
       : [];
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, PricesModule, CookbookModule, LabModule, MenusModule, PlanModule, ...staticClient],
+      imports: [ConfigModule.forRoot(config), CqrsModule.forRoot(), DbModule, AuthModule, HealthModule, PricesModule.forRoot(config), CookbookModule, LabModule, MenusModule, PlanModule, ...staticClient],
       providers: [{ provide: APP_FILTER, useClass: AllErrorsFilter }],
     };
   }

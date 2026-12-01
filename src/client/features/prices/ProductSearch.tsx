@@ -30,7 +30,9 @@ export function ProductSearch({
   const chains = usePreferredChains();
   const search = useProductSearch(debounced, status.data?.configured !== false);
 
-  if (status.data && !status.data.configured) return <Alert kind="info">{t('prices.notSetUp')}</Alert>;
+  if (status.data && !status.data.configured) {
+    return <Alert kind="info">{t(status.data.source === 'archive' ? 'prices.notImported' : 'prices.notSetUp')}</Alert>;
+  }
 
   return (
     <div className="space-y-3">
