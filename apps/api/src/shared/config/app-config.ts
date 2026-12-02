@@ -18,12 +18,16 @@ const EnvSchema = z.object({
   PRICE_ARCHIVE_LIST_URL: z.preprocess(emptyToUndefined, z.url().default('https://api.cijene.dev/v0/list')),
   PRICE_IMPORT_INTERVAL_HOURS: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(168).optional()),
   ANTHROPIC_API_KEY: optionalString,
+  SUPADATA_API_KEY: optionalString,
+  RECIPE_IMPORT_MODEL: z.preprocess(emptyToUndefined, z.enum(['sonnet', 'opus']).default('sonnet')),
   MIGRATE_ON_START: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
 
 const DEFAULT_PRODUCTION_IMPORT_INTERVAL_HOURS = 6;
+
+const RECIPE_IMPORT_MODELS = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' } as const;
 
 export class AppConfig {
   constructor(readonly env: Env) {}
@@ -34,6 +38,11 @@ export class AppConfig {
 
   get isRecipeImportEnabled(): boolean {
     return Boolean(this.env.ANTHROPIC_API_KEY);
+  }
+
+  /** The Claude model that reads recipes: Sonnet by default, Opus when RECIPE_IMPORT_MODEL=opus. */
+  get recipeImportModel(): (typeof RECIPE_IMPORT_MODELS)[keyof typeof RECIPE_IMPORT_MODELS] {
+    return RECIPE_IMPORT_MODELS[this.env.RECIPE_IMPORT_MODEL];
   }
 
   get isProduction(): boolean {

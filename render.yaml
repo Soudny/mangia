@@ -45,6 +45,13 @@ services:
       # Lets "New dish" read a recipe from a link or pasted text with Claude.
       - key: ANTHROPIC_API_KEY
         sync: false
+      # Which Claude model reads recipes: sonnet (the default when unset) or opus.
+      # Set it in the dashboard, so switching doesn't need a commit.
+      - key: RECIPE_IMPORT_MODEL
+        sync: false
+      # Video transcripts, so a recipe can be worked out from a cooking video.
+      - key: SUPADATA_API_KEY
+        sync: false
 
   # Imports the newest Cijene daily archive (about 2 minutes) and exits; when it
   # is already imported, a run takes seconds. Archives appear in the afternoon

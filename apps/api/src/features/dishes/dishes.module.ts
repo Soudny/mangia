@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AppConfig } from '../../shared/config/app-config.js';
 import { CreateDishHandler } from './commands/create-dish/create-dish.handler.js';
 import { CreateVariationHandler } from './commands/create-variation/create-variation.handler.js';
 import { DeleteDishHandler } from './commands/delete-dish/delete-dish.handler.js';
@@ -15,6 +16,8 @@ import { ListDishesHandler } from './queries/list-dishes/list-dishes.handler.js'
 import { ReadRecipeSourceHandler } from './queries/read-recipe-source/read-recipe-source.handler.js';
 import { ClaudeRecipeReader } from './recipe-source/claude-recipe-reader.js';
 import { RecipeReader } from './recipe-source/recipe-reader.js';
+import { SupadataTranscripts } from './recipe-source/supadata-transcripts.js';
+import { VideoTranscripts } from './recipe-source/video-transcripts.js';
 import { VersionsController } from './versions.controller.js';
 import { VersionsRepository } from './versions.repository.js';
 
@@ -24,6 +27,11 @@ import { VersionsRepository } from './versions.repository.js';
     DishesRepository,
     VersionsRepository,
     { provide: RecipeReader, useClass: ClaudeRecipeReader },
+    {
+      provide: VideoTranscripts,
+      useFactory: (config: AppConfig) => new SupadataTranscripts({ apiKey: config.env.SUPADATA_API_KEY }),
+      inject: [AppConfig],
+    },
     ListDishesHandler,
     ReadRecipeSourceHandler,
     GetDishHandler,
