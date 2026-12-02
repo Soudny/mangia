@@ -1,0 +1,36 @@
+import { Module } from '@nestjs/common';
+import { CreateDishHandler } from './commands/create-dish/create-dish.handler.js';
+import { CreateVariationHandler } from './commands/create-variation/create-variation.handler.js';
+import { DeleteDishHandler } from './commands/delete-dish/delete-dish.handler.js';
+import { DeleteVersionHandler } from './commands/delete-version/delete-version.handler.js';
+import { SaveVersionLinesHandler } from './commands/save-version-lines/save-version-lines.handler.js';
+import { SetMainVersionHandler } from './commands/set-main-version/set-main-version.handler.js';
+import { UpdateDishHandler } from './commands/update-dish/update-dish.handler.js';
+import { UpdateVersionHandler } from './commands/update-version/update-version.handler.js';
+import { DishesController } from './dishes.controller.js';
+import { DishesRepository } from './dishes.repository.js';
+import { GetDishHandler } from './queries/get-dish/get-dish.handler.js';
+import { GetVersionHandler } from './queries/get-version/get-version.handler.js';
+import { ListDishesHandler } from './queries/list-dishes/list-dishes.handler.js';
+import { VersionsController } from './versions.controller.js';
+import { VersionsRepository } from './versions.repository.js';
+
+@Module({
+  controllers: [DishesController, VersionsController],
+  providers: [
+    DishesRepository,
+    VersionsRepository,
+    ListDishesHandler,
+    GetDishHandler,
+    GetVersionHandler,
+    CreateDishHandler,
+    UpdateDishHandler,
+    DeleteDishHandler,
+    UpdateVersionHandler,
+    SaveVersionLinesHandler,
+    CreateVariationHandler,
+    SetMainVersionHandler,
+    DeleteVersionHandler,
+  ],
+})
+export class DishesModule {}

@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+**/dist
+**/drizzle/meta
+coverage
+coding-styleguide.md
+mangia-brief.md

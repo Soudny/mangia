@@ -9,7 +9,7 @@ live Croatian store prices.
 - **Cookbook**: ingredients (optionally linked to a store product), dishes
   and components (pesto, dough, stock), each with versions. A version's
   ingredient list mixes plain items and tiered choices ("Cheese": Dukat
-  Gouda *best*, store-brand Gouda *good*…).
+  Gouda _best_, store-brand Gouda _good_…).
 - **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
 - **Menus**: sections, a public link `/m/<slug>` with QR code, a
@@ -25,6 +25,8 @@ app for every other route. Postgres is the only other moving part. No Docker.
 ## Requirements
 
 - **Node.js 22 or newer** (`node -v`)
+- **pnpm**, through Corepack, which ships with Node: `corepack enable` once
+  (or prefix the commands below with `corepack`)
 - **PostgreSQL 14 or newer**, installed locally or hosted
 
 ## Setup
@@ -66,21 +68,22 @@ Fill in at least `DATABASE_URL` and `BETTER_AUTH_SECRET`
 ### 3. Install, migrate, run
 
 ```sh
-npm install
-npm run db:migrate   # applies the migrations in ./drizzle
-npm run dev
+pnpm install
+pnpm db:migrate   # applies the migrations in apps/api/drizzle
+pnpm dev
 ```
 
 Open <http://localhost:5173> and create an account.
 
 In development, migrations are not applied automatically: run
-`npm run db:migrate` after pulling changes that add files to `./drizzle`
+`pnpm db:migrate` after pulling changes that add files to `apps/api/drizzle`
 (it skips migrations that are already applied). In production the server
 applies them itself on startup (see `MIGRATE_ON_START`).
 
-`npm run dev` runs three things together: the TypeScript compiler in watch
-mode, the Nest server on :3000 (restarted on change), and the Vite dev
-server on :5173, which proxies `/api` to :3000. Always use the :5173 URL in
+`pnpm dev` runs every package's dev script together: the contracts compiler
+in watch mode, the API compiler in watch mode with the Nest server on :3000
+(restarted on change), and the Vite dev server on :5173, which proxies `/api`
+to :3000. Always use the :5173 URL in
 development: auth cookies and `BETTER_AUTH_URL` are set up for it.
 
 ### Store prices without an API key
@@ -96,15 +99,15 @@ across the chain's stores. Each import replaces the previous prices.
   archive if it isn't imported yet. An import takes about two minutes and the
   app keeps serving meanwhile.
 - In development the worker is off by default. Import once by hand (after
-  `npm run build:server` or while `npm run dev` runs):
+  `pnpm build` or while `pnpm dev` runs):
 
 ```sh
-npm run prices:import                  # newest archive, unless already imported
-npm run prices:import -- --force       # import it again
-npm run prices:import -- --file 2026-11-30.zip --date 2026-11-30   # a zip on disk
+pnpm prices:import                  # newest archive, unless already imported
+pnpm prices:import --force          # import it again
+pnpm prices:import --file 2026-11-30.zip --date 2026-11-30   # a zip on disk
 ```
 
-`npm run prices:import` also suits a cron job if you'd rather turn the
+`pnpm prices:import` also suits a cron job if you'd rather turn the
 in-process worker off. Two imports never run at once (a Postgres advisory
 lock), and the server notices an import done by another process within five
 minutes. Until the first import finishes, price features say prices are not
@@ -119,7 +122,7 @@ To try the API path locally without a key, run the bundled mock API, which
 serves a handful of Croatian products at a few chains:
 
 ```sh
-node scripts/mock-cijene.mjs 4010
+node apps/api/scripts/mock-cijene.mjs 4010
 # in .env:
 CIJENE_API_URL=http://localhost:4010
 CIJENE_API_KEY=dev
@@ -127,21 +130,21 @@ CIJENE_API_KEY=dev
 
 ## Environment variables
 
-| Variable | Required | Default | What it does |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | yes | | Postgres connection URL. |
-| `BETTER_AUTH_SECRET` | yes | | Secret for signing sessions, at least 32 characters. Changing it signs everyone out. |
-| `BETTER_AUTH_URL` | yes in production | `http://localhost:5173` | The public URL the browser uses. In development, the Vite server; in production, your site (e.g. `https://mangia.eat`). Cookies are `Secure` when it starts with `https://`. |
-| `PORT` | no | `3000` | Port the Node server listens on. |
-| `NODE_ENV` | no | `development` | `production` in production. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | | Enable "Continue with Google" when both are set. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` (in development `http://localhost:5173/api/auth/callback/google`). Accounts with the same email are linked. |
-| `CIJENE_API_KEY` | no | | Key for the [Cijene API](https://cijene.dev). Without it, prices come from the daily archives (see above). |
-| `CIJENE_API_URL` | no | `https://api.cijene.dev` | Base URL of the Cijene API (or the mock). |
-| `PRICE_SOURCE` | no | `auto` | `api`, `archive`, or `auto`: the API when `CIJENE_API_KEY` is set, otherwise the archives. |
-| `PRICE_IMPORT_INTERVAL_HOURS` | no | `6` in production, `0` otherwise | How often the in-process worker looks for a newer archive. `0` turns it off. |
-| `PRICE_ARCHIVE_LIST_URL` | no | `https://api.cijene.dev/v0/list` | List of daily archives. |
-| `MIGRATE_ON_START` | no | `true` in production, `false` otherwise | Apply pending migrations from `./drizzle` before the server starts listening. If a migration fails, the server exits without starting. |
-| `TRUST_PROXY` | no | `loopback` | Express `trust proxy`. Behind a reverse proxy on another host, set it (e.g. `1` for one hop) so guest-order throttling sees real client IPs. |
+| Variable                                   | Required          | Default                                 | What it does                                                                                                                                                                                                            |
+| ------------------------------------------ | ----------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                             | yes               |                                         | Postgres connection URL.                                                                                                                                                                                                |
+| `BETTER_AUTH_SECRET`                       | yes               |                                         | Secret for signing sessions, at least 32 characters. Changing it signs everyone out.                                                                                                                                    |
+| `BETTER_AUTH_URL`                          | yes in production | `http://localhost:5173`                 | The public URL the browser uses. In development, the Vite server; in production, your site (e.g. `https://mangia.eat`). Cookies are `Secure` when it starts with `https://`.                                            |
+| `PORT`                                     | no                | `3000`                                  | Port the Node server listens on.                                                                                                                                                                                        |
+| `NODE_ENV`                                 | no                | `development`                           | `production` in production.                                                                                                                                                                                             |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no                |                                         | Enable "Continue with Google" when both are set. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` (in development `http://localhost:5173/api/auth/callback/google`). Accounts with the same email are linked. |
+| `CIJENE_API_KEY`                           | no                |                                         | Key for the [Cijene API](https://cijene.dev). Without it, prices come from the daily archives (see above).                                                                                                              |
+| `CIJENE_API_URL`                           | no                | `https://api.cijene.dev`                | Base URL of the Cijene API (or the mock).                                                                                                                                                                               |
+| `PRICE_SOURCE`                             | no                | `auto`                                  | `api`, `archive`, or `auto`: the API when `CIJENE_API_KEY` is set, otherwise the archives.                                                                                                                              |
+| `PRICE_IMPORT_INTERVAL_HOURS`              | no                | `6` in production, `0` otherwise        | How often the in-process worker looks for a newer archive. `0` turns it off.                                                                                                                                            |
+| `PRICE_ARCHIVE_LIST_URL`                   | no                | `https://api.cijene.dev/v0/list`        | List of daily archives.                                                                                                                                                                                                 |
+| `MIGRATE_ON_START`                         | no                | `true` in production, `false` otherwise | Apply pending migrations from `./drizzle` before the server starts listening. If a migration fails, the server exits without starting.                                                                                  |
+| `TRUST_PROXY`                              | no                | `loopback`                              | Express `trust proxy`. Behind a reverse proxy on another host, set it (e.g. `1` for one hop) so guest-order throttling sees real client IPs.                                                                            |
 
 `.env` is read by `npm run dev`, `npm start` and `npm run db:migrate`
 (through Node's `--env-file-if-exists`). In production you can also set real
@@ -182,7 +185,7 @@ and takes up to a minute to wake, and the free database expires after 30
 days unless upgraded. Fine for a preview, not for real guests.
 
 Store prices: the Blueprint also creates `mangia-prices`, a Render Cron Job
-that runs `npm run prices:import` at 15:00 and 21:00 UTC, and turns the web
+that runs `pnpm prices:import` at 15:00 and 21:00 UTC, and turns the web
 service's in-process worker off (`PRICE_IMPORT_INTERVAL_HOURS=0`). Cron jobs
 have no free plan; at about two minutes a day it costs roughly $1 a month.
 The free 1 GB database fits the imported prices (about 350 MB). After the
@@ -192,17 +195,16 @@ of waiting for the schedule.
 ## Deploy as one Node process
 
 ```sh
-npm ci                  # dev dependencies are needed to build
-npm run build           # client -> dist/client, server -> dist/server
-NODE_ENV=production npm start   # applies pending migrations, then starts
+pnpm install --frozen-lockfile   # dev dependencies are needed to build
+pnpm build                       # contracts, then the API and the web app
+NODE_ENV=production pnpm start   # applies pending migrations, then starts
 ```
 
-`npm start` runs `node dist/server/main.js`, which serves the API under
-`/api` and the built client for every other path (client routes fall back to
-`index.html`). On startup in production it first applies any pending
-migrations from `./drizzle`, so keep that folder next to `dist/` when you
-deploy. After building you may `npm prune --omit=dev`; the runtime only needs
-production dependencies.
+`pnpm start` runs `node apps/api/dist/main.js`, which serves the API under
+`/api` and the built web app (`apps/web/dist`) for every other path (client
+routes fall back to `index.html`). On startup in production it first applies
+any pending migrations from `apps/api/drizzle`, so deploy the repository
+with its build output rather than `dist/` alone.
 
 Production checklist:
 
@@ -224,10 +226,10 @@ Description=Mangia
 After=network.target postgresql.service
 
 [Service]
-WorkingDirectory=/srv/mangia
+WorkingDirectory=/srv/mangia/apps/api
 EnvironmentFile=/srv/mangia/.env
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node --enable-source-maps dist/server/main.js
+ExecStart=/usr/bin/node --enable-source-maps dist/main.js
 Restart=on-failure
 User=mangia
 
@@ -236,66 +238,103 @@ WantedBy=multi-user.target
 ```
 
 Platforms that run a Node app from a repository (Render, Railway, Fly.io…)
-work the same way: build command `npm ci && npm run build`, start command
-`npm start`.
+work the same way: build command
+`corepack enable && pnpm install --frozen-lockfile && pnpm build`, start
+command `pnpm start`.
 
 ## Scripts
 
-| Script | |
-| --- | --- |
-| `npm run dev` | Development: tsc watch + Nest on :3000 + Vite on :5173. |
-| `npm run build` | Production build of server and client into `dist/`. |
-| `npm start` | Run the production build (one process). |
-| `npm test` | Unit tests (Vitest). |
-| `npm run typecheck` | Type-check server and client. |
-| `npm run db:generate` | Generate a migration from `src/server/db/schema.ts` changes. |
-| `npm run db:migrate` | Apply migrations to `DATABASE_URL` (manual; production also does this on startup). |
-| `npm run prices:import` | Import the newest daily price archive once (needs a server build). |
+Run from the repository root.
+
+| Script                              |                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Development: contracts and API compilers in watch mode, Nest on :3000, Vite on :5173. |
+| `pnpm build`                        | Production build of every package (`packages/contracts`, `apps/api`, `apps/web`).     |
+| `pnpm start`                        | Run the production build (one process).                                               |
+| `pnpm check`                        | Everything CI runs: format check, lint, type check and tests.                         |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint over the whole repository (fails on any warning).                              |
+| `pnpm format` / `pnpm format:check` | Prettier.                                                                             |
+| `pnpm typecheck`                    | Type-check every package.                                                             |
+| `pnpm test`                         | Unit, handler, route and hook tests (Vitest).                                         |
+| `pnpm db:generate`                  | Generate a migration from `apps/api/src/shared/db/schema.ts` changes.                 |
+| `pnpm db:migrate`                   | Apply migrations to `DATABASE_URL` (manual; production also does this on startup).    |
+| `pnpm prices:import`                | Import the newest daily price archive once (needs a build).                           |
+
+A pre-commit hook (installed by `pnpm install`) lints and formats the staged
+files; CI (`.github/workflows/ci.yml`) runs `pnpm check` and a build on every
+push and pull request.
 
 ## Project layout
 
+The code follows `coding-styleguide.md`: features first, commands and
+queries kept apart, one use case per file, thin components.
+
 ```
-src/
-  server/            NestJS app, one module per feature
-    auth/            Better Auth, session guard, @Public()
-    prices/          price sources (CijeneClient, archive import worker), chains, search
-    cookbook/        ingredients, dishes, versions
-    lab/             cook logs, matchups, option records
-    menus/           menus, public menu, guest orders
-    plan/            pantry, suggestions, shopping plans
-    domain/          pure planning logic (no database or framework imports)
-    db/              Drizzle schema and connection
-  client/            React app (Vite root), pages are code-split
-    i18n/messages/   en.ts, hr.ts
-  shared/            zod schemas and types used by both sides
-drizzle/             SQL migrations
-scripts/             migrate, mock Cijene API
+packages/
+  contracts/src/<area>/        Zod schemas + inferred types shared by API and web
+                               (one schema per command, query and response)
+apps/
+  api/                         NestJS + @nestjs/cqrs
+    drizzle/                   SQL migrations
+    scripts/                   migrate, mock Cijene API
+    src/
+      app/                     composition root (AppModule)
+      features/<feature>/
+        commands/<use-case>/   <use-case>.handler.ts (+ .test.ts)
+        queries/<use-case>/    <use-case>.handler.ts
+        domain/                pure business rules with unit tests
+        <feature>.repository.ts
+        <feature>.controller.ts  HTTP adapter: parse, dispatch one handler, return
+        <feature>.module.ts
+      shared/                  db, errors, auth, config, http, cookbook graph,
+                               ownership checks, price sources, test helpers
+  web/                         React + Vite + TanStack Query + React Hook Form
+    src/
+      app/                     router, providers, shell, home page
+      features/<feature>/
+        api/                   one hook per query or command
+        hooks/                 UI logic (forms, filters, toggles)
+        model/                 pure helpers with unit tests
+        components/            presentational: props in, JSX out
+        routes/                containers: call data hooks, handle loading/error/empty
+        index.ts               the feature's public API
+      shared/                  api client, query keys, shared read hooks, i18n,
+                               errors, formatting, UI kit, product search
 ```
 
-Conventions:
+Features: `auth`, `health`, `ingredients`, `dishes`, `lab`, `menus`, `plan`
+and `prices`.
 
-- **CQRS**: every write is a command and every read a query, each with a
-  handler (`<feature>.commands.ts`, `<feature>.queries.ts`). Controllers only
-  validate input with the shared zod schemas and dispatch.
+Conventions (most are enforced by `eslint.config.js`):
+
+- **Commands and queries**: a command changes state and returns nothing or
+  `{ id }`; a query is a `GET` and never writes. Each has its own handler
+  and contract schema. Handlers never call each other.
+- **Boundaries**: features never import each other; code used by two or more
+  features lives in `shared/`. Dependencies flow `shared` → `features` →
+  `app`. The API and the web app share code only through
+  `@mangia/contracts`.
+- **Thin components**: presentational components never fetch or catch
+  errors. Command hooks own cache invalidation and surface error codes.
+- **Errors**: handlers throw `AppError` subclasses with a stable `code`
+  (`shared/errors/app-error.ts`); one filter maps them to
+  `{ code, message, params? }`. Postgres foreign-key and unique violations
+  become `still_used` and `already_exists`. The web app maps codes to text.
 - **Ownership**: every query is scoped to the signed-in user, and every id
   that arrives from the client is checked.
 - **Money** is integer euro cents; prices from the API are parsed from
   decimal strings without floating point.
-- **Errors**: Postgres foreign-key violations become `409 This is still
-  used by…`, unique violations `409 That already exists`.
-- The planning logic (dish resolution, ranking, unlock hints, menu
-  suggestions, shopping plans, loop detection, option records) lives in
-  `src/server/domain` as pure functions with unit tests.
+- **Size**: at most 150 lines per file and 80 per function.
 
 ## Design
 
 The design system lives in code:
 
 - **Tokens and rules** (colour, type, radius, the one shadow): the top of
-  `src/client/index.css`. Tailwind classes use the token names directly
+  `apps/web/src/shared/ui/styles.css`. Tailwind classes use the token names directly
   (`bg-paper`, `text-muted`, `bg-basil`, `border-line-strong`, …).
-- **Logo:** `src/client/ui/Logo.tsx` (lockup and mark, drawn from the brand
-  SVGs), `src/client/public/favicon.svg` and `app-icon.svg`. Never retype
+- **Logo:** `apps/web/src/shared/ui/logo-lockup.tsx` (drawn from the brand
+  SVGs), `apps/web/public/favicon.svg` and `app-icon.svg`. Never retype
   the wordmark in a font, straighten the tag, or recolour it.
 - **Tag yellow** has two jobs only: the logo and the cheapest price
   (`.price-tag`). Badges, banners and warnings use basil.
@@ -305,7 +344,7 @@ Voice:
 - **Warm, short and plain.** Talk like a host, not a system: "Tap what you'd
   like", "You have everything you need."
 - **Croatian and English, equally.** Write each string natively in both;
-  never translate word for word. Croatian uses *ti* with the cook and *Vi*
+  never translate word for word. Croatian uses _ti_ with the cook and _Vi_
   with guests.
 - **Name the food, not the feature.** "Buy mozzarella and you can make pizza
   and caprese", not "2 dishes unlocked".

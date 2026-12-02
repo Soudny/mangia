@@ -1,0 +1,77 @@
+import request from 'supertest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { NotFoundError, PricesNotSetUpError } from '../../shared/errors/app-error.js';
+import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
+import { PricesController } from './prices.controller.js';
+import { GetProduct } from './queries/get-product/get-product.handler.js';
+import { SearchProducts } from './queries/search-products/search-products.handler.js';
+
+describe('PricesController', () => {
+  let test: RouteTestApp;
+
+  beforeEach(async () => {
+    test = await createRouteTestApp([PricesController]);
+  });
+
+  afterEach(async () => {
+    await test.app.close();
+  });
+
+  it('reports the price status', async () => {
+    test.execute.query.mockResolvedValue({ isConfigured: true, source: 'archive', asOf: '2026-11-30' });
+
+    const response = await request(test.server).get('/prices/status');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ isConfigured: true, source: 'archive', asOf: '2026-11-30' });
+  });
+
+  it('searches with a trimmed query and the default limit', async () => {
+    test.execute.query.mockResolvedValue([]);
+
+    const response = await request(test.server).get('/prices/search').query({ q: ' gouda ' });
+
+    expect(response.status).toBe(200);
+    expect(test.execute.query).toHaveBeenCalledWith(new SearchProducts(TEST_USER.id, { q: 'gouda', limit: 20 }));
+  });
+
+  it('rejects a search that is too short', async () => {
+    const response = await request(test.server).get('/prices/search').query({ q: 'g' });
+
+    expect(response.status).toBe(400);
+    expect(test.execute.query).not.toHaveBeenCalled();
+  });
+
+  it('answers 503 with prices_not_set_up when prices are not set up', async () => {
+    test.execute.query.mockRejectedValue(new PricesNotSetUpError());
+
+    const response = await request(test.server).get('/prices/search').query({ q: 'gouda' });
+
+    expect(response.status).toBe(503);
+    expect(response.body).toMatchObject({ code: 'prices_not_set_up' });
+  });
+
+  it('looks a product up by barcode', async () => {
+    test.execute.query.mockResolvedValue({ ean: '3856021300547', brand: null, name: 'Gouda', quantity: null, unit: null, chains: [] });
+
+    const response = await request(test.server).get('/prices/products/3856021300547');
+
+    expect(response.status).toBe(200);
+    expect(test.execute.query).toHaveBeenCalledWith(new GetProduct(TEST_USER.id, '3856021300547'));
+  });
+
+  it('answers 404 for an unknown barcode', async () => {
+    test.execute.query.mockRejectedValue(new NotFoundError('Product'));
+
+    const response = await request(test.server).get('/prices/products/3856021300547');
+
+    expect(response.status).toBe(404);
+    expect(response.body).toMatchObject({ code: 'not_found' });
+  });
+
+  it('rejects a barcode that is not digits', async () => {
+    const response = await request(test.server).get('/prices/products/abc');
+
+    expect(response.status).toBe(400);
+  });
+});

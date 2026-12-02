@@ -1,0 +1,49 @@
+import { Inject } from '@nestjs/common';
+import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
+import { and, asc, count, eq, sql } from 'drizzle-orm';
+import type { DishKind } from '@mangia/contracts/cookbook';
+import type { DishListItem } from '@mangia/contracts/dishes';
+import { DB, type Db } from '../../../../shared/db/db.module.js';
+import { dishes, variants } from '../../../../shared/db/schema.js';
+
+export class ListDishes extends Query<DishListItem[]> {
+  constructor(
+    readonly userId: string,
+    readonly kind?: DishKind,
+  ) {
+    super();
+  }
+}
+
+@QueryHandler(ListDishes)
+export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem[]> {
+  constructor(@Inject(DB) private readonly db: Db) {}
+
+  async execute({ userId, kind }: ListDishes): Promise<DishListItem[]> {
+    const where = kind ? and(eq(dishes.userId, userId), eq(dishes.kind, kind)) : eq(dishes.userId, userId);
+    const [rows, counts] = await Promise.all([
+      this.db
+        .select({ dish: dishes, mainVersionName: variants.name })
+        .from(dishes)
+        .leftJoin(variants, eq(variants.id, dishes.championVariantId))
+        .where(where)
+        .orderBy(asc(sql`lower(${dishes.name})`)),
+      this.db
+        .select({ dishId: variants.dishId, versions: count() })
+        .from(variants)
+        .innerJoin(dishes, eq(dishes.id, variants.dishId))
+        .where(where)
+        .groupBy(variants.dishId),
+    ]);
+    const versionCounts = new Map(counts.map((row) => [row.dishId, row.versions]));
+    return rows.map(({ dish, mainVersionName }) => ({
+      id: dish.id,
+      name: dish.name,
+      description: dish.description,
+      kind: dish.kind,
+      mainVersionId: dish.championVariantId,
+      mainVersionName,
+      versionCount: versionCounts.get(dish.id) ?? 0,
+    }));
+  }
+}

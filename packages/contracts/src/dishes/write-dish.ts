@@ -1,0 +1,22 @@
+import { z } from 'zod';
+import { optionalText } from '../common/index.js';
+import { DishKind } from '../cookbook/index.js';
+
+const DishTitle = z.string().trim().min(1).max(120);
+
+export const CreateDishCommand = z.object({
+  name: DishTitle,
+  description: optionalText(1000),
+  kind: DishKind.default('dish'),
+  versionName: DishTitle.default('Original'),
+});
+export type CreateDishCommand = z.infer<typeof CreateDishCommand>;
+
+export const UpdateDishCommand = z.object({
+  name: DishTitle.optional(),
+  description: optionalText(1000).optional(),
+});
+export type UpdateDishCommand = z.infer<typeof UpdateDishCommand>;
+
+export const ListDishesQuery = z.object({ kind: DishKind.optional() });
+export type ListDishesQuery = z.infer<typeof ListDishesQuery>;

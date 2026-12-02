@@ -11,8 +11,8 @@ services:
     branch: master
     autoDeployTrigger: commit
     # Dev dependencies are needed to build, and NODE_ENV=production would skip them.
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm start
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
+    startCommand: pnpm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -29,7 +29,7 @@ services:
         sync: false
       # Render's proxies set X-Forwarded-For.
       - key: TRUST_PROXY
-        value: "true"
+        value: 'true'
       # Without a key, prices come from the free daily archives, imported by the
       # mangia-prices cron job below. Set a key to use the hosted API instead.
       - key: CIJENE_API_KEY
@@ -37,7 +37,7 @@ services:
       # The cron job imports prices, so the web service doesn't (it would only run
       # while the free instance is awake, and needs memory the instance lacks).
       - key: PRICE_IMPORT_INTERVAL_HOURS
-        value: "0"
+        value: '0'
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
@@ -54,9 +54,9 @@ services:
     region: frankfurt
     branch: master
     autoDeployTrigger: commit
-    schedule: "0 15,21 * * *" # UTC
-    buildCommand: npm ci --include=dev && npm run build:server
-    startCommand: npm run prices:import
+    schedule: '0 15,21 * * *' # UTC
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @mangia/api... build
+    startCommand: pnpm prices:import
     envVars:
       - key: NODE_ENV
         value: production

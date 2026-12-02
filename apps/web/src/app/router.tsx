@@ -1,0 +1,36 @@
+import { createBrowserRouter } from 'react-router';
+import { NotFoundPage } from './routes/not-found-page';
+
+const auth = () => import('@/features/auth');
+const dishes = () => import('@/features/dishes');
+const ingredients = () => import('@/features/ingredients');
+const lab = () => import('@/features/lab');
+const menus = () => import('@/features/menus');
+const plan = () => import('@/features/plan');
+const prices = () => import('@/features/prices');
+
+export const router = createBrowserRouter([
+  { path: '/m/:slug', lazy: () => menus().then((feature) => ({ Component: feature.PublicMenuPage })) },
+  { path: '/login', lazy: () => auth().then((feature) => ({ Component: feature.LoginPage })) },
+  { path: '/forgot-password', lazy: () => auth().then((feature) => ({ Component: feature.ForgotPasswordPage })) },
+  { path: '/reset-password', lazy: () => auth().then((feature) => ({ Component: feature.ResetPasswordPage })) },
+  {
+    lazy: () => import('./layout/app-shell').then((shell) => ({ Component: shell.AppShell })),
+    children: [
+      { index: true, lazy: () => import('./routes/home-page').then((home) => ({ Component: home.HomePage })) },
+      { path: 'dishes', lazy: () => dishes().then((feature) => ({ Component: feature.DishesPage })) },
+      { path: 'dishes/:id', lazy: () => dishes().then((feature) => ({ Component: feature.DishPage })) },
+      { path: 'ingredients', lazy: () => ingredients().then((feature) => ({ Component: feature.IngredientsPage })) },
+      { path: 'lab', lazy: () => lab().then((feature) => ({ Component: feature.LabPage })) },
+      { path: 'lab/:dishId', lazy: () => lab().then((feature) => ({ Component: feature.DishLabPage })) },
+      { path: 'menus', lazy: () => menus().then((feature) => ({ Component: feature.MenusPage })) },
+      { path: 'menus/:id', lazy: () => menus().then((feature) => ({ Component: feature.MenuPage })) },
+      { path: 'orders', lazy: () => menus().then((feature) => ({ Component: feature.OrdersPage })) },
+      { path: 'cook', lazy: () => plan().then((feature) => ({ Component: feature.CookPage })) },
+      { path: 'pantry', lazy: () => plan().then((feature) => ({ Component: feature.PantryPage })) },
+      { path: 'prices', lazy: () => prices().then((feature) => ({ Component: feature.PricesPage })) },
+      { path: 'stores', lazy: () => prices().then((feature) => ({ Component: feature.StoresPage })) },
+    ],
+  },
+  { path: '*', Component: NotFoundPage },
+]);
