@@ -1,4 +1,4 @@
-import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
+import { isRecipeUnit, type NamedRef, type Ref } from '@mangia/contracts/cookbook';
 import type { DraftIngredient, RecipeDraft } from '@mangia/contracts/dishes';
 
 /** One ingredient as the recipe reader found it. `existing` is a catalogue key (see `catalogueKey`) or null. */
@@ -34,7 +34,6 @@ const MAX_DESCRIPTION = 1000;
 const MAX_INSTRUCTIONS = 20_000;
 const MAX_SERVINGS = 1000;
 const MAX_QUANTITY = 1_000_000;
-const MAX_UNIT = 30;
 const MAX_NOTE = 200;
 const MAX_LINES = 100;
 
@@ -89,7 +88,7 @@ function toDraftIngredient(ingredient: ExtractedIngredient, catalogue: CookbookC
   return {
     name,
     quantity: validQuantity(ingredient.quantity),
-    unit: textOrNull(ingredient.unit, MAX_UNIT),
+    unit: isRecipeUnit(ingredient.unit) ? ingredient.unit : null,
     note: textOrNull(note, MAX_NOTE),
     match: byKey(ingredient.existing, catalogue) ?? byName(name, catalogue),
     newType: ingredient.isComponent ? 'component' : 'ingredient',

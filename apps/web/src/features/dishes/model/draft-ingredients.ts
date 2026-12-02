@@ -1,9 +1,13 @@
 import type { DraftIngredient, NewDishLine } from '@mangia/contracts/dishes';
+import { quantityText, toQuantity } from './quantity';
 
 /** What to do with one ingredient of a read recipe. */
 export type IngredientChoice = 'match' | 'newIngredient' | 'newComponent' | 'skip';
 
-export type DraftIngredientRow = DraftIngredient & { choice: IngredientChoice };
+/** One ingredient of a read recipe as the cook edits it: its amount as typed, its unit ('' for a count), and the choice. */
+export type DraftIngredientRow = Omit<DraftIngredient, 'quantity' | 'unit'> & { quantity: string; unit: string; choice: IngredientChoice };
+
+export type DraftIngredientChange = Partial<Pick<DraftIngredientRow, 'quantity' | 'unit' | 'choice'>>;
 
 export const defaultChoice = (ingredient: DraftIngredient): IngredientChoice => {
   if (ingredient.match) return 'match';
@@ -11,13 +15,18 @@ export const defaultChoice = (ingredient: DraftIngredient): IngredientChoice => 
 };
 
 export const toIngredientRows = (ingredients: readonly DraftIngredient[]): DraftIngredientRow[] =>
-  ingredients.map((ingredient) => ({ ...ingredient, choice: defaultChoice(ingredient) }));
+  ingredients.map((ingredient) => ({
+    ...ingredient,
+    quantity: quantityText(ingredient.quantity),
+    unit: ingredient.unit ?? '',
+    choice: defaultChoice(ingredient),
+  }));
 
-export const choicesFor = (row: DraftIngredient): IngredientChoice[] =>
+export const choicesFor = (row: Pick<DraftIngredient, 'match'>): IngredientChoice[] =>
   row.match ? ['match', 'newIngredient', 'newComponent', 'skip'] : ['newIngredient', 'newComponent', 'skip'];
 
 function toLine(row: DraftIngredientRow): NewDishLine | null {
-  const extras = { quantity: row.quantity, unit: row.unit, note: row.note };
+  const extras = { quantity: toQuantity(row.quantity), unit: row.unit || null, note: row.note };
   if (row.choice === 'skip') return null;
   if (row.choice === 'match')
     return row.match ? { target: { kind: 'existing', ref: { type: row.match.type, id: row.match.id } }, ...extras } : null;
@@ -35,6 +44,3 @@ export const countNew = (rows: readonly DraftIngredientRow[]) => ({
   ingredients: uniqueNames(rows, 'newIngredient'),
   components: uniqueNames(rows, 'newComponent'),
 });
-
-export const formatAmount = (row: Pick<DraftIngredient, 'quantity' | 'unit'>): string =>
-  [row.quantity === null ? '' : String(row.quantity), row.unit ?? ''].filter(Boolean).join(' ');

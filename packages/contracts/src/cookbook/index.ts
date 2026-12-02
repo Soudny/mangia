@@ -25,3 +25,27 @@ export type NamedRef = z.infer<typeof NamedRef>;
 
 export const DishName = z.object({ id: Id, name: z.string() });
 export type DishName = z.infer<typeof DishName>;
+
+/** Units a recipe line can measure in. A line without a unit is a plain count ("2 eggs"). */
+export const RECIPE_UNITS = [
+  'g',
+  'kg',
+  'ml',
+  'dl',
+  'l',
+  'tsp',
+  'tbsp',
+  'cup',
+  'pinch',
+  'lb',
+  'oz',
+  'slice',
+  'clove',
+  'bunch',
+  'can',
+  'handful',
+] as const;
+export const RecipeUnit = z.enum(RECIPE_UNITS);
+export type RecipeUnit = z.infer<typeof RecipeUnit>;
+
+export const isRecipeUnit = (unit: string | null): unit is RecipeUnit => (RECIPE_UNITS as readonly (string | null)[]).includes(unit);

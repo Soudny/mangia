@@ -8,7 +8,13 @@ import type { DishKind } from '@mangia/contracts/cookbook';
 import { CreateDishCommand, type RecipeDraft } from '@mangia/contracts/dishes';
 import { useCreateDish } from '../api/use-create-dish';
 import { dishPath } from '../model/dishes-path';
-import { countNew, toIngredientRows, toNewDishLines, type DraftIngredientRow, type IngredientChoice } from '../model/draft-ingredients';
+import {
+  countNew,
+  toIngredientRows,
+  toNewDishLines,
+  type DraftIngredientChange,
+  type DraftIngredientRow,
+} from '../model/draft-ingredients';
 import { toServings } from '../model/version-changes';
 
 const NewDishFields = CreateDishCommand.pick({ name: true, description: true }).extend({
@@ -64,8 +70,8 @@ export function useNewDishForm(kind: DishKind) {
     },
     ingredients,
     newIngredientCount: countNew(ingredients),
-    chooseIngredient: (index: number, choice: IngredientChoice) => {
-      setIngredients((rows) => rows.map((row, at) => (at === index ? { ...row, choice } : row)));
+    changeIngredient: (index: number, change: DraftIngredientChange) => {
+      setIngredients((rows) => rows.map((row, at) => (at === index ? { ...row, ...change } : row)));
     },
     submit,
     canSubmit: name.trim().length > 0 && !createDish.isPending,

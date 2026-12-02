@@ -1,4 +1,5 @@
 import { useT } from '@/shared/i18n/use-i18n';
+import { UnitSelect } from './unit-select';
 
 type Extras = { quantity: string; unit: string; note: string };
 
@@ -18,13 +19,10 @@ export function LineExtrasFields({ extras, onChange }: Props) {
           onChange({ quantity: event.target.value });
         }}
       />
-      <input
-        className="input w-20"
-        placeholder={t('versions.unit')}
-        aria-label={t('versions.unit')}
+      <UnitSelect
         value={extras.unit}
-        onChange={(event) => {
-          onChange({ unit: event.target.value });
+        onChange={(unit) => {
+          onChange({ unit });
         }}
       />
       <input

@@ -20,7 +20,7 @@ const CATALOGUE: CookbookCatalogue = {
 const ingredient = (overrides: Partial<ExtractedIngredient> = {}): ExtractedIngredient => ({
   name: 'garlic',
   quantity: 2,
-  unit: 'cloves',
+  unit: 'clove',
   note: 'minced',
   isEstimate: false,
   isComponent: false,
@@ -70,7 +70,7 @@ describe('toRecipeDraft', () => {
     expect(firstIngredient({ existing: 'i3' })).toEqual({
       name: 'garlic',
       quantity: 2,
-      unit: 'cloves',
+      unit: 'clove',
       note: 'minced',
       match: { type: 'ingredient', id: 3, name: 'Češnjak' },
       newType: 'ingredient',
@@ -99,7 +99,13 @@ describe('toRecipeDraft', () => {
   it('marks an estimated amount in the note and drops amounts out of range', () => {
     expect(firstIngredient({ isEstimate: true, note: null })?.note).toBe('~');
     expect(firstIngredient({ isEstimate: true, note: 'softened' })?.note).toBe('~ softened');
-    expect(firstIngredient({ quantity: 0, unit: ' ' })).toMatchObject({ quantity: null, unit: null });
+    expect(firstIngredient({ quantity: 0 })).toMatchObject({ quantity: null });
+  });
+
+  it('keeps only units from the list', () => {
+    expect(firstIngredient({ unit: 'tbsp' })?.unit).toBe('tbsp');
+    expect(firstIngredient({ unit: 'sprigs' })?.unit).toBeNull();
+    expect(firstIngredient({ unit: null })?.unit).toBeNull();
   });
 
   it('drops ingredients without a name and keeps the name within limits', () => {

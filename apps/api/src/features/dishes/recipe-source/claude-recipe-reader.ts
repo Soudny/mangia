@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
+import { RECIPE_UNITS } from '@mangia/contracts/cookbook';
 import type { ReadRecipeSourceQuery } from '@mangia/contracts/dishes';
 import { AppConfig } from '../../../shared/config/app-config.js';
 import { RecipeImportNotSetUpError, RecipeImportUnavailableError } from '../../../shared/errors/app-error.js';
@@ -22,7 +23,7 @@ const Extraction = z.object({
       z.object({
         name: z.string().describe('What you would buy or make, without amount or preparation, e.g. "garlic", "chicken thighs".'),
         quantity: z.number().nullable().describe('The amount as a number (½ is 0.5), or null when there is none.'),
-        unit: z.string().nullable().describe('The unit as written, short, e.g. "g", "ml", "tbsp", "cloves", or null for a count.'),
+        unit: z.enum(RECIPE_UNITS).nullable().describe('The unit from the list, or null for a plain count ("2 eggs").'),
         note: z.string().nullable().describe('Preparation or purpose, e.g. "finely chopped", "for the gravy", or null.'),
         isEstimate: z.boolean().describe('True when the amount is your estimate rather than stated.'),
         isComponent: z.boolean().describe('True for a prepared item that is a recipe of its own (stock, pesto, dough, curry paste).'),
@@ -36,7 +37,7 @@ const Extraction = z.object({
 const SYSTEM = `You help a home cook add recipes to their personal cookbook. You receive a link (a recipe page or a cooking video), text the cook pasted (a recipe page, a video description or transcript, their own notes), or a video's transcript, and return the recipe in a structured form.
 
 - Keep the language of the source. Do not translate.
-- Keep the source's amounts and units; do not convert them.
+- Keep the source's amounts. Give each amount one unit from the allowed list (g, kg, ml, dl, l, tsp, tbsp, cup, pinch, lb, oz, slice, clove, bunch, can, handful), or no unit for a plain count ("2 eggs", "1 onion"). Keep the source's unit when it is in the list. Otherwise convert a measure to the nearest listed one ("1 quart" is 1 l, "a stick of butter" is 113 g, "a dash" is a pinch), and write a count-like word that isn't listed ("2 sheets of nori", "3 sprigs of thyme") as a plain count with the word in the note.
 - Name ingredients the way the cook would shop for them: the plain ingredient, with preparation ("finely chopped") and purpose ("for the gravy") in the note.
 - Write the steps as clear, concise imperatives a cook can follow at the stove, keeping temperatures, times and doneness cues. Drop life stories, sponsor reads, ads and calls to subscribe.
 - When there are several recipes, take the main one.

@@ -1,11 +1,12 @@
 import type { MessageKey } from '@/shared/i18n/translate';
 import { useT } from '@/shared/i18n/use-i18n';
-import { choicesFor, formatAmount, type DraftIngredientRow, type IngredientChoice } from '../model/draft-ingredients';
+import { choicesFor, type DraftIngredientChange, type DraftIngredientRow, type IngredientChoice } from '../model/draft-ingredients';
+import { UnitSelect } from './unit-select';
 
 type Props = {
   rows: DraftIngredientRow[];
   newCount: { ingredients: number; components: number };
-  onChoose: (index: number, choice: IngredientChoice) => void;
+  onChange: (index: number, change: DraftIngredientChange) => void;
 };
 
 const CHOICE_LABELS: Record<Exclude<IngredientChoice, 'match'>, MessageKey> = {
@@ -14,7 +15,7 @@ const CHOICE_LABELS: Record<Exclude<IngredientChoice, 'match'>, MessageKey> = {
   skip: 'draftIngredients.skip',
 };
 
-export function DraftIngredientList({ rows, newCount, onChoose }: Props) {
+export function DraftIngredientList({ rows, newCount, onChange }: Props) {
   const t = useT();
   const choiceLabel = (row: DraftIngredientRow, choice: IngredientChoice) => {
     if (choice !== 'match') return t(CHOICE_LABELS[choice]);
@@ -29,9 +30,26 @@ export function DraftIngredientList({ rows, newCount, onChoose }: Props) {
       <p className="mb-2 text-sm text-muted">{t('draftIngredients.help')}</p>
       <ul className="divide-y divide-line rounded-md border border-line">
         {rows.map((row, index) => (
-          <li key={`${row.name}-${String(index)}`} className="grid items-center gap-2 p-2 sm:grid-cols-[1fr_16rem]">
+          <li key={`${row.name}-${String(index)}`} className="grid items-center gap-2 p-2 sm:grid-cols-[5rem_7rem_1fr_15rem]">
+            <input
+              className="input"
+              inputMode="decimal"
+              placeholder={t('versions.quantity')}
+              aria-label={t('draftIngredients.quantityFor', { name: row.name })}
+              value={row.quantity}
+              onChange={(event) => {
+                onChange(index, { quantity: event.target.value });
+              }}
+            />
+            <UnitSelect
+              className="input"
+              value={row.unit}
+              onChange={(unit) => {
+                onChange(index, { unit });
+              }}
+            />
             <span className={row.choice === 'skip' ? 'text-muted line-through' : ''}>
-              <span className="font-medium">{formatAmount(row)}</span> {row.name}
+              {row.name}
               {row.note ? <span className="text-sm text-muted"> · {row.note}</span> : null}
             </span>
             <select
@@ -39,7 +57,7 @@ export function DraftIngredientList({ rows, newCount, onChoose }: Props) {
               aria-label={t('draftIngredients.choiceFor', { name: row.name })}
               value={row.choice}
               onChange={(event) => {
-                onChoose(index, event.target.value as IngredientChoice);
+                onChange(index, { choice: event.target.value as IngredientChoice });
               }}
             >
               {choicesFor(row).map((choice) => (

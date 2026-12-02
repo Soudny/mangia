@@ -1,16 +1,12 @@
 import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
 import type { LineInput } from '@mangia/contracts/dishes';
 import type { DraftLine, DraftOption, DraftSlotLine } from './draft-lines';
+import { toQuantity } from './quantity';
 
 export type DraftProblem = 'missingRef' | 'missingChoiceName';
 
 type Conversion = { lines: LineInput[] } | { problem: DraftProblem };
 type PickedOption = DraftOption & { ref: NamedRef };
-
-const toQuantity = (text: string): number | null => {
-  const quantity = Number(text.replace(',', '.'));
-  return text.trim() === '' || !Number.isFinite(quantity) || quantity <= 0 ? null : quantity;
-};
 
 const toRef = (ref: NamedRef): Ref => ({ type: ref.type, id: ref.id });
 
