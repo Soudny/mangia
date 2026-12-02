@@ -26,7 +26,13 @@ export class CreateDishHandler implements ICommandHandler<CreateDish, CreatedId>
   execute({ userId, input }: CreateDish): Promise<CreatedId> {
     return this.db.transaction(async (tx) => {
       const id = await this.dishes.insert(tx, { userId, name: input.name, description: input.description, kind: input.kind });
-      const versionId = await this.versions.insert(tx, { dishId: id, name: input.versionName, status: 'active' });
+      const versionId = await this.versions.insert(tx, {
+        dishId: id,
+        name: input.versionName,
+        status: 'active',
+        instructions: input.instructions,
+        servings: input.servings,
+      });
       await this.dishes.setMainVersion(tx, id, versionId);
       return { id };
     });

@@ -42,6 +42,9 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Lets "New dish" read a recipe from a link or pasted text with Claude.
+      - key: ANTHROPIC_API_KEY
+        sync: false
 
   # Imports the newest Cijene daily archive (about 2 minutes) and exits; when it
   # is already imported, a run takes seconds. Archives appear in the afternoon

@@ -10,7 +10,7 @@ export const toVersionMeta = (version: VersionDetails): VersionMeta => ({
   instructions: version.instructions,
 });
 
-const toServings = (text: string): number | null => {
+export const toServings = (text: string): number | null => {
   const servings = text.trim() === '' ? null : Number(text);
   return servings && servings > 0 ? Math.round(servings) : null;
 };

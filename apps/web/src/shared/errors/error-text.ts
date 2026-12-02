@@ -20,6 +20,9 @@ const MESSAGES: Record<ErrorCode, MessageKey> = {
   too_many_orders: 'serverErrors.tooManyOrders',
   prices_not_set_up: 'serverErrors.pricesNotSetUp',
   prices_unavailable: 'serverErrors.pricesUnavailable',
+  recipe_import_not_set_up: 'serverErrors.recipeImportNotSetUp',
+  recipe_import_unavailable: 'serverErrors.recipeImportUnavailable',
+  recipe_not_found: 'serverErrors.recipeNotFound',
   internal: 'common.somethingWrong',
 };
 
@@ -41,6 +44,7 @@ const isThing = (value: string | undefined): value is StillUsedBy => value !== u
 function apiErrorText(error: ApiError, t: TFunction): string {
   const thing = error.params.thing;
   if (error.code === 'still_used' && isThing(thing)) return t('serverErrors.stillUsedBy', { thing: t(THINGS[thing]) });
+  if (error.code === 'recipe_not_found' && error.params.reason) return t('serverErrors.recipeNotFoundBecause', error.params);
   return t(MESSAGES[error.code], error.params);
 }
 

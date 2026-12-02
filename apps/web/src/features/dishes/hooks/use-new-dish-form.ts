@@ -2,15 +2,21 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { useT } from '@/shared/i18n/use-i18n';
 import type { DishKind } from '@mangia/contracts/cookbook';
-import { CreateDishCommand } from '@mangia/contracts/dishes';
+import { CreateDishCommand, type RecipeDraft } from '@mangia/contracts/dishes';
 import { useCreateDish } from '../api/use-create-dish';
 import { dishPath } from '../model/dishes-path';
+import { toServings } from '../model/version-changes';
 
-const NewDishFields = CreateDishCommand.pick({ name: true, description: true });
+const NewDishFields = CreateDishCommand.pick({ name: true, description: true }).extend({
+  servings: z.string(),
+  instructions: z.string().max(20_000),
+});
 export type NewDishValues = z.input<typeof NewDishFields>;
+
+const EMPTY: NewDishValues = { name: '', description: '', servings: '', instructions: '' };
 
 export function useNewDishForm(kind: DishKind) {
   const t = useT();
@@ -19,13 +25,13 @@ export function useNewDishForm(kind: DishKind) {
   const [isOpen, setIsOpen] = useState(false);
   const form = useForm<NewDishValues, unknown, z.output<typeof NewDishFields>>({
     resolver: zodResolver(NewDishFields),
-    defaultValues: { name: '', description: '' },
+    defaultValues: EMPTY,
   });
   const name = useWatch({ control: form.control, name: 'name' });
 
-  const submit = form.handleSubmit((values) => {
+  const submit = form.handleSubmit(({ servings, ...values }) => {
     createDish.mutate(
-      { ...values, kind, versionName: t('dishes.firstVersion') },
+      { ...values, servings: toServings(servings), kind, versionName: t('dishes.firstVersion') },
       {
         onSuccess: ({ id }) => {
           void navigate(dishPath(id));
@@ -41,8 +47,17 @@ export function useNewDishForm(kind: DishKind) {
     },
     close: () => {
       setIsOpen(false);
+      form.reset(EMPTY);
     },
     register: form.register,
+    fillFromDraft: (draft: RecipeDraft) => {
+      form.reset({
+        name: draft.name,
+        description: draft.description ?? '',
+        servings: draft.servings === null ? '' : String(draft.servings),
+        instructions: draft.instructions,
+      });
+    },
     submit,
     canSubmit: name.trim().length > 0 && !createDish.isPending,
     error: createDish.error,

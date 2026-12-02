@@ -12,6 +12,9 @@ import { DishesRepository } from './dishes.repository.js';
 import { GetDishHandler } from './queries/get-dish/get-dish.handler.js';
 import { GetVersionHandler } from './queries/get-version/get-version.handler.js';
 import { ListDishesHandler } from './queries/list-dishes/list-dishes.handler.js';
+import { ReadRecipeSourceHandler } from './queries/read-recipe-source/read-recipe-source.handler.js';
+import { ClaudeRecipeReader } from './recipe-source/claude-recipe-reader.js';
+import { RecipeReader } from './recipe-source/recipe-reader.js';
 import { VersionsController } from './versions.controller.js';
 import { VersionsRepository } from './versions.repository.js';
 
@@ -20,7 +23,9 @@ import { VersionsRepository } from './versions.repository.js';
   providers: [
     DishesRepository,
     VersionsRepository,
+    { provide: RecipeReader, useClass: ClaudeRecipeReader },
     ListDishesHandler,
+    ReadRecipeSourceHandler,
     GetDishHandler,
     GetVersionHandler,
     CreateDishHandler,

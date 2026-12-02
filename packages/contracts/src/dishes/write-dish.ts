@@ -9,6 +9,8 @@ export const CreateDishCommand = z.object({
   description: optionalText(1000),
   kind: DishKind.default('dish'),
   versionName: DishTitle.default('Original'),
+  instructions: z.string().max(20_000).optional(),
+  servings: z.coerce.number().int().positive().max(1000).nullish(),
 });
 export type CreateDishCommand = z.infer<typeof CreateDishCommand>;
 

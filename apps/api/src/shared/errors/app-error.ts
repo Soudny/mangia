@@ -82,3 +82,27 @@ export class PricesUnavailableError extends AppError {
     super('prices_unavailable', message, { cause });
   }
 }
+
+export class RecipeImportNotSetUpError extends AppError {
+  readonly status = 503;
+
+  constructor() {
+    super('recipe_import_not_set_up', 'Reading recipes is not set up');
+  }
+}
+
+export class RecipeImportUnavailableError extends AppError {
+  readonly status = 502;
+
+  constructor(cause?: unknown) {
+    super('recipe_import_unavailable', 'Reading recipes is unavailable right now', { cause });
+  }
+}
+
+export class RecipeNotFoundError extends AppError {
+  readonly status = 422;
+
+  constructor(reason: string) {
+    super('recipe_not_found', 'No recipe found in that source', { params: { reason } });
+  }
+}

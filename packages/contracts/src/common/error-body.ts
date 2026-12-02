@@ -18,6 +18,9 @@ export const ERROR_CODES = [
   'too_many_orders',
   'prices_not_set_up',
   'prices_unavailable',
+  'recipe_import_not_set_up',
+  'recipe_import_unavailable',
+  'recipe_not_found',
   'internal',
 ] as const;
 export const ErrorCode = z.enum(ERROR_CODES);

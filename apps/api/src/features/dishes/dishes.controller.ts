@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { IdParams } from '@mangia/contracts/common';
-import { CreateDishCommand, ListDishesQuery, UpdateDishCommand } from '@mangia/contracts/dishes';
+import { CreateDishCommand, ListDishesQuery, ReadRecipeSourceQuery, UpdateDishCommand } from '@mangia/contracts/dishes';
 import { UserId } from '../../shared/http/current-user.decorator.js';
 import { parse } from '../../shared/http/zod-validation.pipe.js';
 import { CreateDish } from './commands/create-dish/create-dish.handler.js';
@@ -9,6 +9,7 @@ import { DeleteDish } from './commands/delete-dish/delete-dish.handler.js';
 import { UpdateDish } from './commands/update-dish/update-dish.handler.js';
 import { GetDish } from './queries/get-dish/get-dish.handler.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
+import { ReadRecipeSource } from './queries/read-recipe-source/read-recipe-source.handler.js';
 
 @Controller('dishes')
 export class DishesController {
@@ -25,6 +26,13 @@ export class DishesController {
   @Post()
   create(@UserId() userId: string, @Body(parse(CreateDishCommand)) body: CreateDishCommand) {
     return this.commandBus.execute(new CreateDish(userId, body));
+  }
+
+  /** A read that takes a large body (a link or a pasted recipe), so it is a POST. It never writes. */
+  @Post('read-source')
+  @HttpCode(200)
+  readSource(@Body(parse(ReadRecipeSourceQuery)) body: ReadRecipeSourceQuery) {
+    return this.queryBus.execute(new ReadRecipeSource(body));
   }
 
   @Get(':id')

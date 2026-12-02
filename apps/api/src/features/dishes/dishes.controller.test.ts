@@ -4,6 +4,7 @@ import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/t
 import { CreateDish } from './commands/create-dish/create-dish.handler.js';
 import { DishesController } from './dishes.controller.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
+import { ReadRecipeSource } from './queries/read-recipe-source/read-recipe-source.handler.js';
 
 describe('DishesController', () => {
   let test: RouteTestApp;
@@ -42,6 +43,30 @@ describe('DishesController', () => {
     expect(test.execute.command).toHaveBeenCalledWith(
       new CreateDish(TEST_USER.id, { name: 'Lasagne', description: null, kind: 'dish', versionName: 'Original' }),
     );
+  });
+
+  it('reads a recipe from a link', async () => {
+    const draft = { name: 'Pancakes', description: null, servings: 4, instructions: '1. Fry.' };
+    test.execute.query.mockResolvedValue(draft);
+
+    const response = await request(test.server).post('/dishes/read-source').send({ kind: 'url', url: ' https://example.com/p ' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(draft);
+    expect(test.execute.query).toHaveBeenCalledWith(new ReadRecipeSource({ kind: 'url', url: 'https://example.com/p' }));
+  });
+
+  it('rejects a link that is not http(s)', async () => {
+    const response = await request(test.server).post('/dishes/read-source').send({ kind: 'url', url: 'file:///etc/passwd' });
+
+    expect(response.status).toBe(400);
+    expect(test.execute.query).not.toHaveBeenCalled();
+  });
+
+  it('rejects pasted text that is too short to be a recipe', async () => {
+    const response = await request(test.server).post('/dishes/read-source').send({ kind: 'text', text: 'pasta' });
+
+    expect(response.status).toBe(400);
   });
 
   it('deletes with 204', async () => {

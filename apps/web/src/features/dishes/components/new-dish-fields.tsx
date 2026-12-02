@@ -15,13 +15,21 @@ type Props = {
 export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, onCancel, children }: Props) {
   const t = useT();
   return (
-    <form onSubmit={onSubmit} className="card mb-6 space-y-3 p-4">
+    <form onSubmit={onSubmit} className="space-y-3">
       {children}
-      <div>
-        <label className="label" htmlFor="dish-name">
-          {t('dishes.name')}
-        </label>
-        <input id="dish-name" className="input" autoFocus {...register('name')} />
+      <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+        <div>
+          <label className="label" htmlFor="dish-name">
+            {t('dishes.name')}
+          </label>
+          <input id="dish-name" className="input" {...register('name')} />
+        </div>
+        <div>
+          <label className="label" htmlFor="dish-servings">
+            {t('versions.servings')}
+          </label>
+          <input id="dish-servings" className="input" inputMode="numeric" {...register('servings')} />
+        </div>
       </div>
       {hasDescription ? (
         <div>
@@ -31,6 +39,17 @@ export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, o
           <textarea id="dish-desc" className="input" rows={2} {...register('description')} />
         </div>
       ) : null}
+      <div>
+        <label className="label" htmlFor="dish-instructions">
+          {t('versions.instructions')}
+        </label>
+        <textarea
+          id="dish-instructions"
+          className="input min-h-32 font-[inherit] leading-relaxed"
+          placeholder={t('versions.instructionsPlaceholder')}
+          {...register('instructions')}
+        />
+      </div>
       <div className="flex gap-2">
         <button type="submit" className="btn-primary" disabled={!canSubmit}>
           {t('dishes.create')}

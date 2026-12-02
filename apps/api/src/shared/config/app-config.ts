@@ -17,6 +17,7 @@ const EnvSchema = z.object({
   PRICE_SOURCE: z.preprocess(emptyToUndefined, z.enum(['auto', 'api', 'archive']).default('auto')),
   PRICE_ARCHIVE_LIST_URL: z.preprocess(emptyToUndefined, z.url().default('https://api.cijene.dev/v0/list')),
   PRICE_IMPORT_INTERVAL_HOURS: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(168).optional()),
+  ANTHROPIC_API_KEY: optionalString,
   MIGRATE_ON_START: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
 });
 
@@ -29,6 +30,10 @@ export class AppConfig {
 
   get isGoogleEnabled(): boolean {
     return Boolean(this.env.GOOGLE_CLIENT_ID && this.env.GOOGLE_CLIENT_SECRET);
+  }
+
+  get isRecipeImportEnabled(): boolean {
+    return Boolean(this.env.ANTHROPIC_API_KEY);
   }
 
   get isProduction(): boolean {
