@@ -8,9 +8,9 @@ export function CookLogItem({ log, showDish, actions }: { log: CookLog; showDish
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          {showDish && <span className="font-medium">{log.dishName}</span>}
-          <span className="num text-ink-soft">{formatDate(log.cookedAt)}</span>
-          <span className="text-sm text-ink-soft">· {log.versionName}</span>
+          {showDish && <span className="font-semibold">{log.dishName}</span>}
+          <span className="num text-muted">{formatDate(log.cookedAt)}</span>
+          <span className="text-sm text-muted">· {log.versionName}</span>
           <Stars rating={log.rating} />
         </div>
         {log.choices.length > 0 && (

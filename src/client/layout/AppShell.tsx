@@ -6,6 +6,7 @@ import { useNewOrderCount } from '../features/menus/api';
 import { authClient } from '../lib/auth-client';
 import { Spinner } from '../ui/Field';
 import { LanguageSwitch } from '../ui/LanguageSwitch';
+import { LogoLockup } from '../ui/Logo';
 import { navItems } from './nav';
 
 /** Signed-in layout: navigation plus the current page. Redirects to /login without a session. */
@@ -31,18 +32,20 @@ export function AppShell() {
   return (
     <div className="min-h-dvh md:flex">
       <aside className="hidden w-56 shrink-0 border-r border-line bg-surface md:flex md:flex-col">
-        <div className="px-5 py-5 text-xl font-bold tracking-tight text-accent">{t('app.name')}</div>
+        <div className="px-5 py-5">
+          <LogoLockup height={30} />
+        </div>
         <nav className="flex-1 space-y-0.5 px-3">
           {navItems.map((item) => (
             <NavItem key={item.to} to={item.to} label={item.label} end={item.end} badge={item.badge} />
           ))}
         </nav>
         <div className="space-y-2 border-t border-line px-5 py-4 text-sm">
-          <div className="truncate text-ink-soft" title={session.data.user.email}>
+          <div className="truncate text-muted" title={session.data.user.email}>
             {session.data.user.name}
           </div>
           <div className="flex items-center justify-between gap-2">
-            <button type="button" className="text-ink-soft hover:text-ink" onClick={signOut}>
+            <button type="button" className="text-muted hover:text-ink" onClick={signOut}>
               {t('nav.signOut')}
             </button>
             <LanguageSwitch />
@@ -51,10 +54,10 @@ export function AppShell() {
       </aside>
 
       <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
-        <span className="text-lg font-bold text-accent">{t('app.name')}</span>
+        <LogoLockup height={26} />
         <div className="flex items-center gap-3">
           <LanguageSwitch />
-          <button type="button" className="text-sm text-ink-soft" onClick={signOut}>
+          <button type="button" className="text-sm text-muted" onClick={signOut}>
             {t('nav.signOut')}
           </button>
         </div>
@@ -96,9 +99,9 @@ function NavItem({
       end={end}
       className={({ isActive }) =>
         [
-          'flex items-center justify-between gap-2 whitespace-nowrap rounded-lg text-sm transition-colors',
+          'flex items-center justify-between gap-2 whitespace-nowrap rounded-md text-sm transition-colors',
           compact ? 'px-3 py-1.5' : 'px-3 py-2',
-          isActive ? 'bg-accent-soft font-medium text-ink' : 'text-ink-soft hover:bg-surface-2 hover:text-ink',
+          isActive ? 'bg-basil-soft font-semibold text-ink' : 'text-muted hover:bg-paper hover:text-ink',
         ].join(' ')
       }
     >
@@ -112,5 +115,5 @@ function OrdersBadge() {
   const count = useNewOrderCount();
   const n = count.data?.new ?? 0;
   if (n === 0) return null;
-  return <span className="num rounded-full bg-tag px-1.5 text-xs font-semibold leading-5 text-tag-ink">{n}</span>;
+  return <span className="num rounded-full bg-basil px-1.5 text-xs font-semibold leading-5 text-on-basil">{n}</span>;
 }

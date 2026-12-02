@@ -6,7 +6,7 @@ export function RecordBadge({ record }: { record: OptionRecord | undefined }) {
   if (!record) return null;
   const params = { wins: record.wins, losses: record.losses, draws: record.draws };
   return (
-    <span className="num rounded border border-line px-1.5 text-sm text-ink-soft" title={t('lab.recordTitle', params)}>
+    <span className="num rounded border border-line px-1.5 text-sm text-muted" title={t('lab.recordTitle', params)}>
       {t('lab.record', params)}
     </span>
   );
@@ -14,7 +14,7 @@ export function RecordBadge({ record }: { record: OptionRecord | undefined }) {
 
 export function RecordsTable({ records }: { records: ChoiceRecords[] }) {
   const t = useT();
-  if (records.length === 0) return <p className="text-sm text-ink-soft">{t('lab.noRecords')}</p>;
+  if (records.length === 0) return <p className="text-sm text-muted">{t('lab.noRecords')}</p>;
   return (
     <div className="space-y-4">
       {records.map((r) => (
@@ -22,7 +22,7 @@ export function RecordsTable({ records }: { records: ChoiceRecords[] }) {
           <h3 className="mb-1 text-sm font-semibold">{r.slotName}</h3>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-ink-soft">
+              <tr className="text-left text-muted">
                 <th className="py-1 font-normal">{t('lab.option')}</th>
                 <th className="w-12 py-1 text-right font-normal" title={t('lab.recordTitle', { wins: '', losses: '', draws: '' })}>
                   {t('lab.wins')}

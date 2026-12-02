@@ -59,7 +59,7 @@ export function PantryPage() {
   }
 
   const box = (checked: boolean, onChange: () => void, label: string, key: number) => (
-    <label key={key} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${checked ? 'border-accent bg-accent-soft' : 'border-line bg-surface'}`}>
+    <label key={key} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${checked ? 'border-basil bg-basil-soft' : 'border-line bg-surface'}`}>
       <input type="checkbox" checked={checked} onChange={onChange} />
       <span className="truncate">{label}</span>
     </label>
@@ -68,7 +68,7 @@ export function PantryPage() {
   return (
     <div className="max-w-4xl">
       <PageHeader title={t('pantry.title')} />
-      <p className="mb-4 text-ink-soft">{t('pantry.help')}</p>
+      <p className="mb-4 text-muted">{t('pantry.help')}</p>
       {message && (
         <div className="mb-4">
           <Alert kind={message.kind}>{message.text}</Alert>
@@ -81,7 +81,7 @@ export function PantryPage() {
           <input type="search" className="input max-w-xs" placeholder={t('pantry.filter')} value={filter} onChange={(e) => setFilter(e.target.value)} />
           {groups.map(([category, list]) => (
             <section key={category}>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">{category || t('pantry.uncategorized')}</h2>
+              <h2 className="mb-2 text-sm font-semibold text-muted">{category || t('pantry.uncategorized')}</h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {list.map((i) => box(ings.has(i.id), () => toggle(ings, setIngs, i.id), i.name, i.id))}
               </div>
@@ -89,8 +89,8 @@ export function PantryPage() {
           ))}
           {components.data.length > 0 && (
             <section>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">{t('pantry.components')}</h2>
-              <p className="mb-2 text-xs text-ink-soft">{t('pantry.componentsHelp')}</p>
+              <h2 className="text-sm font-semibold text-muted">{t('pantry.components')}</h2>
+              <p className="mb-2 text-xs text-muted">{t('pantry.componentsHelp')}</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {components.data.map((c) => box(comps.has(c.id), () => toggle(comps, setComps, c.id), c.name, c.id))}
               </div>
@@ -98,7 +98,7 @@ export function PantryPage() {
           )}
           {staples.length > 0 && (
             <section>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">{t('pantry.staples')}</h2>
+              <h2 className="mb-2 text-sm font-semibold text-muted">{t('pantry.staples')}</h2>
               <div className="flex flex-wrap gap-1.5">
                 {staples.map((s) => (
                   <span key={s.id} className="chip">
@@ -110,12 +110,12 @@ export function PantryPage() {
           )}
         </div>
       )}
-      <div className="sticky bottom-0 mt-6 flex items-center gap-3 border-t border-line bg-bg py-3">
+      <div className="sticky bottom-0 mt-6 flex items-center gap-3 border-t border-line bg-paper py-3">
         <button type="button" className="btn-primary" disabled={!dirty || save.isPending} onClick={submit}>
           {save.isPending ? t('common.saving') : t('common.save')}
         </button>
-        <span className="text-sm text-ink-soft">{t('pantry.count', { count: ings.size + comps.size })}</span>
-        {dirty && <span className="text-sm text-ink-soft">· {t('pantry.unsaved')}</span>}
+        <span className="text-sm text-muted">{t('pantry.count', { count: ings.size + comps.size })}</span>
+        {dirty && <span className="text-sm text-muted">· {t('pantry.unsaved')}</span>}
       </div>
     </div>
   );

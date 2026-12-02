@@ -59,7 +59,7 @@ export function SharePanel({
     <section className="card space-y-4 p-4">
       <h2 className="font-semibold">{t('menus.share')}</h2>
       {!isPublic && <Alert kind="info">{t('menus.hiddenWarning')}</Alert>}
-      <div className="mx-auto w-48 overflow-hidden rounded-lg border border-line bg-white p-1" aria-label="QR">
+      <div className="mx-auto w-48 overflow-hidden rounded-md border border-line bg-white p-1" aria-label="QR">
         {svg ? <div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="aspect-square" />}
       </div>
       <div>
@@ -83,7 +83,7 @@ export function SharePanel({
         <ConfirmButton className="btn-secondary" onConfirm={onNewLink}>
           {t('menus.newLink')}
         </ConfirmButton>
-        <p className="mt-1 text-xs text-ink-soft">{t('menus.newLinkHelp')}</p>
+        <p className="mt-1 text-xs text-muted">{t('menus.newLinkHelp')}</p>
       </div>
     </section>
   );

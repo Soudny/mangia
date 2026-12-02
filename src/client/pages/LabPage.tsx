@@ -19,7 +19,7 @@ export function LabPage() {
           </button>
         )}
       </PageHeader>
-      <p className="mb-6 text-ink-soft">{t('lab.intro')}</p>
+      <p className="mb-6 text-muted">{t('lab.intro')}</p>
       {logging && (
         <div className="mb-8">
           <CookLogForm />
@@ -40,7 +40,7 @@ export function LabPage() {
                 log={log}
                 showDish
                 actions={
-                  <Link to={`/lab/${log.dishId}`} className="text-sm text-accent hover:underline">
+                  <Link to={`/lab/${log.dishId}`} className="text-sm text-basil hover:underline">
                     {t('lab.openLab')}
                   </Link>
                 }

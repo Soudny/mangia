@@ -26,7 +26,7 @@ export function DishLabPage() {
 
   return (
     <div className="max-w-4xl">
-      <Link to={`/dishes/${dishId}`} className="text-sm text-ink-soft hover:text-ink">
+      <Link to={`/dishes/${dishId}`} className="text-sm text-muted hover:text-ink">
         ← {lab.data.dishName}
       </Link>
       <div className="mb-6 mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -69,14 +69,14 @@ export function DishLabPage() {
 
           <section>
             <h2 className="mb-1 font-semibold">{t('lab.matchup')}</h2>
-            <p className="mb-3 text-sm text-ink-soft">{t('lab.matchupHelp')}</p>
-            {cookLogs.length < 2 ? <p className="text-sm text-ink-soft">{t('lab.needTwo')}</p> : <MatchupForm cookLogs={cookLogs} />}
+            <p className="mb-3 text-sm text-muted">{t('lab.matchupHelp')}</p>
+            {cookLogs.length < 2 ? <p className="text-sm text-muted">{t('lab.needTwo')}</p> : <MatchupForm cookLogs={cookLogs} />}
           </section>
 
           <section>
             <h2 className="mb-3 font-semibold">{t('lab.matchups')}</h2>
             {matchups.length === 0 ? (
-              <p className="text-sm text-ink-soft">{t('lab.noMatchups')}</p>
+              <p className="text-sm text-muted">{t('lab.noMatchups')}</p>
             ) : (
               <ul className="card divide-y divide-line">
                 {matchups.map((m) => (
@@ -89,7 +89,7 @@ export function DishLabPage() {
 
         <aside>
           <h2 className="mb-1 font-semibold">{t('lab.records')}</h2>
-          <p className="mb-3 text-xs text-ink-soft">{t('lab.recordsHelp')}</p>
+          <p className="mb-3 text-xs text-muted">{t('lab.recordsHelp')}</p>
           <div className="card p-4">
             <RecordsTable records={records} />
           </div>
@@ -112,7 +112,7 @@ function MatchupItem({ matchup: m, a, b, onDelete }: { matchup: Matchup; a?: Coo
   return (
     <li className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
       <div>
-        <div className="text-sm font-medium">{text}</div>
+        <div className="text-sm font-semibold">{text}</div>
         {m.criteria.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1.5">
             {m.criteria.map((c) => (
@@ -182,7 +182,7 @@ function MatchupForm({ cookLogs }: { cookLogs: CookLog[] }) {
         <legend className="label">{t('lab.winner')}</legend>
         <div className="flex flex-wrap gap-2">
           {(['a', 'b', 'draw'] as const).map((w) => (
-            <label key={w} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm ${winner === w ? 'border-accent bg-accent-soft' : 'border-line'}`}>
+            <label key={w} className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm ${winner === w ? 'border-basil bg-basil-soft' : 'border-line'}`}>
               <input type="radio" name="winner" className="sr-only" checked={winner === w} onChange={() => setWinner(w)} />
               {t(w === 'a' ? 'lab.winnerA' : w === 'b' ? 'lab.winnerB' : 'lab.draw')}
             </label>

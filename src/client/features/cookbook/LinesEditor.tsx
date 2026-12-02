@@ -6,10 +6,10 @@ import { emptyItem, emptyOption, emptySlot, type DraftLine, type DraftOption } f
 import { RefPicker } from './RefPicker';
 
 export const tierClass: Record<Tier, string> = {
-  best: 'border-accent bg-accent-soft text-ink',
-  good: 'border-line bg-surface-2 text-ink',
-  fallback: 'border-line bg-surface text-ink-soft',
-  no: 'border-danger/40 bg-danger-soft text-danger',
+  best: 'border-basil bg-basil-soft text-ink',
+  good: 'border-basil/50 bg-surface text-ink',
+  fallback: 'border-line bg-surface text-muted',
+  no: 'border-danger bg-surface text-danger',
 };
 
 /** Ordered list editor for items and tiered choices. */
@@ -36,15 +36,15 @@ export function LinesEditor({
 
   return (
     <div className="space-y-2">
-      {lines.length === 0 && <p className="text-sm text-ink-soft">{t('versions.noLines')}</p>}
+      {lines.length === 0 && <p className="text-sm text-muted">{t('versions.noLines')}</p>}
       {lines.map((line, i) => (
-        <div key={line.key} className={`rounded-lg border p-3 ${line.kind === 'slot' ? 'border-accent/40 bg-accent-soft/40' : 'border-line bg-surface'}`}>
+        <div key={line.key} className={`rounded-md border p-3 ${line.kind === 'slot' ? 'border-basil/40 bg-basil-soft/40' : 'border-line bg-surface'}`}>
           <div className="flex flex-wrap items-start gap-2">
             {line.kind === 'item' ? (
               <RefPicker value={line.ref} onChange={(ref) => update(i, { ...line, ref })} excludeComponentId={excludeComponentId} autoFocus={!line.ref} />
             ) : (
               <input
-                className="input min-w-0 flex-1 font-medium"
+                className="input min-w-0 flex-1 font-semibold"
                 placeholder={t('versions.choicePlaceholder')}
                 aria-label={t('versions.choiceName')}
                 value={line.slotName}
@@ -127,7 +127,7 @@ function OptionsEditor({
   const t = useT();
   const update = (i: number, o: DraftOption) => onChange(options.map((x, j) => (j === i ? o : x)));
   return (
-    <div className="mt-3 space-y-2 border-l-2 border-accent/40 pl-3">
+    <div className="mt-3 space-y-2 border-l-2 border-basil/40 pl-3">
       {options.map((o, i) => (
         <div key={o.key} className="flex flex-wrap items-center gap-2">
           <RefPicker value={o.ref} onChange={(ref) => update(i, { ...o, ref })} excludeComponentId={excludeComponentId} />
@@ -162,7 +162,7 @@ function OptionsEditor({
           </button>
         </div>
       ))}
-      <button type="button" className="text-sm text-accent hover:underline" onClick={() => onChange([...options, emptyOption('good')])}>
+      <button type="button" className="text-sm text-basil hover:underline" onClick={() => onChange([...options, emptyOption('good')])}>
         + {t('versions.addOption')}
       </button>
     </div>

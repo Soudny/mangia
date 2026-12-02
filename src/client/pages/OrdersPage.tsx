@@ -22,14 +22,14 @@ export function OrdersPage() {
   return (
     <div className="max-w-3xl">
       <PageHeader title={t('orders.title')} />
-      <div className="mb-4 inline-flex rounded-lg border border-line bg-surface p-1" role="tablist">
+      <div className="mb-4 inline-flex rounded-md border border-line bg-surface p-1" role="tablist">
         {FILTERS.map((f) => (
           <button
             key={f.label}
             type="button"
             role="tab"
             aria-selected={filter === f.status}
-            className={`rounded-md px-3 py-1.5 text-sm ${filter === f.status ? 'bg-accent text-accent-ink' : 'text-ink-soft hover:text-ink'}`}
+            className={`rounded-md px-3 py-1.5 text-sm ${filter === f.status ? 'bg-basil text-on-basil' : 'text-muted hover:text-ink'}`}
             onClick={() => setFilter(f.status)}
           >
             {t(f.label)}
@@ -62,7 +62,7 @@ function OrderCard({ order: o }: { order: GuestOrder }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="text-lg font-semibold">{o.guestName}</div>
-          <div className="text-sm text-ink-soft">
+          <div className="text-sm text-muted">
             <span className="num">{formatDateTime(o.createdAt)}</span> · {t('orders.from', { menu: o.menuName })}
           </div>
         </div>
@@ -71,13 +71,13 @@ function OrderCard({ order: o }: { order: GuestOrder }) {
       <ul className="mt-3 space-y-1">
         {o.items.map((i, idx) => (
           <li key={idx} className="flex items-baseline gap-2">
-            <span className="text-accent">•</span>
+            <span className="text-basil">•</span>
             <span>{i.dishName}</span>
-            {i.dishId === null && <span className="text-xs text-ink-soft">({t('orders.deletedDish')})</span>}
+            {i.dishId === null && <span className="text-xs text-muted">({t('orders.deletedDish')})</span>}
           </li>
         ))}
       </ul>
-      {o.note && <p className="mt-3 rounded-lg bg-surface-2 px-3 py-2 text-sm">“{o.note}”</p>}
+      {o.note && <p className="mt-3 rounded-md bg-paper px-3 py-2 text-sm">“{o.note}”</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {o.status === 'new' && (
           <button type="button" className="btn-secondary" onClick={() => set('seen')}>

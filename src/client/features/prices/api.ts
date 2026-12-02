@@ -13,11 +13,11 @@ export function usePreferredChains() {
   return useQuery({ queryKey: ['stores', 'chains'], queryFn: () => api.get<ChainsResponse>('/stores/chains') });
 }
 
-export function useProductSearch(q: string, enabled = true) {
+export function useProductSearch(q: string, enabled = true, limit = 20) {
   const trimmed = q.trim();
   return useQuery({
-    queryKey: ['prices', 'search', trimmed],
-    queryFn: () => api.get<Product[]>(`/prices/search?q=${encodeURIComponent(trimmed)}&limit=20`),
+    queryKey: ['prices', 'search', trimmed, limit],
+    queryFn: () => api.get<Product[]>(`/prices/search?q=${encodeURIComponent(trimmed)}&limit=${limit}`),
     enabled: enabled && trimmed.length >= 2,
     staleTime: 5 * 60_000,
   });

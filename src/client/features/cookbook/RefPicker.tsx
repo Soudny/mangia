@@ -105,20 +105,20 @@ export function RefPicker({
         }}
       />
       {value?.type === 'component' && !open && (
-        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-ink-soft">{t('dishes.kindComponent')}</span>
+        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted">{t('dishes.kindComponent')}</span>
       )}
       {open && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-64 w-full min-w-56 overflow-y-auto rounded-lg border border-line bg-surface py-1 shadow-lg">
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-64 w-full min-w-56 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg">
           {options.map((o, i) => {
             const firstComp = o.type === 'component' && (i === 0 || options[i - 1]!.type !== 'component');
             return (
               <li key={`${o.type}:${o.id}`} role="presentation">
-                {firstComp && <div className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">{t('picker.components')}</div>}
+                {firstComp && <div className="px-3 pb-1 pt-2 text-xs font-semibold text-muted">{t('picker.components')}</div>}
                 <button
                   type="button"
                   role="option"
                   aria-selected={i === active}
-                  className={`block w-full px-3 py-1.5 text-left text-sm ${i === active ? 'bg-accent-soft' : 'hover:bg-surface-2'}`}
+                  className={`block w-full px-3 py-1.5 text-left text-sm ${i === active ? 'bg-basil-soft' : 'hover:bg-paper'}`}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => void choose(i)}
                 >
@@ -133,7 +133,7 @@ export function RefPicker({
                 type="button"
                 role="option"
                 aria-selected={active === options.length}
-                className={`block w-full px-3 py-1.5 text-left text-sm text-accent ${active === options.length ? 'bg-accent-soft' : 'hover:bg-surface-2'}`}
+                className={`block w-full px-3 py-1.5 text-left text-sm text-basil ${active === options.length ? 'bg-basil-soft' : 'hover:bg-paper'}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => void choose(options.length)}
               >
@@ -141,7 +141,7 @@ export function RefPicker({
               </button>
             </li>
           )}
-          {total === 0 && <li className="px-3 py-2 text-sm text-ink-soft">{t('picker.nothing')}</li>}
+          {total === 0 && <li className="px-3 py-2 text-sm text-muted">{t('picker.nothing')}</li>}
         </ul>
       )}
     </div>

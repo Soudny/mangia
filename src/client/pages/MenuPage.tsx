@@ -102,9 +102,9 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
 
   const bucket = (b: number, ids: number[]) => (
     <div className="space-y-1.5">
-      {ids.length === 0 && <p className="px-1 text-sm text-ink-soft">{t('menus.noDishes')}</p>}
+      {ids.length === 0 && <p className="px-1 text-sm text-muted">{t('menus.noDishes')}</p>}
       {ids.map((dishId, i) => (
-        <div key={dishId} className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2">
+        <div key={dishId} className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-3 py-2">
           <span className="min-w-0 flex-1 truncate">{names.get(dishId) ?? '…'}</span>
           <select
             className="input w-auto py-1 text-sm"
@@ -134,7 +134,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
       ))}
       {available.length > 0 && (
         <select
-          className="input text-sm text-ink-soft"
+          className="input text-sm text-muted"
           value=""
           aria-label={t('menus.addDish')}
           onChange={(e) => e.target.value && change(setBucket(layout, b, [...ids, Number(e.target.value)]))}
@@ -152,7 +152,7 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
 
   return (
     <div>
-      <Link to="/menus" className="text-sm text-ink-soft hover:text-ink">
+      <Link to="/menus" className="text-sm text-muted hover:text-ink">
         ← {t('menus.title')}
       </Link>
       <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -178,17 +178,17 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
                 checked={menu.isPublic}
                 onChange={(e) => m.update.mutate({ id: menu.id, patch: { isPublic: e.target.checked } })}
               />
-              <span className="font-medium">{t('menus.visible')}</span>
-              <span className="text-ink-soft">· {t('menus.visibleHelp')}</span>
+              <span className="font-semibold">{t('menus.visible')}</span>
+              <span className="text-muted">· {t('menus.visibleHelp')}</span>
             </label>
           </div>
 
           <section>
             <h2 className="mb-1 font-semibold">{t('menus.layout')}</h2>
-            <p className="mb-3 text-xs text-ink-soft">{t('menus.onlyDishes')}</p>
+            <p className="mb-3 text-xs text-muted">{t('menus.onlyDishes')}</p>
             <div className="space-y-5">
               {layout.sections.map((s, i) => (
-                <div key={s.key} className="rounded-xl border border-line bg-surface-2/50 p-3">
+                <div key={s.key} className="rounded-md border border-line bg-paper p-3">
                   <div className="mb-2 flex items-center gap-2">
                     <input
                       className="input font-semibold"
@@ -223,8 +223,8 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
                   {bucket(i, s.dishIds)}
                 </div>
               ))}
-              <div className="rounded-xl border border-dashed border-line p-3">
-                <h3 className="mb-2 text-sm font-semibold text-ink-soft">{t('menus.outsideSections')}</h3>
+              <div className="rounded-md border border-dashed border-line p-3">
+                <h3 className="mb-2 text-sm font-semibold text-muted">{t('menus.outsideSections')}</h3>
                 {bucket(-1, layout.unsectioned)}
               </div>
               <button
@@ -237,11 +237,11 @@ function MenuEditor({ menu }: { menu: MenuDetail }) {
             </div>
           </section>
 
-          <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-bg py-3">
+          <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-paper py-3">
             <button type="button" className="btn-primary" disabled={!dirty || m.layout.isPending} onClick={save}>
               {m.layout.isPending ? t('common.saving') : t('menus.saveLayout')}
             </button>
-            {dirty && <span className="text-sm text-ink-soft">{t('menus.unsaved')}</span>}
+            {dirty && <span className="text-sm text-muted">{t('menus.unsaved')}</span>}
             <span className="flex-1" />
             <ConfirmButton onConfirm={() => m.remove.mutateAsync(menu.id).then(() => navigate('/menus', { replace: true }))}>
               {t('menus.deleteMenu')}

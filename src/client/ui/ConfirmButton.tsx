@@ -24,7 +24,7 @@ export function ConfirmButton({
   }
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="text-sm text-ink-soft">{t('common.confirmDelete')}</span>
+      <span className="text-sm text-muted">{t('common.confirmDelete')}</span>
       <button type="button" className="btn-danger" onClick={() => (setAsking(false), onConfirm())}>
         {t('common.yesDelete')}
       </button>

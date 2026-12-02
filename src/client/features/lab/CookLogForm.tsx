@@ -128,7 +128,7 @@ export function CookLogForm({ fixedDishId, onDone }: { fixedDishId?: number; onD
               (l) =>
                 l.kind === 'slot' && (
                   <div key={l.slotName}>
-                    <label className="mb-1 block text-sm text-ink-soft" htmlFor={`choice-${l.slotName}`}>
+                    <label className="mb-1 block text-sm text-muted" htmlFor={`choice-${l.slotName}`}>
                       {l.slotName}
                     </label>
                     <select

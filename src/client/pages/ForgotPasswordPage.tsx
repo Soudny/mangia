@@ -31,7 +31,7 @@ export function ForgotPasswordPage() {
         <Alert kind="success">{t('auth.linkSent')}</Alert>
       ) : (
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <p className="text-sm text-ink-soft">{t('auth.forgotHelp')}</p>
+          <p className="text-sm text-muted">{t('auth.forgotHelp')}</p>
           <Field label={t('auth.email')} htmlFor="email" error={error}>
             <input id="email" type="email" className="input" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
@@ -41,7 +41,7 @@ export function ForgotPasswordPage() {
         </form>
       )}
       <p className="mt-6 text-center text-sm">
-        <Link to="/login" className="text-accent hover:underline">
+        <Link to="/login" className="text-basil hover:underline">
           {t('auth.backToSignIn')}
         </Link>
       </p>

@@ -22,18 +22,18 @@ export function ShoppingPanel({ dishIds }: { dishIds: number[] }) {
     <section className="card space-y-4 p-4">
       <h2 className="font-semibold">{t('shop.title')}</h2>
       {dishIds.length === 0 ? (
-        <p className="text-sm text-ink-soft">{t('shop.pickDishes')}</p>
+        <p className="text-sm text-muted">{t('shop.pickDishes')}</p>
       ) : (
         <>
           <div className="flex flex-wrap items-end gap-3">
             <div>
               <span className="label">{t('shop.maxStores')}</span>
-              <div className="inline-flex rounded-lg border border-line p-0.5">
+              <div className="inline-flex rounded-md border border-line p-0.5">
                 {[1, 2, 3].map((n) => (
                   <button
                     key={n}
                     type="button"
-                    className={`num rounded-md px-3 py-1 text-base ${maxStores === n ? 'bg-accent text-accent-ink' : 'text-ink-soft'}`}
+                    className={`num rounded-md px-3 py-1 text-base ${maxStores === n ? 'bg-basil text-on-basil' : 'text-muted'}`}
                     onClick={() => setMaxStores(n)}
                   >
                     {n}
@@ -47,14 +47,14 @@ export function ShoppingPanel({ dishIds }: { dishIds: number[] }) {
               </label>
               <div className="flex items-center gap-1">
                 <input id="visit-cost" className="input num w-20 text-base" inputMode="decimal" value={visitCost} onChange={(e) => setVisitCost(e.target.value)} />
-                <span className="text-ink-soft">€</span>
+                <span className="text-muted">€</span>
               </div>
             </div>
             <button type="button" className="btn-primary" disabled={plan.isPending} onClick={run}>
               {plan.isPending ? t('shop.planning') : t('shop.plan')}
             </button>
           </div>
-          <p className="text-xs text-ink-soft">{t('shop.visitCostHelp')}</p>
+          <p className="text-xs text-muted">{t('shop.visitCostHelp')}</p>
           {plan.isPending && <Spinner />}
           {plan.isError && <Alert>{errorMessage(plan.error, t)}</Alert>}
           {plan.data && <PlanResult result={plan.data} />}
@@ -73,7 +73,7 @@ function PlanResult({ result }: { result: ShoppingPlanResult }) {
     <div className="space-y-3">
       {result.note && <Alert kind="info">{t(`shop.${result.note}`)}</Alert>}
       {result.note !== 'notConfigured' && result.note !== 'unavailable' && (
-        <p className="text-xs text-ink-soft">{result.usingAllChains ? t('shop.chainsAll') : t('shop.chainsSome', { count: result.chainsUsed.length })}</p>
+        <p className="text-xs text-muted">{result.usingAllChains ? t('shop.chainsAll') : t('shop.chainsSome', { count: result.chainsUsed.length })}</p>
       )}
       {(result.note === 'notConfigured' || result.note === 'unavailable' || result.plans.length === 0) && (
         <div>
@@ -81,14 +81,14 @@ function PlanResult({ result }: { result: ShoppingPlanResult }) {
           <p className="text-sm">{names(result.toBuy)}</p>
         </div>
       )}
-      {result.plans.length === 0 && !result.note && result.unpriced.length < result.toBuy.length && <p className="text-sm text-ink-soft">{t('shop.noPlans')}</p>}
+      {result.plans.length === 0 && !result.note && result.unpriced.length < result.toBuy.length && <p className="text-sm text-muted">{t('shop.noPlans')}</p>}
       {result.plans.map((p) => (
         <PlanCard key={p.chains.join('+') + (p.singleStore ? '-single' : '')} plan={p} isCheapest={p.totalCents === cheapest && p.uncovered.length === result.plans[0]!.uncovered.length} />
       ))}
       {result.unpriced.length > 0 && (
-        <p className="text-sm text-ink-soft">
+        <p className="text-sm text-muted">
           {t('shop.unpriced', { items: names(result.unpriced) })}{' '}
-          <Link to="/ingredients" className="text-accent hover:underline">
+          <Link to="/ingredients" className="text-basil hover:underline">
             {t('shop.linkThem')}
           </Link>
         </p>
@@ -100,14 +100,14 @@ function PlanResult({ result }: { result: ShoppingPlanResult }) {
 function PlanCard({ plan, isCheapest }: { plan: ShoppingPlan; isCheapest: boolean }) {
   const t = useT();
   return (
-    <div className="rounded-lg border border-line p-3">
+    <div className="rounded-md border border-line p-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <div className="font-semibold">
           {plan.chains.map(chainName).join(' + ')}
           {plan.singleStore && <span className="ml-2 chip">{t('shop.bestSingle')}</span>}
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="text-sm text-ink-soft">{t('shop.total')}</span>
+          <span className="text-sm text-muted">{t('shop.total')}</span>
           {isCheapest ? (
             <span className="price-tag text-lg" title={t('shop.cheapest')}>
               {formatCents(plan.totalCents)}
@@ -120,7 +120,7 @@ function PlanCard({ plan, isCheapest }: { plan: ShoppingPlan; isCheapest: boolea
       <div className="grid gap-3 sm:grid-cols-2">
         {plan.stores.map((s) => (
           <div key={s.chain}>
-            <div className="mb-1 flex justify-between text-sm font-medium">
+            <div className="mb-1 flex justify-between text-sm font-semibold">
               <span>{chainName(s.chain)}</span>
               <span className="num">{formatCents(s.subtotalCents)}</span>
             </div>
@@ -130,14 +130,14 @@ function PlanCard({ plan, isCheapest }: { plan: ShoppingPlan; isCheapest: boolea
                   <span className="truncate" title={i.productLabel ?? undefined}>
                     {i.name}
                   </span>
-                  <span className="num text-ink-soft">{formatCents(i.cents)}</span>
+                  <span className="num text-muted">{formatCents(i.cents)}</span>
                 </li>
               ))}
             </ul>
           </div>
         ))}
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-ink-soft">
+      <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-muted">
         <span>{t('shop.items', { amount: formatCents(plan.itemsCents) })}</span>
         {plan.visitCents > 0 && <span>{t('shop.visits', { amount: formatCents(plan.visitCents) })}</span>}
       </div>

@@ -33,7 +33,7 @@ export function CookPage() {
       </PageHeader>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <label className="text-sm text-ink-soft" htmlFor="cook-menu">
+        <label className="text-sm text-muted" htmlFor="cook-menu">
           {t('cook.filterMenu')}
         </label>
         <select
@@ -60,7 +60,7 @@ export function CookPage() {
           ) : (
             <>
               {suggestions.data.hints.length > 0 && (
-                <section className="rounded-xl border border-tag/60 bg-tag/10 p-4">
+                <section className="rounded-md border border-basil/30 bg-basil-soft p-4">
                   <h2 className="mb-2 text-sm font-semibold">{t('cook.hints')}</h2>
                   <ul className="space-y-1 text-sm">
                     {suggestions.data.hints.map((h) => (
@@ -89,7 +89,7 @@ export function CookPage() {
           {selected.length > 0 && (
             <div className="flex items-center justify-between text-sm">
               <span>{t('cook.selected', { count: selected.length })}</span>
-              <button type="button" className="text-ink-soft hover:underline" onClick={() => setSelected([])}>
+              <button type="button" className="text-muted hover:underline" onClick={() => setSelected([])}>
                 {t('cook.clearSelection')}
               </button>
             </div>
@@ -104,24 +104,24 @@ export function CookPage() {
 function SuggestionRow({ dish: d, selected, onToggle }: { dish: DishSuggestion; selected: boolean; onToggle: () => void }) {
   const t = useT();
   return (
-    <li className={`card flex items-start gap-3 p-3 ${selected ? 'border-accent' : ''}`}>
+    <li className={`card flex items-start gap-3 p-3 ${selected ? 'border-basil' : ''}`}>
       <input type="checkbox" className="mt-1.5" checked={selected} onChange={onToggle} aria-label={t('cook.select')} disabled={Boolean(d.problem)} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/dishes/${d.id}`} className="font-medium hover:text-accent">
+          <Link to={`/dishes/${d.id}`} className="font-semibold hover:text-basil">
             {d.name}
           </Link>
           {d.problem ? null : d.cookable ? (
-            <span className="chip border-accent/50 bg-accent-soft text-ink">{t('cook.cookable')}</span>
+            <span className="chip border-basil/50 bg-basil-soft text-ink">{t('cook.cookable')}</span>
           ) : (
             <span className="chip">{t('cook.missingCount', { count: d.missing.length })}</span>
           )}
           {!d.problem && <span className={`chip ${tierClass[d.quality]}`}>{t(`tiers.${d.quality}`)}</span>}
         </div>
         {d.problem && <p className="mt-1 text-sm text-danger">{problemText(t, d.problem)}</p>}
-        {!d.problem && d.missing.length > 0 && <p className="mt-1 text-sm text-ink-soft">{t('cook.missing', { items: d.missing.map((m) => m.name).join(', ') })}</p>}
+        {!d.problem && d.missing.length > 0 && <p className="mt-1 text-sm text-muted">{t('cook.missing', { items: d.missing.map((m) => m.name).join(', ') })}</p>}
         {!d.problem && d.choices.length > 0 && (
-          <p className="mt-1 text-xs text-ink-soft">
+          <p className="mt-1 text-xs text-muted">
             {t('cook.using', { choices: d.choices.map((c) => `${c.slotName}: ${c.ref.name}`).join(' · ') })}
           </p>
         )}
@@ -137,7 +137,7 @@ function MenuSuggester({ menuId, onSelect }: { menuId?: number; onSelect: (ids: 
   return (
     <section className="card space-y-3 p-4">
       <h2 className="font-semibold">{t('cook.suggestMenu')}</h2>
-      <p className="text-xs text-ink-soft">{t('cook.suggestHelp')}</p>
+      <p className="text-xs text-muted">{t('cook.suggestHelp')}</p>
       <div className="flex items-end gap-2">
         <div>
           <label className="label" htmlFor="suggest-n">
@@ -155,13 +155,13 @@ function MenuSuggester({ menuId, onSelect }: { menuId?: number; onSelect: (ids: 
           <ol className="list-decimal space-y-1 pl-5">
             {suggest.data.picks.map((p) => (
               <li key={p.id}>
-                <span className="font-medium">{p.name}</span>
-                {p.newToBuy.length > 0 && <span className="text-ink-soft"> · +{p.newToBuy.map((i) => i.name).join(', ')}</span>}
+                <span className="font-semibold">{p.name}</span>
+                {p.newToBuy.length > 0 && <span className="text-muted"> · +{p.newToBuy.map((i) => i.name).join(', ')}</span>}
               </li>
             ))}
           </ol>
           <p>
-            <span className="font-medium">{t('cook.toBuy')}: </span>
+            <span className="font-semibold">{t('cook.toBuy')}: </span>
             {suggest.data.toBuy.length ? suggest.data.toBuy.map((i) => i.name).join(', ') : t('cook.nothingToBuy')}
           </p>
           {suggest.data.picks.length > 0 && (

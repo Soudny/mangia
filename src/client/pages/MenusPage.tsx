@@ -37,7 +37,7 @@ export function MenusPage() {
           </button>
         )}
       </PageHeader>
-      <p className="mb-6 text-ink-soft">{t('menus.intro')}</p>
+      <p className="mb-6 text-muted">{t('menus.intro')}</p>
       {open && (
         <form onSubmit={submit} className="card mb-6 space-y-3 p-4">
           {error && <Alert>{error}</Alert>}
@@ -86,15 +86,15 @@ export function MenusPage() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {list.data.map((m) => (
             <li key={m.id}>
-              <Link to={`/menus/${m.id}`} className="card block h-full p-4 hover:border-accent">
+              <Link to={`/menus/${m.id}`} className="card block h-full p-4 hover:border-basil">
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-semibold">{m.name}</span>
-                  <span className={`chip ${m.isPublic ? 'border-accent/50 text-accent' : ''}`}>{t(m.isPublic ? 'menus.visible' : 'menus.hidden')}</span>
+                  <span className={`chip ${m.isPublic ? 'border-basil/50 text-basil' : ''}`}>{t(m.isPublic ? 'menus.visible' : 'menus.hidden')}</span>
                 </div>
-                {m.description && <p className="mt-1 text-sm text-ink-soft">{m.description}</p>}
+                {m.description && <p className="mt-1 text-sm text-muted">{m.description}</p>}
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <span className="chip">{t('menus.dishes', { count: m.dishCount })}</span>
-                  {m.newOrderCount > 0 && <span className="chip border-tag bg-tag/20 text-ink">{t('menus.newOrders', { count: m.newOrderCount })}</span>}
+                  {m.newOrderCount > 0 && <span className="chip border-basil/50 bg-basil-soft text-ink">{t('menus.newOrders', { count: m.newOrderCount })}</span>}
                 </div>
               </Link>
             </li>

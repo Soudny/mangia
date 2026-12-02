@@ -46,12 +46,12 @@ export function ProductSearch({
         aria-label={t('common.search')}
       />
       {chains.data && (
-        <p className="text-xs text-ink-soft">
+        <p className="text-xs text-muted">
           {chains.data.usingAll ? t('prices.allChains') : t('prices.limitedTo', { count: chains.data.effective.length })}
         </p>
       )}
       {debounced.trim().length < 2 ? (
-        !compact && <p className="text-sm text-ink-soft">{t('prices.typeMore')}</p>
+        !compact && <p className="text-sm text-muted">{t('prices.typeMore')}</p>
       ) : search.isPending ? (
         <Spinner label={t('common.loading')} />
       ) : search.isError ? (
@@ -59,7 +59,7 @@ export function ProductSearch({
           {search.error instanceof ApiError && search.error.status === 503 ? t('prices.notSetUp') : t('prices.unavailable')}
         </Alert>
       ) : search.data.length === 0 ? (
-        <p className="text-sm text-ink-soft">{t('prices.noResults')}</p>
+        <p className="text-sm text-muted">{t('prices.noResults')}</p>
       ) : (
         <ul className="space-y-2">
           {search.data.map((p) => (
@@ -88,8 +88,8 @@ function ProductResult({
   return (
     <li className="card flex flex-wrap items-start justify-between gap-3 p-3">
       <div className="min-w-0 flex-1">
-        <div className="font-medium">{productLabel(product)}</div>
-        <div className="text-xs text-ink-soft">{t('prices.barcode', { ean: product.ean })}</div>
+        <div className="font-semibold">{productLabel(product)}</div>
+        <div className="text-xs text-muted">{t('prices.barcode', { ean: product.ean })}</div>
         <ul className="mt-2 space-y-1">
           {shown.map((c) => (
             <li key={c.chain} className="flex flex-wrap items-baseline gap-x-3 text-sm">
@@ -102,11 +102,11 @@ function ProductResult({
                 <span className="num font-semibold">{formatCents(c.minCents)}</span>
               )}
               {c.maxCents !== c.minCents && (
-                <span className="num text-xs text-ink-soft">
+                <span className="num text-xs text-muted">
                   {t('prices.range', { min: formatCents(c.minCents), max: formatCents(c.maxCents) })}
                 </span>
               )}
-              <span className="text-xs text-ink-soft">{t('prices.asOf', { date: formatDate(c.priceDate) })}</span>
+              <span className="text-xs text-muted">{t('prices.asOf', { date: formatDate(c.priceDate) })}</span>
             </li>
           ))}
         </ul>

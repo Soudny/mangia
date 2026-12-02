@@ -57,26 +57,26 @@ export function StoresPage() {
           {t('stores.clear')}
         </button>
       </PageHeader>
-      <p className="mb-2 text-ink-soft">{t('stores.help')}</p>
-      <p className="mb-6 text-sm font-medium">
+      <p className="mb-2 text-muted">{t('stores.help')}</p>
+      <p className="mb-6 text-sm font-semibold">
         {picked.size === 0 ? t('stores.noneSelected') : t('stores.selectedCount', { count: picked.size })}
       </p>
 
       <div className="space-y-6">
         {GROUPS.map(({ group, label }) => (
           <section key={group}>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">{t(label)}</h2>
+            <h2 className="mb-2 text-sm font-semibold text-muted">{t(label)}</h2>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {chains.data.chains
                 .filter((c) => c.group === group)
                 .map((c) => (
                   <label
                     key={c.code}
-                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
-                      picked.has(c.code) ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
+                    className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${
+                      picked.has(c.code) ? 'border-basil bg-basil-soft' : 'border-line bg-surface'
                     }`}
                   >
-                    <input type="checkbox" className="accent-[var(--accent)]" checked={picked.has(c.code)} onChange={() => toggle(c.code)} />
+                    <input type="checkbox" className="accent-[var(--basil)]" checked={picked.has(c.code)} onChange={() => toggle(c.code)} />
                     {c.name}
                   </label>
                 ))}
@@ -85,11 +85,11 @@ export function StoresPage() {
         ))}
       </div>
 
-      <div className="sticky bottom-0 mt-8 flex items-center gap-3 border-t border-line bg-bg py-4">
+      <div className="sticky bottom-0 mt-8 flex items-center gap-3 border-t border-line bg-paper py-4">
         <button type="button" className="btn-primary" disabled={save.isPending} onClick={() => save.mutate([...picked])}>
           {save.isPending ? t('common.saving') : t('common.save')}
         </button>
-        {saved && <span className="text-sm text-accent">{t('stores.saved')}</span>}
+        {saved && <span className="text-sm text-basil">{t('stores.saved')}</span>}
         {save.isError && <span className="text-sm text-danger">{t('common.somethingWrong')}</span>}
       </div>
     </div>

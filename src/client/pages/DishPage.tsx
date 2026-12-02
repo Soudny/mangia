@@ -26,7 +26,7 @@ export function DishPage() {
 
   return (
     <div>
-      <Link to={dish.data.kind === 'component' ? '/dishes?kind=component' : '/dishes'} className="text-sm text-ink-soft hover:text-ink">
+      <Link to={dish.data.kind === 'component' ? '/dishes?kind=component' : '/dishes'} className="text-sm text-muted hover:text-ink">
         ← {t('dishes.title')}
       </Link>
       <DishHeader dish={dish.data} />
@@ -100,14 +100,14 @@ function DishHeader({ dish }: { dish: DishDetail }) {
               <h1 className="text-2xl font-bold tracking-tight">{dish.name}</h1>
               <span className="chip">{t(dish.kind === 'dish' ? 'dishes.kindDish' : 'dishes.kindComponent')}</span>
             </div>
-            {dish.description && <p className="mt-1 max-w-prose text-ink-soft">{dish.description}</p>}
+            {dish.description && <p className="mt-1 max-w-prose text-muted">{dish.description}</p>}
             {dish.usedBy.length > 0 && (
-              <p className="mt-2 text-sm text-ink-soft">
+              <p className="mt-2 text-sm text-muted">
                 {t('dishes.usedBy')}:{' '}
                 {dish.usedBy.map((d, i) => (
                   <span key={d.id}>
                     {i > 0 && ', '}
-                    <Link to={`/dishes/${d.id}`} className="text-accent hover:underline">
+                    <Link to={`/dishes/${d.id}`} className="text-basil hover:underline">
                       {d.name}
                     </Link>
                   </span>
@@ -131,36 +131,36 @@ function DishHeader({ dish }: { dish: DishDetail }) {
 }
 
 export const statusClass: Record<VersionStatus, string> = {
-  experimental: 'border-tag/60 text-ink',
-  active: 'border-accent/50 text-accent',
-  retired: 'border-line text-ink-soft line-through',
+  experimental: 'border-dashed border-line-strong text-ink',
+  active: 'border-basil/50 text-basil',
+  retired: 'border-line text-muted line-through',
 };
 
 function VersionList({ dish, selected, onSelect }: { dish: DishDetail; selected: number | null; onSelect: (id: number) => void }) {
   const t = useT();
   return (
     <nav aria-label={t('versions.title')}>
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">{t('versions.title')}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-muted">{t('versions.title')}</h2>
       <ul className="space-y-1">
         {dish.versions.map((v) => (
           <li key={v.id}>
             <button
               type="button"
               onClick={() => onSelect(v.id)}
-              className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${
-                v.id === selected ? 'border-accent bg-accent-soft' : 'border-transparent hover:bg-surface-2'
+              className={`w-full rounded-md border px-3 py-2 text-left text-sm ${
+                v.id === selected ? 'border-basil bg-basil-soft' : 'border-transparent hover:bg-paper'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate font-medium">{v.name}</span>
-                {v.isMain && <span className="shrink-0 text-xs font-semibold text-accent">★ {t('versions.main')}</span>}
+                <span className="truncate font-semibold">{v.name}</span>
+                {v.isMain && <span className="shrink-0 text-xs font-semibold text-basil">★ {t('versions.main')}</span>}
               </div>
               <span className={`mt-1 inline-block rounded-full border px-1.5 text-[11px] ${statusClass[v.status]}`}>{t(`status.${v.status}`)}</span>
             </button>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-ink-soft">{t('versions.mainHelp')}</p>
+      <p className="mt-3 text-xs text-muted">{t('versions.mainHelp')}</p>
     </nav>
   );
 }
@@ -260,7 +260,7 @@ function VersionForm({ version, dish, onSelect }: { version: VersionDetail; dish
             {t('versions.name')}
           </label>
           <input id="v-name" className="input" value={meta.name} onChange={(e) => edit('name', e.target.value)} />
-          {version.parentVersionName && <p className="mt-1 text-xs text-ink-soft">{t('versions.copiedFrom', { name: version.parentVersionName })}</p>}
+          {version.parentVersionName && <p className="mt-1 text-xs text-muted">{t('versions.copiedFrom', { name: version.parentVersionName })}</p>}
         </div>
         <div>
           <label className="label" htmlFor="v-status">
@@ -308,11 +308,11 @@ function VersionForm({ version, dish, onSelect }: { version: VersionDetail; dish
         />
       </div>
 
-      <div className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-bg py-3">
+      <div className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-paper py-3">
         <button type="button" className="btn-primary" disabled={!dirty || m.save.isPending} onClick={save}>
           {m.save.isPending ? t('common.saving') : t('common.save')}
         </button>
-        {dirty && <span className="text-sm text-ink-soft">{t('versions.unsaved')}</span>}
+        {dirty && <span className="text-sm text-muted">{t('versions.unsaved')}</span>}
       </div>
     </section>
   );

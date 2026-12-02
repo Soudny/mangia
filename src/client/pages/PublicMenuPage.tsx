@@ -27,10 +27,10 @@ function GuestMenu() {
   const [reviewing, setReviewing] = useState(false);
   const [thanks, setThanks] = useState<string | null>(null);
 
-  if (menu.isPending) return <div className="min-h-dvh bg-bg" />;
+  if (menu.isPending) return <div className="min-h-dvh bg-paper" />;
   if (menu.isError) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-bg px-6 text-center text-ink-soft">
+      <main className="flex min-h-dvh items-center justify-center bg-paper px-6 text-center text-muted">
         <p>{t('guest.notAvailable')}</p>
       </main>
     );
@@ -42,10 +42,10 @@ function GuestMenu() {
 
   if (thanks) {
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center bg-bg px-6 text-center">
-        <div className="mb-4 text-5xl text-accent">✓</div>
+      <main className="flex min-h-dvh flex-col items-center justify-center bg-paper px-6 text-center">
+        <div className="mb-4 text-5xl text-basil">✓</div>
         <h1 className="text-2xl font-semibold">{t('guest.thanks', { name: thanks })}</h1>
-        <p className="mt-2 text-ink-soft">{t('guest.thanksBody')}</p>
+        <p className="mt-2 text-muted">{t('guest.thanksBody')}</p>
         <button type="button" className="btn-secondary mt-8" onClick={() => (setThanks(null), setPicked([]))}>
           {t('guest.another')}
         </button>
@@ -54,18 +54,18 @@ function GuestMenu() {
   }
 
   return (
-    <div className="min-h-dvh bg-bg pb-28">
+    <div className="min-h-dvh bg-paper pb-28">
       <header className="mx-auto max-w-lg px-6 pb-6 pt-12 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">{menu.data.name}</h1>
-        <div className="mx-auto my-4 h-px w-16 bg-accent/60" />
-        {menu.data.description && <p className="text-ink-soft">{menu.data.description}</p>}
-        <p className="mt-3 text-xs uppercase tracking-[0.2em] text-ink-soft">{t('guest.chooseHint')}</p>
+        <h1 className="text-3xl font-bold tracking-tight">{menu.data.name}</h1>
+        <div className="mx-auto my-4 h-px w-16 bg-basil/60" />
+        {menu.data.description && <p className="text-muted">{menu.data.description}</p>}
+        <p className="mt-3 text-sm text-muted">{t('guest.chooseHint')}</p>
       </header>
 
       <main className="mx-auto max-w-lg px-4">
         {menu.data.sections.map((s) => (
           <section key={s.name} className="mb-8">
-            <h2 className="mb-2 text-center text-xs font-semibold uppercase tracking-[0.25em] text-accent">{s.name}</h2>
+            <h2 className="mb-2 text-center text-lg font-bold text-basil">{s.name}</h2>
             <DishList dishes={s.dishes} picked={picked} onToggle={toggle} />
           </section>
         ))}
@@ -79,7 +79,7 @@ function GuestMenu() {
       {picked.length > 0 && !reviewing && (
         <div className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 backdrop-blur">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
-            <span className="text-sm text-ink-soft">{t('guest.selected', { count: picked.length })}</span>
+            <span className="text-sm text-muted">{t('guest.selected', { count: picked.length })}</span>
             <button type="button" className="btn-primary px-6 py-3 text-base" onClick={() => setReviewing(true)}>
               {t('guest.order')}
             </button>
@@ -114,15 +114,15 @@ function DishList({ dishes, picked, onToggle }: { dishes: MenuDish[]; picked: nu
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(d.id)}
-              className={`flex w-full items-start gap-4 rounded-xl px-3 py-4 text-left transition-colors ${on ? 'bg-accent-soft' : 'active:bg-surface-2'}`}
+              className={`flex w-full items-start gap-4 rounded-lg px-3 py-4 text-left transition-colors ${on ? 'bg-basil-soft' : 'active:bg-paper'}`}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-lg font-medium">{d.name}</span>
-                {d.description && <span className="mt-0.5 block text-sm leading-relaxed text-ink-soft">{d.description}</span>}
+                <span className="block text-lg font-semibold">{d.name}</span>
+                {d.description && <span className="mt-0.5 block text-sm leading-relaxed text-muted">{d.description}</span>}
               </span>
               <span
                 className={`mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border-2 text-sm ${
-                  on ? 'border-accent bg-accent text-accent-ink' : 'border-line'
+                  on ? 'border-basil bg-basil text-on-basil' : 'border-line'
                 }`}
                 aria-hidden="true"
               >
@@ -191,7 +191,7 @@ function OrderSheet({
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-t-2xl bg-surface px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-5 sm:rounded-2xl"
+        className="w-full max-w-lg rounded-t-lg bg-surface px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-5 sm:rounded-lg"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{t('guest.review')}</h2>
@@ -203,7 +203,7 @@ function OrderSheet({
           {dishes.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-2">
               <span>{d.name}</span>
-              <button type="button" className="text-sm text-ink-soft underline" onClick={() => onRemove(d.id)}>
+              <button type="button" className="text-sm text-muted underline" onClick={() => onRemove(d.id)}>
                 {t('guest.remove')}
               </button>
             </li>
@@ -218,7 +218,7 @@ function OrderSheet({
           </div>
           <div>
             <label className="label" htmlFor="guest-note">
-              {t('guest.note')} <span className="font-normal text-ink-soft">({t('common.optional')})</span>
+              {t('guest.note')} <span className="font-normal text-muted">({t('common.optional')})</span>
             </label>
             <textarea id="guest-note" className="input text-base" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           </div>

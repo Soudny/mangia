@@ -16,21 +16,21 @@ export function DishesPage() {
   return (
     <div>
       <PageHeader title={t('dishes.title')} />
-      <div className="mb-4 inline-flex rounded-lg border border-line bg-surface p-1" role="tablist">
+      <div className="mb-4 inline-flex rounded-md border border-line bg-surface p-1" role="tablist">
         {(['dish', 'component'] as const).map((k) => (
           <button
             key={k}
             type="button"
             role="tab"
             aria-selected={kind === k}
-            className={`rounded-md px-3 py-1.5 text-sm ${kind === k ? 'bg-accent text-accent-ink' : 'text-ink-soft hover:text-ink'}`}
+            className={`rounded-md px-3 py-1.5 text-sm ${kind === k ? 'bg-basil text-on-basil' : 'text-muted hover:text-ink'}`}
             onClick={() => setParams(k === 'dish' ? {} : { kind: k })}
           >
             {t(k === 'dish' ? 'dishes.dishes' : 'dishes.components')}
           </button>
         ))}
       </div>
-      {kind === 'component' && <p className="mb-4 text-sm text-ink-soft">{t('dishes.componentsHelp')}</p>}
+      {kind === 'component' && <p className="mb-4 text-sm text-muted">{t('dishes.componentsHelp')}</p>}
 
       <NewDishForm kind={kind} />
 
@@ -44,9 +44,9 @@ export function DishesPage() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {list.data.map((d) => (
             <li key={d.id}>
-              <Link to={`/dishes/${d.id}`} className="card block h-full p-4 transition-colors hover:border-accent">
+              <Link to={`/dishes/${d.id}`} className="card block h-full p-4 transition-colors hover:border-basil">
                 <div className="font-semibold">{d.name}</div>
-                {d.description && <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{d.description}</p>}
+                {d.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{d.description}</p>}
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <span className="chip">{d.mainVersionName ? t('dishes.main', { name: d.mainVersionName }) : t('dishes.noMain')}</span>
                   <span className="chip">{d.versionCount === 1 ? t('dishes.oneVersion') : t('dishes.versions', { count: d.versionCount })}</span>
@@ -101,7 +101,7 @@ function NewDishForm({ kind }: { kind: DishKind }) {
       {kind === 'dish' && (
         <div>
           <label className="label" htmlFor="dish-desc">
-            {t('dishes.description')} <span className="font-normal text-ink-soft">({t('dishes.descriptionHelp')})</span>
+            {t('dishes.description')} <span className="font-normal text-muted">({t('dishes.descriptionHelp')})</span>
           </label>
           <textarea
             id="dish-desc"

@@ -49,7 +49,7 @@ export function ResetPasswordPage() {
         </form>
       )}
       <p className="mt-6 text-center text-sm">
-        <Link to="/login" className="text-accent hover:underline">
+        <Link to="/login" className="text-basil hover:underline">
           {t('auth.backToSignIn')}
         </Link>
       </p>

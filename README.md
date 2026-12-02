@@ -286,3 +286,29 @@ Conventions:
 - The planning logic (dish resolution, ranking, unlock hints, menu
   suggestions, shopping plans, loop detection, option records) lives in
   `src/server/domain` as pure functions with unit tests.
+
+## Design
+
+The design system lives in code:
+
+- **Tokens and rules** (colour, type, radius, the one shadow): the top of
+  `src/client/index.css`. Tailwind classes use the token names directly
+  (`bg-paper`, `text-muted`, `bg-basil`, `border-line-strong`, …).
+- **Logo:** `src/client/ui/Logo.tsx` (lockup and mark, drawn from the brand
+  SVGs), `src/client/public/favicon.svg` and `app-icon.svg`. Never retype
+  the wordmark in a font, straighten the tag, or recolour it.
+- **Tag yellow** has two jobs only: the logo and the cheapest price
+  (`.price-tag`). Badges, banners and warnings use basil.
+
+Voice:
+
+- **Warm, short and plain.** Talk like a host, not a system: "Tap what you'd
+  like", "You have everything you need."
+- **Croatian and English, equally.** Write each string natively in both;
+  never translate word for word. Croatian uses *ti* with the cook and *Vi*
+  with guests.
+- **Name the food, not the feature.** "Buy mozzarella and you can make pizza
+  and caprese", not "2 dishes unlocked".
+- **Numbers are honest.** Prices say where they come from and when.
+- **Sentence case everywhere,** never all caps. Food is described in words,
+  never with emoji or dish illustrations.

@@ -1,63 +1,107 @@
 @import "tailwindcss";
 
-/* Colour tokens: light by default, redefined for dark mode. */
+/*
+ * Mangia design tokens — the source of truth for colour, type, spacing and shape.
+ *
+ * Colour rules:
+ * - paper is the page, surface sits on it (cards, inputs, sheets).
+ * - ink for text, muted for anything secondary (both ≥ 4.5:1 on paper and surface).
+ * - basil is the brand: primary buttons, links, selected chips, focus rings. Text on it uses on-basil.
+ *   basil-soft is for selected rows, hint banners and the active nav item, with ink text.
+ * - tag yellow has exactly two jobs: the logo's tag and the cheapest price in a comparison
+ *   (the .price-tag sticker). Never buttons, badges, warnings or decoration.
+ * - danger is for errors and destructive actions only, as text or outline, never a large fill.
+ * - line is for dividers and card outlines; control borders use line-strong (3:1).
+ *
+ * Type: Figtree for words (700 titles, 600 labels and subheadings, 400 body), Barlow Condensed
+ * only for numbers (.num, .price, .price-tag). Sentence case everywhere, never all caps.
+ *
+ * Shape: radius-md on buttons, inputs and cards; radius-pill on chips; radius-lg on the guest
+ * menu's dish cards and order bar; radius-sm on the price sticker. Borders, not shadows: the
+ * price sticker's small offset shadow is the only shadow.
+ *
+ * Icons: rounded line set at 1.75px stroke (Lucide), 16–20px, in ink or muted. Food is described
+ * in words, never with emoji or dish illustrations.
+ */
+
 :root {
   color-scheme: light;
-  --bg: #f3f5f2;
+  --paper: #f3f5f2;
   --surface: #ffffff;
-  --surface-2: #e8ece6;
-  --line: #d5dcd3;
   --ink: #22302a;
-  --ink-soft: #5b6b62;
-  --accent: #3d6b4f;
-  --accent-ink: #ffffff;
-  --accent-soft: #dde9e0;
-  --danger: #a33a2c;
-  --danger-soft: #f6e1dd;
+  --muted: #5c6962;
+  --line: #d9dfd9;
+  --line-strong: #87938c;
+  --basil: #3d6b4f;
+  --on-basil: #f3f5f2;
+  --basil-soft: #e3ece5;
   --tag: #f5c518;
-  --tag-ink: #22302a;
+  --on-tag: #22302a;
+  --danger: #a33a2c;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #151c18;
-    --surface: #1d2621;
-    --surface-2: #26312b;
-    --line: #34413a;
-    --ink: #e5ece7;
-    --ink-soft: #9fb0a6;
-    --accent: #7fb393;
-    --accent-ink: #10180f;
-    --accent-soft: #263a2e;
-    --danger: #e58b7d;
-    --danger-soft: #3d231f;
+    --paper: #141a17;
+    --surface: #1c2420;
+    --ink: #e7ece8;
+    --muted: #a3aea7;
+    --line: #2e3a34;
+    --line-strong: #66766d;
+    --basil: #7fb394;
+    --on-basil: #141a17;
+    --basil-soft: #24352b;
     --tag: #f5c518;
-    --tag-ink: #22302a;
+    --on-tag: #22302a;
+    --danger: #e98a7c;
   }
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #141a17;
+  --surface: #1c2420;
+  --ink: #e7ece8;
+  --muted: #a3aea7;
+  --line: #2e3a34;
+  --line-strong: #66766d;
+  --basil: #7fb394;
+  --on-basil: #141a17;
+  --basil-soft: #24352b;
+  --tag: #f5c518;
+  --on-tag: #22302a;
+  --danger: #e98a7c;
+}
+
 @theme inline {
-  --color-bg: var(--bg);
+  --color-paper: var(--paper);
   --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-line: var(--line);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-basil: var(--basil);
+  --color-on-basil: var(--on-basil);
+  --color-basil-soft: var(--basil-soft);
   --color-tag: var(--tag);
-  --color-tag-ink: var(--tag-ink);
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-num: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --color-on-tag: var(--on-tag);
+  --color-danger: var(--danger);
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-numeric: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+
+/* Radius scale from the guide: sm 4px (price sticker), md 8px (controls, cards), lg 12px (guest menu). */
+@theme {
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
 }
 
 html,
 body {
-  background: var(--bg);
+  background: var(--paper);
   color: var(--ink);
 }
 
@@ -66,58 +110,63 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Prices and numbers. */
+/* Numbers: prices and counts. Never words. */
 .num {
-  font-family: var(--font-num);
+  font-family: var(--font-numeric);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
 }
 
-/* Shelf-label price tag marking the cheapest price. */
+/* The cheapest price in a comparison: a shelf-label sticker. */
 .price-tag {
   display: inline-block;
   background: var(--tag);
-  color: var(--tag-ink);
-  font-family: var(--font-num);
-  font-weight: 600;
-  padding: 0.05rem 0.45rem;
-  border-radius: 2px;
-  transform: rotate(-2deg);
-  box-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
+  color: var(--on-tag);
+  font-family: var(--font-numeric);
+  font-weight: 700;
+  padding: 0 0.45rem;
+  border-radius: var(--radius-sm);
+  transform: rotate(-1deg);
+  box-shadow: 1px 1px 0 rgb(0 0 0 / 0.18);
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-basil;
 }
 
 @utility btn-primary {
-  @apply btn bg-accent text-accent-ink hover:opacity-90;
+  @apply btn bg-basil text-on-basil hover:opacity-90;
 }
 
 @utility btn-secondary {
-  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+  @apply btn border border-line-strong bg-surface text-ink hover:bg-paper;
 }
 
 @utility btn-ghost {
-  @apply btn text-ink-soft hover:bg-surface-2 hover:text-ink;
+  @apply btn text-muted hover:bg-paper hover:text-ink;
 }
 
 @utility btn-danger {
-  @apply btn border border-line bg-surface text-danger hover:bg-danger-soft;
+  @apply btn border border-danger bg-surface text-danger hover:bg-paper;
 }
 
 @utility input {
-  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25;
+  @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-ink placeholder:text-muted focus:border-basil focus:outline-none focus:ring-2 focus:ring-basil/30;
 }
 
 @utility label {
-  @apply mb-1 block text-sm font-medium text-ink;
+  @apply mb-1 block text-sm font-semibold text-ink;
 }
 
 @utility card {
-  @apply rounded-xl border border-line bg-surface;
+  @apply rounded-md border border-line bg-surface;
 }
 
 @utility chip {
-  @apply inline-flex items-center rounded-full border border-line px-2 py-0.5 text-xs text-ink-soft;
+  @apply inline-flex items-center rounded-full border border-line px-2 py-0.5 text-xs text-muted;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--basil);
 }

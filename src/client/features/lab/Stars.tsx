@@ -28,7 +28,7 @@ export function StarInput({ value, onChange }: { value: number | null; onChange:
           ★
         </button>
       ))}
-      {value === null && <span className="ml-2 text-sm text-ink-soft">{t('lab.noRating')}</span>}
+      {value === null && <span className="ml-2 text-sm text-muted">{t('lab.noRating')}</span>}
     </div>
   );
 }

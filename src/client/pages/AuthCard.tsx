@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useT } from '../i18n/i18n';
 import { LanguageSwitch } from '../ui/LanguageSwitch';
+import { LogoLockup } from '../ui/Logo';
 
 export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   const t = useT();
@@ -8,8 +9,8 @@ export function AuthCard({ title, children }: { title: string; children: ReactNo
     <main className="flex min-h-dvh items-start justify-center px-4 py-12 sm:items-center">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="text-3xl font-bold tracking-tight text-accent">{t('app.name')}</div>
-          <p className="mt-1 text-sm text-ink-soft">{t('app.tagline')}</p>
+          <LogoLockup height={48} className="mx-auto" />
+          <p className="mt-1 text-sm text-muted">{t('app.tagline')}</p>
         </div>
         <div className="mb-3 flex justify-end">
           <LanguageSwitch />

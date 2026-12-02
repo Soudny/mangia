@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ingredientInputSchema, type Ingredient } from '../../shared/cookbook';
 import { productLabel } from '../../shared/prices';
 import { useIngredientMutations, useIngredients } from '../features/cookbook/api';
+import { IngredientMatches } from '../features/cookbook/IngredientMatches';
 import { ProductSearch } from '../features/prices/ProductSearch';
 import { useT } from '../i18n/i18n';
 import { errorMessage } from '../lib/errors';
@@ -27,7 +28,7 @@ export function IngredientsPage() {
   return (
     <div>
       <PageHeader title={t('ingredients.title')} />
-      <AddIngredientForm />
+      <AddIngredientForm existing={list.data} />
       {list.data.length === 0 ? (
         <EmptyState>{t('ingredients.empty')}</EmptyState>
       ) : (
@@ -51,7 +52,7 @@ export function IngredientsPage() {
   );
 }
 
-function AddIngredientForm() {
+function AddIngredientForm({ existing }: { existing: Ingredient[] }) {
   const t = useT();
   const { create } = useIngredientMutations();
   const [values, setValues] = useState({ name: '', category: '', isStaple: false });
@@ -70,44 +71,56 @@ function AddIngredientForm() {
     }
   }
 
+  const duplicate = existing.find((i) => i.name.trim().toLowerCase() === values.name.trim().toLowerCase());
+
   return (
-    <form onSubmit={submit} className="card mb-6 flex flex-wrap items-end gap-3 p-4">
-      <div className="min-w-40 flex-1">
-        <label className="label" htmlFor="ing-name">
-          {t('ingredients.name')}
+    <form onSubmit={submit} className="card mb-10 p-4">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="min-w-56 flex-1">
+          <label className="label" htmlFor="ing-name">
+            {t('ingredients.name')}
+          </label>
+          <input
+            id="ing-name"
+            className="input"
+            autoComplete="off"
+            placeholder={t('ingredients.namePlaceholder')}
+            value={values.name}
+            onChange={(e) => setValues({ ...values, name: e.target.value })}
+            aria-describedby="ing-name-help"
+          />
+        </div>
+        <div className="w-40">
+          <label className="label" htmlFor="ing-cat">
+            {t('ingredients.category')}
+          </label>
+          <input
+            id="ing-cat"
+            className="input"
+            placeholder={t('ingredients.categoryPlaceholder')}
+            value={values.category}
+            onChange={(e) => setValues({ ...values, category: e.target.value })}
+          />
+        </div>
+        <label className="flex items-center gap-2 pb-2 text-sm" title={t('ingredients.stapleHelp')}>
+          <input type="checkbox" checked={values.isStaple} onChange={(e) => setValues({ ...values, isStaple: e.target.checked })} />
+          {t('ingredients.staple')}
         </label>
-        <input
-          id="ing-name"
-          className="input"
-          placeholder={t('ingredients.namePlaceholder')}
-          value={values.name}
-          onChange={(e) => setValues({ ...values, name: e.target.value })}
-        />
+        <button type="submit" className="btn-primary" disabled={!values.name.trim() || Boolean(duplicate) || create.isPending}>
+          {t('ingredients.add')}
+        </button>
       </div>
-      <div className="w-40">
-        <label className="label" htmlFor="ing-cat">
-          {t('ingredients.category')}
-        </label>
-        <input
-          id="ing-cat"
-          className="input"
-          placeholder={t('ingredients.categoryPlaceholder')}
-          value={values.category}
-          onChange={(e) => setValues({ ...values, category: e.target.value })}
-        />
-      </div>
-      <label className="flex items-center gap-2 pb-2 text-sm" title={t('ingredients.stapleHelp')}>
-        <input type="checkbox" checked={values.isStaple} onChange={(e) => setValues({ ...values, isStaple: e.target.checked })} />
-        {t('ingredients.staple')}
-      </label>
-      <button type="submit" className="btn-primary" disabled={!values.name.trim() || create.isPending}>
-        {t('ingredients.add')}
-      </button>
+      <p id="ing-name-help" className="mt-2 text-sm text-muted">
+        {duplicate ? t('ingredients.alreadyHave', { name: duplicate.name }) : t('ingredients.nameHelp')}
+      </p>
       {error && (
-        <div className="w-full">
+        <div className="mt-3">
           <Alert>{error}</Alert>
         </div>
       )}
+      <div className="mt-4 border-t border-line pt-4">
+        <IngredientMatches name={values.name} />
+      </div>
     </form>
   );
 }
@@ -142,7 +155,12 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {editing ? (
           <form onSubmit={save} className="flex flex-1 flex-wrap items-center gap-2">
-            <input className="input max-w-56" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} aria-label={t('ingredients.name')} />
+            <input
+              className="input max-w-56"
+              value={values.name}
+              onChange={(e) => setValues({ ...values, name: e.target.value })}
+              aria-label={t('ingredients.name')}
+            />
             <input
               className="input max-w-40"
               value={values.category}
@@ -159,7 +177,7 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
           </form>
         ) : (
           <div className="min-w-40 flex-1">
-            <button type="button" className="text-left font-medium hover:text-accent" onClick={() => setEditing(true)}>
+            <button type="button" className="text-left font-semibold hover:text-basil" onClick={() => setEditing(true)}>
               {i.name}
             </button>
             <div className="mt-0.5 flex flex-wrap gap-1.5">
@@ -169,7 +187,7 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
           </div>
         )}
 
-        <label className="flex items-center gap-2 text-sm text-ink-soft" title={t('ingredients.stapleHelp')}>
+        <label className="flex items-center gap-2 text-sm text-muted" title={t('ingredients.stapleHelp')}>
           <input
             type="checkbox"
             checked={i.isStaple}
@@ -184,10 +202,10 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
               <span className="max-w-56 truncate" title={`${i.productLabel} · ${i.productEan}`}>
                 {i.productLabel}
               </span>
-              <button type="button" className="text-accent hover:underline" onClick={onLink}>
+              <button type="button" className="text-basil hover:underline" onClick={onLink}>
                 {t('ingredients.changeProduct')}
               </button>
-              <button type="button" className="text-ink-soft hover:underline" onClick={() => run(() => unlink.mutateAsync(i.id))}>
+              <button type="button" className="text-muted hover:underline" onClick={() => run(() => unlink.mutateAsync(i.id))}>
                 {t('ingredients.unlink')}
               </button>
             </>

@@ -94,7 +94,7 @@ export function LoginPage() {
 
       {config.data?.googleEnabled && (
         <>
-          <div className="my-5 flex items-center gap-3 text-xs text-ink-soft">
+          <div className="my-5 flex items-center gap-3 text-xs text-muted">
             <span className="h-px flex-1 bg-line" />
             {t('auth.or')}
             <span className="h-px flex-1 bg-line" />
@@ -109,17 +109,17 @@ export function LoginPage() {
         </>
       )}
 
-      <div className="mt-6 space-y-2 text-center text-sm text-ink-soft">
+      <div className="mt-6 space-y-2 text-center text-sm text-muted">
         {mode === 'signIn' ? (
           <>
             <p>
-              <Link to="/forgot-password" className="text-accent hover:underline">
+              <Link to="/forgot-password" className="text-basil hover:underline">
                 {t('auth.forgot')}
               </Link>
             </p>
             <p>
               {t('auth.noAccount')}{' '}
-              <button type="button" className="text-accent hover:underline" onClick={() => setMode('signUp')}>
+              <button type="button" className="text-basil hover:underline" onClick={() => setMode('signUp')}>
                 {t('auth.signUp')}
               </button>
             </p>
@@ -127,7 +127,7 @@ export function LoginPage() {
         ) : (
           <p>
             {t('auth.haveAccount')}{' '}
-            <button type="button" className="text-accent hover:underline" onClick={() => setMode('signIn')}>
+            <button type="button" className="text-basil hover:underline" onClick={() => setMode('signIn')}>
               {t('auth.signIn')}
             </button>
           </p>
