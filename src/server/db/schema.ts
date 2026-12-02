@@ -111,7 +111,6 @@ export const ingredients = pgTable(
     id: id(),
     userId: ownerId(),
     name: text('name').notNull(),
-    category: text('category'),
     isStaple: boolean('is_staple').notNull().default(false),
     /** The only price-related data we store: which store product this ingredient is. */
     productEan: text('product_ean'),

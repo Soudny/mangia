@@ -29,7 +29,6 @@ const optionalText = (max: number) =>
 
 export const ingredientInputSchema = z.object({
   name: z.string().trim().min(1).max(100),
-  category: optionalText(60),
   isStaple: z.boolean().default(false),
 });
 export type IngredientInput = z.infer<typeof ingredientInputSchema>;
@@ -46,7 +45,6 @@ export type LinkProductInput = z.infer<typeof linkProductSchema>;
 export interface Ingredient {
   id: number;
   name: string;
-  category: string | null;
   isStaple: boolean;
   productEan: string | null;
   productLabel: string | null;

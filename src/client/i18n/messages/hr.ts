@@ -101,7 +101,6 @@ export const hr: Messages = {
     title: 'Namirnice',
     add: 'Dodaj namirnicu',
     name: 'Naziv',
-    category: 'Kategorija',
     staple: 'Osnovno',
     stapleHelp: 'Sol, ulje i slično: uvijek se smatra da je doma.',
     product: 'Proizvod u trgovini',
@@ -122,7 +121,6 @@ export const hr: Messages = {
     matchesTypeMore: 'Upiši naziv da vidiš koje proizvode obuhvaća.',
     soldAt: 'Ima u: {chains}',
     alreadyHave: '„{name}” već imaš.',
-    categoryPlaceholder: 'npr. Sir',
   },
   dishes: {
     title: 'Kuharica',
@@ -330,7 +328,6 @@ export const hr: Messages = {
     componentsHelp: 'Već pripremljeno, npr. staklenka pesta.',
     staples: 'Osnovno (uvijek doma)',
     filter: 'Filtriraj',
-    uncategorized: 'Ostalo',
     saved: 'Spremljeno.',
     unsaved: 'Nespremljene promjene',
     count: 'Doma: {count}',

@@ -21,9 +21,7 @@ export function IngredientsPage() {
   if (list.isError) return <Alert>{t('common.somethingWrong')}</Alert>;
 
   const needle = filter.trim().toLowerCase();
-  const shown = needle
-    ? list.data.filter((i) => `${i.name} ${i.category ?? ''} ${i.productLabel ?? ''}`.toLowerCase().includes(needle))
-    : list.data;
+  const shown = needle ? list.data.filter((i) => `${i.name} ${i.productLabel ?? ''}`.toLowerCase().includes(needle)) : list.data;
 
   return (
     <div>
@@ -55,7 +53,7 @@ export function IngredientsPage() {
 function AddIngredientForm({ existing }: { existing: Ingredient[] }) {
   const t = useT();
   const { create } = useIngredientMutations();
-  const [values, setValues] = useState({ name: '', category: '', isStaple: false });
+  const [values, setValues] = useState({ name: '', isStaple: false });
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
@@ -65,7 +63,7 @@ function AddIngredientForm({ existing }: { existing: Ingredient[] }) {
     setError(null);
     try {
       await create.mutateAsync(result.data);
-      setValues({ name: '', category: values.category, isStaple: false });
+      setValues({ name: '', isStaple: false });
     } catch (err) {
       setError(errorMessage(err, t));
     }
@@ -88,18 +86,6 @@ function AddIngredientForm({ existing }: { existing: Ingredient[] }) {
             value={values.name}
             onChange={(e) => setValues({ ...values, name: e.target.value })}
             aria-describedby="ing-name-help"
-          />
-        </div>
-        <div className="w-40">
-          <label className="label" htmlFor="ing-cat">
-            {t('ingredients.category')}
-          </label>
-          <input
-            id="ing-cat"
-            className="input"
-            placeholder={t('ingredients.categoryPlaceholder')}
-            value={values.category}
-            onChange={(e) => setValues({ ...values, category: e.target.value })}
           />
         </div>
         <label className="flex items-center gap-2 pb-2 text-sm" title={t('ingredients.stapleHelp')}>
@@ -129,7 +115,7 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
   const t = useT();
   const { update, remove, unlink } = useIngredientMutations();
   const [editing, setEditing] = useState(false);
-  const [values, setValues] = useState({ name: i.name, category: i.category ?? '' });
+  const [values, setValues] = useState({ name: i.name });
   const [error, setError] = useState<string | null>(null);
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -145,7 +131,7 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    const result = validate(ingredientInputSchema.pick({ name: true, category: true }), values);
+    const result = validate(ingredientInputSchema.pick({ name: true }), values);
     if (result.errors) return;
     if (await run(() => update.mutateAsync({ id: i.id, patch: result.data }))) setEditing(false);
   }
@@ -161,13 +147,6 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
               onChange={(e) => setValues({ ...values, name: e.target.value })}
               aria-label={t('ingredients.name')}
             />
-            <input
-              className="input max-w-40"
-              value={values.category}
-              placeholder={t('ingredients.category')}
-              onChange={(e) => setValues({ ...values, category: e.target.value })}
-              aria-label={t('ingredients.category')}
-            />
             <button type="submit" className="btn-primary">
               {t('common.save')}
             </button>
@@ -181,7 +160,6 @@ function IngredientRow({ ingredient: i, onLink }: { ingredient: Ingredient; onLi
               {i.name}
             </button>
             <div className="mt-0.5 flex flex-wrap gap-1.5">
-              {i.category && <span className="chip">{i.category}</span>}
               {i.usageCount > 0 && <span className="chip">{t('ingredients.usedIn', { count: i.usageCount })}</span>}
             </div>
           </div>

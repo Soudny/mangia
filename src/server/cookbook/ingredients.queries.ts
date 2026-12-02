@@ -44,7 +44,6 @@ export class ListIngredientsHandler implements IQueryHandler<ListIngredientsQuer
     return rows.map((r) => ({
       id: r.id,
       name: r.name,
-      category: r.category,
       isStaple: r.isStaple,
       productEan: r.productEan,
       productLabel: r.productLabel,

@@ -63,7 +63,7 @@ export function RefPicker({
       onChange(options[index]!);
       setText(options[index]!.name);
     } else if (canCreate) {
-      const { id } = await create.mutateAsync({ name: trimmed, category: null, isStaple: false });
+      const { id } = await create.mutateAsync({ name: trimmed, isStaple: false });
       onChange({ type: 'ingredient', id, name: trimmed });
       setText(trimmed);
     }

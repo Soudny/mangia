@@ -25,15 +25,13 @@ export function PantryPage() {
   }, [pantry.data, dirty]);
 
   const needle = filter.trim().toLowerCase();
-  const groups = useMemo(() => {
-    const map = new Map<string, NonNullable<typeof ingredients.data>>();
-    for (const i of ingredients.data ?? []) {
-      if (i.isStaple || (needle && !i.name.toLowerCase().includes(needle))) continue;
-      const key = i.category?.trim() || '';
-      map.set(key, [...(map.get(key) ?? []), i]);
-    }
-    return [...map.entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
-  }, [ingredients.data, needle]);
+  const shown = useMemo(
+    () =>
+      (ingredients.data ?? [])
+        .filter((i) => !i.isStaple && (!needle || i.name.toLowerCase().includes(needle)))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [ingredients.data, needle],
+  );
 
   if (ingredients.isPending || pantry.isPending || components.isPending) return <Spinner label={t('common.loading')} />;
   if (ingredients.isError || pantry.isError || components.isError) return <Alert>{t('common.somethingWrong')}</Alert>;
@@ -59,7 +57,10 @@ export function PantryPage() {
   }
 
   const box = (checked: boolean, onChange: () => void, label: string, key: number) => (
-    <label key={key} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${checked ? 'border-basil bg-basil-soft' : 'border-line bg-surface'}`}>
+    <label
+      key={key}
+      className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${checked ? 'border-basil bg-basil-soft' : 'border-line bg-surface'}`}
+    >
       <input type="checkbox" checked={checked} onChange={onChange} />
       <span className="truncate">{label}</span>
     </label>
@@ -78,15 +79,21 @@ export function PantryPage() {
         <EmptyState>{t('pantry.empty')}</EmptyState>
       ) : (
         <div className="space-y-6">
-          <input type="search" className="input max-w-xs" placeholder={t('pantry.filter')} value={filter} onChange={(e) => setFilter(e.target.value)} />
-          {groups.map(([category, list]) => (
-            <section key={category}>
-              <h2 className="mb-2 text-sm font-semibold text-muted">{category || t('pantry.uncategorized')}</h2>
+          <input
+            type="search"
+            className="input max-w-xs"
+            placeholder={t('pantry.filter')}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+          {shown.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-sm font-semibold text-muted">{t('pantry.ingredients')}</h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                {list.map((i) => box(ings.has(i.id), () => toggle(ings, setIngs, i.id), i.name, i.id))}
+                {shown.map((i) => box(ings.has(i.id), () => toggle(ings, setIngs, i.id), i.name, i.id))}
               </div>
             </section>
-          ))}
+          )}
           {components.data.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-muted">{t('pantry.components')}</h2>

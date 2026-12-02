@@ -99,7 +99,6 @@ export const en = {
     title: 'Ingredients',
     add: 'Add ingredient',
     name: 'Name',
-    category: 'Category',
     staple: 'Staple',
     stapleHelp: 'Salt, oil and the like: always counts as at home.',
     product: 'Store product',
@@ -120,7 +119,6 @@ export const en = {
     matchesTypeMore: 'Type a name to see which products it covers.',
     soldAt: 'Sold at {chains}',
     alreadyHave: 'You already have “{name}”.',
-    categoryPlaceholder: 'e.g. Cheese',
   },
   dishes: {
     title: 'Cookbook',
@@ -328,7 +326,6 @@ export const en = {
     componentsHelp: 'Already made, e.g. a jar of pesto.',
     staples: 'Staples (always at home)',
     filter: 'Filter',
-    uncategorized: 'Other',
     saved: 'Saved.',
     unsaved: 'Unsaved changes',
     count: '{count} at home',

@@ -22,7 +22,7 @@ export class CreateIngredientHandler implements ICommandHandler<CreateIngredient
   async execute({ userId, input }: CreateIngredientCommand) {
     const [row] = await this.db
       .insert(ingredients)
-      .values({ userId, name: input.name, category: input.category, isStaple: input.isStaple })
+      .values({ userId, name: input.name, isStaple: input.isStaple })
       .returning({ id: ingredients.id });
     return row!;
   }
