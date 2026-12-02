@@ -10,10 +10,12 @@ import { UpdateDishHandler } from './commands/update-dish/update-dish.handler.js
 import { UpdateVersionHandler } from './commands/update-version/update-version.handler.js';
 import { DishesController } from './dishes.controller.js';
 import { DishesRepository } from './dishes.repository.js';
+import { NewDishWriter } from './new-dish.writer.js';
 import { GetDishHandler } from './queries/get-dish/get-dish.handler.js';
 import { GetVersionHandler } from './queries/get-version/get-version.handler.js';
 import { ListDishesHandler } from './queries/list-dishes/list-dishes.handler.js';
 import { ReadRecipeSourceHandler } from './queries/read-recipe-source/read-recipe-source.handler.js';
+import { RecipeRefsRepository } from './recipe-refs.repository.js';
 import { ClaudeRecipeReader } from './recipe-source/claude-recipe-reader.js';
 import { RecipeReader } from './recipe-source/recipe-reader.js';
 import { SupadataTranscripts } from './recipe-source/supadata-transcripts.js';
@@ -26,6 +28,8 @@ import { VersionsRepository } from './versions.repository.js';
   providers: [
     DishesRepository,
     VersionsRepository,
+    RecipeRefsRepository,
+    NewDishWriter,
     { provide: RecipeReader, useClass: ClaudeRecipeReader },
     {
       provide: VideoTranscripts,

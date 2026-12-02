@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { optionalText } from '../common/index.js';
 import { DishKind } from '../cookbook/index.js';
+import { NewDishLine } from './line.js';
 
 const DishTitle = z.string().trim().min(1).max(120);
 
@@ -11,6 +12,7 @@ export const CreateDishCommand = z.object({
   versionName: DishTitle.default('Original'),
   instructions: z.string().max(20_000).optional(),
   servings: z.coerce.number().int().positive().max(1000).nullish(),
+  lines: z.array(NewDishLine).max(100).default([]),
 });
 export type CreateDishCommand = z.infer<typeof CreateDishCommand>;
 

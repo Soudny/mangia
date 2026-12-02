@@ -31,8 +31,8 @@ export class DishesController {
   /** A read that takes a large body (a link or a pasted recipe), so it is a POST. It never writes. */
   @Post('read-source')
   @HttpCode(200)
-  readSource(@Body(parse(ReadRecipeSourceQuery)) body: ReadRecipeSourceQuery) {
-    return this.queryBus.execute(new ReadRecipeSource(body));
+  readSource(@UserId() userId: string, @Body(parse(ReadRecipeSourceQuery)) body: ReadRecipeSourceQuery) {
+    return this.queryBus.execute(new ReadRecipeSource(userId, body));
   }
 
   @Get(':id')

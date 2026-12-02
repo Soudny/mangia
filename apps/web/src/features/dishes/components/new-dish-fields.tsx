@@ -9,10 +9,12 @@ type Props = {
   canSubmit: boolean;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   onCancel: () => void;
+  /** The read recipe's ingredients, shown under the instructions. */
+  ingredientList?: ReactNode;
   children: ReactNode;
 };
 
-export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, onCancel, children }: Props) {
+export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, onCancel, ingredientList, children }: Props) {
   const t = useT();
   return (
     <form onSubmit={onSubmit} className="space-y-3">
@@ -50,6 +52,7 @@ export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, o
           {...register('instructions')}
         />
       </div>
+      {ingredientList}
       <div className="flex gap-2">
         <button type="submit" className="btn-primary" disabled={!canSubmit}>
           {t('dishes.create')}

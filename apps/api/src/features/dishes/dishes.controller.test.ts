@@ -41,19 +41,19 @@ describe('DishesController', () => {
     expect(response.status).toBe(201);
     expect(response.body).toEqual({ id: 4 });
     expect(test.execute.command).toHaveBeenCalledWith(
-      new CreateDish(TEST_USER.id, { name: 'Lasagne', description: null, kind: 'dish', versionName: 'Original' }),
+      new CreateDish(TEST_USER.id, { name: 'Lasagne', description: null, kind: 'dish', versionName: 'Original', lines: [] }),
     );
   });
 
   it('reads a recipe from a link', async () => {
-    const draft = { name: 'Pancakes', description: null, servings: 4, instructions: '1. Fry.' };
+    const draft = { name: 'Pancakes', description: null, servings: 4, instructions: '1. Fry.', ingredients: [] };
     test.execute.query.mockResolvedValue(draft);
 
     const response = await request(test.server).post('/dishes/read-source').send({ kind: 'url', url: ' https://example.com/p ' });
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(draft);
-    expect(test.execute.query).toHaveBeenCalledWith(new ReadRecipeSource({ kind: 'url', url: 'https://example.com/p' }));
+    expect(test.execute.query).toHaveBeenCalledWith(new ReadRecipeSource(TEST_USER.id, { kind: 'url', url: 'https://example.com/p' }));
   });
 
   it('rejects a link that is not http(s)', async () => {

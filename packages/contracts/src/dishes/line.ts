@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { optionalText } from '../common/index.js';
-import { NamedRef, Ref, Tier } from '../cookbook/index.js';
+import { NamedRef, Ref, RefType, Tier } from '../cookbook/index.js';
 
 const Quantity = z.coerce
   .number()
@@ -14,6 +14,16 @@ const lineExtras = {
   unit: optionalText(30),
   note: optionalText(200),
 };
+
+/** A line of a dish being created: it points at something the cook has, or names one to create with the dish. */
+export const DishLineTarget = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('existing'), ref: Ref }),
+  z.object({ kind: z.literal('new'), type: RefType, name: z.string().trim().min(1).max(100) }),
+]);
+export type DishLineTarget = z.infer<typeof DishLineTarget>;
+
+export const NewDishLine = z.object({ target: DishLineTarget, ...lineExtras });
+export type NewDishLine = z.infer<typeof NewDishLine>;
 
 export const SlotName = z.string().trim().min(1).max(60);
 

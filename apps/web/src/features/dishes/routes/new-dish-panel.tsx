@@ -1,6 +1,7 @@
 import { useT } from '@/shared/i18n/use-i18n';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishKind } from '@mangia/contracts/cookbook';
+import { DraftIngredientList } from '../components/draft-ingredient-list';
 import { NewDishFields } from '../components/new-dish-fields';
 import { RecipeSourceFields } from '../components/recipe-source-fields';
 import { useNewDishForm } from '../hooks/use-new-dish-form';
@@ -43,6 +44,11 @@ export function NewDishPanel({ kind }: Props) {
           void form.submit(event);
         }}
         onCancel={form.close}
+        ingredientList={
+          form.ingredients.length > 0 ? (
+            <DraftIngredientList rows={form.ingredients} newCount={form.newIngredientCount} onChoose={form.chooseIngredient} />
+          ) : null
+        }
       >
         <ErrorAlert error={form.error} />
       </NewDishFields>

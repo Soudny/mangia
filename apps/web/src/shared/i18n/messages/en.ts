@@ -143,6 +143,16 @@ export const en = {
     kindComponent: 'Component',
     firstVersion: 'Original',
   },
+  draftIngredients: {
+    help: 'Matched to your ingredients where possible. New ingredients and components are created with the dish; define components later.',
+    yourIngredient: 'Your ingredient: {name}',
+    yourComponent: 'Your component: {name}',
+    newIngredient: 'New ingredient',
+    newComponent: 'New component (name only)',
+    skip: 'Leave out',
+    choiceFor: 'What to use for {name}',
+    willCreate: 'Creating the dish also adds {ingredients} new ingredients and {components} new components.',
+  },
   recipeSource: {
     title: 'Start from a recipe',
     help: 'Paste a link to a recipe page or video, or paste the recipe text. Claude fills in the form below for you to check.',

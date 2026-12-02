@@ -8,6 +8,7 @@ import type { DishKind } from '@mangia/contracts/cookbook';
 import { CreateDishCommand, type RecipeDraft } from '@mangia/contracts/dishes';
 import { useCreateDish } from '../api/use-create-dish';
 import { dishPath } from '../model/dishes-path';
+import { countNew, toIngredientRows, toNewDishLines, type DraftIngredientRow, type IngredientChoice } from '../model/draft-ingredients';
 import { toServings } from '../model/version-changes';
 
 const NewDishFields = CreateDishCommand.pick({ name: true, description: true }).extend({
@@ -23,6 +24,7 @@ export function useNewDishForm(kind: DishKind) {
   const navigate = useNavigate();
   const createDish = useCreateDish();
   const [isOpen, setIsOpen] = useState(false);
+  const [ingredients, setIngredients] = useState<DraftIngredientRow[]>([]);
   const form = useForm<NewDishValues, unknown, z.output<typeof NewDishFields>>({
     resolver: zodResolver(NewDishFields),
     defaultValues: EMPTY,
@@ -31,7 +33,7 @@ export function useNewDishForm(kind: DishKind) {
 
   const submit = form.handleSubmit(({ servings, ...values }) => {
     createDish.mutate(
-      { ...values, servings: toServings(servings), kind, versionName: t('dishes.firstVersion') },
+      { ...values, servings: toServings(servings), kind, versionName: t('dishes.firstVersion'), lines: toNewDishLines(ingredients) },
       {
         onSuccess: ({ id }) => {
           void navigate(dishPath(id));
@@ -48,6 +50,7 @@ export function useNewDishForm(kind: DishKind) {
     close: () => {
       setIsOpen(false);
       form.reset(EMPTY);
+      setIngredients([]);
     },
     register: form.register,
     fillFromDraft: (draft: RecipeDraft) => {
@@ -57,6 +60,12 @@ export function useNewDishForm(kind: DishKind) {
         servings: draft.servings === null ? '' : String(draft.servings),
         instructions: draft.instructions,
       });
+      setIngredients(toIngredientRows(draft.ingredients));
+    },
+    ingredients,
+    newIngredientCount: countNew(ingredients),
+    chooseIngredient: (index: number, choice: IngredientChoice) => {
+      setIngredients((rows) => rows.map((row, at) => (at === index ? { ...row, choice } : row)));
     },
     submit,
     canSubmit: name.trim().length > 0 && !createDish.isPending,

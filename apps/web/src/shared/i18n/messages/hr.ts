@@ -145,6 +145,16 @@ export const hr: Messages = {
     kindComponent: 'Sastavnica',
     firstVersion: 'Izvorno',
   },
+  draftIngredients: {
+    help: 'Povezano s tvojim namirnicama gdje je moguće. Nove namirnice i sastavnice stvaraju se s jelom; sastavnice razradi kasnije.',
+    yourIngredient: 'Tvoja namirnica: {name}',
+    yourComponent: 'Tvoja sastavnica: {name}',
+    newIngredient: 'Nova namirnica',
+    newComponent: 'Nova sastavnica (samo naziv)',
+    skip: 'Izostavi',
+    choiceFor: 'Što koristiti za {name}',
+    willCreate: 'Uz jelo se dodaje i novih namirnica: {ingredients}, novih sastavnica: {components}.',
+  },
   recipeSource: {
     title: 'Kreni od recepta',
     help: 'Zalijepi poveznicu na recept ili video, ili zalijepi tekst recepta. Claude će ispuniti obrazac ispod, a ti ga provjeri.',

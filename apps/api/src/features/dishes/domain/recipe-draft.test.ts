@@ -1,50 +1,119 @@
 import { describe, expect, it } from 'vitest';
-import { formatInstructions, hasRecipe, toRecipeDraft, type RecipeExtraction } from './recipe-draft.js';
+import {
+  catalogueLines,
+  formatSteps,
+  hasRecipe,
+  toRecipeDraft,
+  type CookbookCatalogue,
+  type ExtractedIngredient,
+  type RecipeExtraction,
+} from './recipe-draft.js';
+
+const CATALOGUE: CookbookCatalogue = {
+  ingredients: [
+    { id: 3, name: 'Češnjak' },
+    { id: 7, name: 'Spaghetti' },
+  ],
+  components: [{ id: 12, name: 'Pesto' }],
+};
+
+const ingredient = (overrides: Partial<ExtractedIngredient> = {}): ExtractedIngredient => ({
+  name: 'garlic',
+  quantity: 2,
+  unit: 'cloves',
+  note: 'minced',
+  isEstimate: false,
+  isComponent: false,
+  existing: null,
+  ...overrides,
+});
 
 const extraction = (overrides: Partial<RecipeExtraction> = {}): RecipeExtraction => ({
   isRecipe: true,
   problem: null,
-  name: ' Cacio e pepe ',
-  description: ' Roman pasta with cheese and pepper. ',
+  name: ' Spaghetti al pesto ',
+  description: ' Quick weeknight pasta. ',
   servings: 2,
-  ingredients: ['200 g spaghetti', ' 100 g pecorino ', ''],
-  steps: ['1. Boil the pasta.', 'Step 2) Toss with cheese and pasta water.'],
+  ingredients: [ingredient()],
+  steps: ['1. Boil the pasta.', 'Step 2) Toss with pesto.'],
   ...overrides,
 });
 
-describe('formatInstructions', () => {
-  it('lists ingredients, then numbered steps', () => {
-    expect(formatInstructions(['200 g spaghetti', 'pepper'], ['Boil.', 'Toss.'])).toBe('- 200 g spaghetti\n- pepper\n\n1. Boil.\n2. Toss.');
-  });
+const firstIngredient = (overrides: Partial<ExtractedIngredient>) =>
+  toRecipeDraft(extraction({ ingredients: [ingredient(overrides)] }), CATALOGUE).ingredients[0];
 
-  it('renumbers steps that came numbered and drops empty ones', () => {
-    expect(formatInstructions([], ['3. Boil.', '  ', 'Step 4) Toss.'])).toBe('1. Boil.\n2. Toss.');
+describe('catalogueLines', () => {
+  it('lists ingredients and components with their keys', () => {
+    expect(catalogueLines(CATALOGUE)).toEqual(['i3: Češnjak', 'i7: Spaghetti', 'c12: Pesto (component)']);
   });
+});
 
-  it('is empty when there is nothing', () => {
-    expect(formatInstructions([], [])).toBe('');
+describe('formatSteps', () => {
+  it('numbers the steps afresh and drops empty ones', () => {
+    expect(formatSteps(['3. Boil.', '  ', 'Step 4) Toss.'])).toBe('1. Boil.\n2. Toss.');
   });
 });
 
 describe('toRecipeDraft', () => {
-  it('trims the fields and formats the instructions', () => {
-    expect(toRecipeDraft(extraction())).toEqual({
-      name: 'Cacio e pepe',
-      description: 'Roman pasta with cheese and pepper.',
+  it('trims the fields and keeps only the method in the instructions', () => {
+    const draft = toRecipeDraft(extraction(), CATALOGUE);
+
+    expect(draft).toMatchObject({
+      name: 'Spaghetti al pesto',
+      description: 'Quick weeknight pasta.',
       servings: 2,
-      instructions: '- 200 g spaghetti\n- 100 g pecorino\n\n1. Boil the pasta.\n2. Toss with cheese and pasta water.',
+      instructions: '1. Boil the pasta.\n2. Toss with pesto.',
     });
   });
 
+  it('matches what the reader recognised in the catalogue', () => {
+    expect(firstIngredient({ existing: 'i3' })).toEqual({
+      name: 'garlic',
+      quantity: 2,
+      unit: 'cloves',
+      note: 'minced',
+      match: { type: 'ingredient', id: 3, name: 'Češnjak' },
+      newType: 'ingredient',
+    });
+    expect(firstIngredient({ name: 'pesto', isComponent: true, existing: 'c12' })?.match).toEqual({
+      type: 'component',
+      id: 12,
+      name: 'Pesto',
+    });
+  });
+
+  it('ignores keys that are not in the catalogue', () => {
+    expect(firstIngredient({ existing: 'i99' })?.match).toBeNull();
+    expect(firstIngredient({ existing: 'c3' })?.match).toBeNull();
+    expect(firstIngredient({ existing: 'garlic' })?.match).toBeNull();
+  });
+
+  it('falls back to the same name, ignoring case', () => {
+    expect(firstIngredient({ name: 'SPAGHETTI' })?.match).toEqual({ type: 'ingredient', id: 7, name: 'Spaghetti' });
+  });
+
+  it('marks what is new as an ingredient or a component', () => {
+    expect(firstIngredient({ name: 'miso gravy', isComponent: true })).toMatchObject({ match: null, newType: 'component' });
+  });
+
+  it('marks an estimated amount in the note and drops amounts out of range', () => {
+    expect(firstIngredient({ isEstimate: true, note: null })?.note).toBe('~');
+    expect(firstIngredient({ isEstimate: true, note: 'softened' })?.note).toBe('~ softened');
+    expect(firstIngredient({ quantity: 0, unit: ' ' })).toMatchObject({ quantity: null, unit: null });
+  });
+
+  it('drops ingredients without a name and keeps the name within limits', () => {
+    const draft = toRecipeDraft(extraction({ ingredients: [ingredient({ name: ' ' }), ingredient({ name: 'x'.repeat(300) })] }), CATALOGUE);
+
+    expect(draft.ingredients).toHaveLength(1);
+    expect(draft.ingredients[0]?.name).toHaveLength(100);
+  });
+
   it('drops an empty description and servings out of range', () => {
-    const draft = toRecipeDraft(extraction({ description: '  ', servings: 0 }));
+    const draft = toRecipeDraft(extraction({ description: '  ', servings: 0 }), CATALOGUE);
 
     expect(draft.description).toBeNull();
     expect(draft.servings).toBeNull();
-  });
-
-  it('keeps the name within the dish title limit', () => {
-    expect(toRecipeDraft(extraction({ name: 'x'.repeat(300) })).name).toHaveLength(120);
   });
 });
 
@@ -54,7 +123,7 @@ describe('hasRecipe', () => {
   });
 
   it('needs at least one ingredient or step', () => {
-    expect(hasRecipe(extraction({ ingredients: [' '], steps: [] }))).toBe(false);
+    expect(hasRecipe(extraction({ ingredients: [ingredient({ name: ' ' })], steps: [] }))).toBe(false);
     expect(hasRecipe(extraction({ ingredients: [], steps: ['Boil.'] }))).toBe(true);
   });
 });
