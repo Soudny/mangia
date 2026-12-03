@@ -38,7 +38,6 @@ const THINGS: Record<StillUsedBy, MessageKey> = {
   matchup: 'things.matchup',
   menu: 'things.menu',
   order: 'things.order',
-  pantry: 'things.pantry',
 };
 
 const isThing = (value: string | undefined): value is StillUsedBy => value !== undefined && value in THINGS;

@@ -23,6 +23,7 @@ const dish = {
   name: 'Pasta',
   description: null,
   kind: 'dish',
+  course: null,
   mainVersionId: 7,
   mainVersionName: 'Classic',
   versionCount: 2,

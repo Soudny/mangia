@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftIngredient } from '@mangia/contracts/dishes';
-import { choicesFor, countNew, toIngredientRows, toNewDishLines } from './draft-ingredients';
+import { canBeStaple, choicesFor, countNew, toIngredientRows, toNewDishLines, undecidedCount } from './draft-ingredients';
 
 const ingredient = (overrides: Partial<DraftIngredient> = {}): DraftIngredient => ({
   name: 'garlic',
@@ -9,6 +9,8 @@ const ingredient = (overrides: Partial<DraftIngredient> = {}): DraftIngredient =
   note: 'minced',
   match: null,
   newType: 'ingredient',
+  isEitherWay: false,
+  isStaple: false,
   ...overrides,
 });
 
@@ -31,10 +33,43 @@ describe('toIngredientRows', () => {
   });
 });
 
+describe('buy or make', () => {
+  const BREAD = ingredient({ name: 'bread', quantity: 4, unit: 'slice', note: null, isEitherWay: true });
+  const SALT = ingredient({ name: 'salt', quantity: null, unit: null, note: null, isStaple: true });
+
+  it('leaves what can be bought or made undecided until the cook picks, unless they already have it', () => {
+    const rows = toIngredientRows([BREAD, { ...BREAD, match: { type: 'component', id: 4, name: 'Bread' } }]);
+    expect(rows.map((row) => row.choice)).toEqual([null, 'match']);
+    expect(undecidedCount(rows)).toBe(1);
+    expect(toNewDishLines(rows)).toHaveLength(1);
+  });
+
+  it('makes a buy-or-make component that can be bought too', () => {
+    const [bread] = toIngredientRows([BREAD]);
+    expect(toNewDishLines([{ ...bread!, choice: 'eitherWay' }])).toEqual([
+      {
+        target: { kind: 'new', type: 'component', name: 'bread', isStaple: false, canBuyToo: true },
+        quantity: 4,
+        unit: 'slice',
+        note: null,
+      },
+    ]);
+    expect(countNew([{ ...bread!, choice: 'eitherWay' }])).toEqual({ ingredients: 1, components: 1 });
+  });
+
+  it('preselects staples, which only a new ingredient can be', () => {
+    const [salt] = toIngredientRows([SALT]);
+    expect(salt).toMatchObject({ choice: 'newIngredient', isStaple: true });
+    expect(canBeStaple(salt!)).toBe(true);
+    expect(canBeStaple({ choice: 'newComponent' })).toBe(false);
+    expect(toNewDishLines([salt!])[0]?.target).toMatchObject({ isStaple: true });
+  });
+});
+
 describe('choicesFor', () => {
   it('offers the match only when there is one', () => {
-    expect(choicesFor(GARLIC)).toEqual(['match', 'newIngredient', 'newComponent', 'skip']);
-    expect(choicesFor(MISO)).toEqual(['newIngredient', 'newComponent', 'skip']);
+    expect(choicesFor(GARLIC)).toEqual(['match', 'newIngredient', 'newComponent', 'eitherWay', 'skip']);
+    expect(choicesFor(MISO)).toEqual(['newIngredient', 'newComponent', 'eitherWay', 'skip']);
   });
 });
 
@@ -44,7 +79,12 @@ describe('toNewDishLines', () => {
 
     expect(toNewDishLines([garlic!, miso!, { ...stock!, choice: 'skip' }])).toEqual([
       { target: { kind: 'existing', ref: { type: 'ingredient', id: 3 } }, quantity: 2, unit: 'clove', note: 'minced' },
-      { target: { kind: 'new', type: 'ingredient', name: 'miso' }, quantity: 1, unit: 'tbsp', note: null },
+      {
+        target: { kind: 'new', type: 'ingredient', name: 'miso', isStaple: false, canBuyToo: false },
+        quantity: 1,
+        unit: 'tbsp',
+        note: null,
+      },
     ]);
   });
 
@@ -65,7 +105,13 @@ describe('toNewDishLines', () => {
   it('creates a matched ingredient anew when the cook says so', () => {
     const [garlic] = toIngredientRows([GARLIC]);
 
-    expect(toNewDishLines([{ ...garlic!, choice: 'newComponent' }])[0]?.target).toEqual({ kind: 'new', type: 'component', name: 'garlic' });
+    expect(toNewDishLines([{ ...garlic!, choice: 'newComponent' }])[0]?.target).toEqual({
+      kind: 'new',
+      type: 'component',
+      name: 'garlic',
+      isStaple: false,
+      canBuyToo: false,
+    });
   });
 });
 

@@ -2,6 +2,8 @@ import type { ReactNode, SubmitEventHandler } from 'react';
 import type { UseFormRegister } from 'react-hook-form';
 import { useT } from '@/shared/i18n/use-i18n';
 import type { NewDishValues } from '../hooks/use-new-dish-form';
+import { toCourse } from '../model/course-value';
+import { CourseSelect } from './course-select';
 
 type Props = {
   register: UseFormRegister<NewDishValues>;
@@ -41,6 +43,7 @@ export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, o
           <textarea id="dish-desc" className="input" rows={2} {...register('description')} />
         </div>
       ) : null}
+      {hasDescription ? <CourseSelect id="dish-course" registration={register('course', { setValueAs: toCourse })} /> : null}
       <div>
         <label className="label" htmlFor="dish-instructions">
           {t('versions.instructions')}

@@ -1,8 +1,8 @@
-import type { DishName, NamedRef, Ref } from '@mangia/contracts/cookbook';
-import type { ChoiceMade, DishSuggestion, MenuSuggestion, UnlockHint } from '@mangia/contracts/plan';
+import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
+import type { ChoiceMade, DishSuggestion, MenuSuggestion } from '@mangia/contracts/plan';
 import type { CookbookGraph } from '../../../shared/cookbook-graph/graph.js';
-import { isCookable, type ResolvedChoice } from './resolve.js';
-import type { Hint, MenuPicks, RankedDish } from './suggest.js';
+import { isCookable, mainVersionOf, type ResolvedChoice } from './resolve.js';
+import type { MenuPicks, RankedDish } from './suggest.js';
 
 const UNKNOWN_NAME = '?';
 
@@ -14,10 +14,7 @@ const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompar
 export const ingredientRefs = (graph: CookbookGraph, ids: Iterable<number>): NamedRef[] =>
   [...ids].map((id): NamedRef => ({ type: 'ingredient', id, name: refName(graph, { type: 'ingredient', id }) })).sort(byName);
 
-const dishNames = (graph: CookbookGraph, ids: readonly number[]): DishName[] =>
-  ids.map((id) => ({ id, name: graph.dishes.get(id)?.name ?? UNKNOWN_NAME })).sort(byName);
-
-const choiceView = (graph: CookbookGraph, choice: ResolvedChoice): ChoiceMade => ({
+export const choiceView = (graph: CookbookGraph, choice: ResolvedChoice): ChoiceMade => ({
   ...choice,
   ref: { ...choice.ref, name: refName(graph, choice.ref) },
 });
@@ -25,16 +22,13 @@ const choiceView = (graph: CookbookGraph, choice: ResolvedChoice): ChoiceMade =>
 export const toDishSuggestion = (graph: CookbookGraph, { id, name, resolution }: RankedDish): DishSuggestion => ({
   id,
   name,
+  course: graph.dishes.get(id)?.course ?? null,
+  servings: mainVersionOf(graph, graph.dishes.get(id))?.servings ?? null,
   isCookable: isCookable(resolution),
   missing: ingredientRefs(graph, resolution.missing),
   quality: resolution.quality,
   choices: resolution.choices.map((choice) => choiceView(graph, choice)),
   problem: resolution.problem,
-});
-
-export const toUnlockHint = (graph: CookbookGraph, hint: Hint): UnlockHint => ({
-  ingredient: { type: 'ingredient', id: hint.ingredientId, name: refName(graph, { type: 'ingredient', id: hint.ingredientId }) },
-  unlocks: dishNames(graph, hint.unlocks),
 });
 
 export const toMenuSuggestion = (graph: CookbookGraph, { picks, toBuy }: MenuPicks): MenuSuggestion => ({

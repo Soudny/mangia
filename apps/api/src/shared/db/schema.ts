@@ -84,6 +84,19 @@ export const DISH_KINDS = ['dish', 'component'] as const;
 export const VERSION_STATUSES = ['experimental', 'active', 'retired'] as const;
 export const LINE_KINDS = ['item', 'slot'] as const;
 export const TIERS = ['best', 'good', 'fallback', 'no'] as const;
+export const COURSES = [
+  'breakfast',
+  'antipasto',
+  'appetizer',
+  'soup',
+  'salad',
+  'firstCourse',
+  'main',
+  'side',
+  'dessert',
+  'snack',
+  'drink',
+] as const;
 
 const id = () => integer('id').primaryKey().generatedAlwaysAsIdentity();
 const ownerId = () =>
@@ -113,6 +126,8 @@ export const dishes = pgTable(
     name: text('name').notNull(),
     description: text('description'),
     kind: text('kind', { enum: DISH_KINDS }).notNull().default('dish'),
+    /** The kind of meal a dish is (main, dessert…); menus group by it. */
+    course: text('course', { enum: COURSES }),
     championVariantId: integer('champion_variant_id').references((): AnyPgColumn => variants.id, {
       onDelete: 'set null',
     }),
@@ -124,6 +139,10 @@ export const dishes = pgTable(
     uniqueIndex('dishes_user_name_uq').on(t.userId, sql`lower(${t.name})`),
     uniqueIndex('dishes_store_bought_uq').on(t.storeBoughtIngredientId),
     check('dishes_kind_ck', sql`${t.kind} in ('dish', 'component')`),
+    check(
+      'dishes_course_ck',
+      sql`${t.course} is null or ${t.course} in ('breakfast', 'antipasto', 'appetizer', 'soup', 'salad', 'firstCourse', 'main', 'side', 'dessert', 'snack', 'drink')`,
+    ),
     check('dishes_store_bought_ck', sql`${t.storeBoughtIngredientId} is null or ${t.kind} = 'component'`),
   ],
 );
@@ -271,26 +290,12 @@ export const menus = pgTable(
   (t) => [index('menus_user_idx').on(t.userId)],
 );
 
-export const menuSections = pgTable(
-  'menu_sections',
-  {
-    id: id(),
-    menuId: integer('menu_id')
-      .notNull()
-      .references(() => menus.id, { onDelete: 'cascade' }),
-    name: text('name').notNull(),
-    position: integer('position').notNull(),
-  },
-  (t) => [index('menu_sections_menu_idx').on(t.menuId)],
-);
-
 export const menuItems = pgTable(
   'menu_items',
   {
     menuId: integer('menu_id')
       .notNull()
       .references(() => menus.id, { onDelete: 'cascade' }),
-    sectionId: integer('section_id').references(() => menuSections.id, { onDelete: 'set null' }),
     dishId: integer('dish_id')
       .notNull()
       .references(() => dishes.id, { onDelete: 'cascade' }),
@@ -330,19 +335,51 @@ export const guestOrderItems = pgTable(
   (t) => [index('guest_order_items_order_idx').on(t.orderId)],
 );
 
-export const PANTRY_ITEM_TYPES = ['ingredient', 'component'] as const;
-
-export const pantryItems = pgTable(
-  'pantry_items',
+export const shoppingPlans = pgTable(
+  'shopping_plans',
   {
+    id: id(),
     userId: ownerId(),
-    itemType: text('item_type', { enum: PANTRY_ITEM_TYPES }).notNull(),
-    itemId: integer('item_id').notNull(),
+    name: text('name').notNull(),
+    /** The chains to shop at, starting as the cook's preferred ones. */
+    chains: text('chains').array().notNull(),
+    ...timestamps,
+  },
+  (t) => [index('shopping_plans_user_idx').on(t.userId, t.createdAt)],
+);
+
+export const shoppingPlanDishes = pgTable(
+  'shopping_plan_dishes',
+  {
+    planId: integer('plan_id')
+      .notNull()
+      .references(() => shoppingPlans.id, { onDelete: 'cascade' }),
+    dishId: integer('dish_id')
+      .notNull()
+      .references(() => dishes.id, { onDelete: 'cascade' }),
+    portions: integer('portions').notNull(),
+    position: integer('position').notNull(),
   },
   (t) => [
-    primaryKey({ columns: [t.userId, t.itemType, t.itemId] }),
-    check('pantry_items_type_ck', sql`${t.itemType} in ('ingredient', 'component')`),
+    primaryKey({ columns: [t.planId, t.dishId] }),
+    index('shopping_plan_dishes_dish_idx').on(t.dishId),
+    check('shopping_plan_dishes_portions_ck', sql`${t.portions} > 0`),
   ],
+);
+
+/** Where the cook overrode the default: staples start at home, everything else to buy. */
+export const shoppingPlanAtHome = pgTable(
+  'shopping_plan_at_home',
+  {
+    planId: integer('plan_id')
+      .notNull()
+      .references(() => shoppingPlans.id, { onDelete: 'cascade' }),
+    ingredientId: integer('ingredient_id')
+      .notNull()
+      .references(() => ingredients.id, { onDelete: 'cascade' }),
+    hasAtHome: boolean('has_at_home').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.planId, t.ingredientId] }), index('shopping_plan_at_home_ingredient_idx').on(t.ingredientId)],
 );
 
 export const priceChainProducts = pgTable(

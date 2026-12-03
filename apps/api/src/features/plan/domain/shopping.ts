@@ -1,6 +1,6 @@
-import type { PlanItem, ShoppingPlan, UnpricedIngredient } from '@mangia/contracts/plan';
+import type { PlanItem, StorePlan, UnpricedIngredient } from '@mangia/contracts/plan';
 
-export type ShoppingItem = {
+export type PricedItem = {
   ingredientId: number;
   name: string;
   ean: string | null;
@@ -18,11 +18,11 @@ export type PlanOptions = {
 };
 
 export type PlanResult = {
-  plans: ShoppingPlan[];
+  plans: StorePlan[];
   unpriced: UnpricedIngredient[];
 };
 
-type LinkedItem = ShoppingItem & { ean: string };
+type LinkedItem = PricedItem & { ean: string };
 type PriceAt = (item: LinkedItem, chain: string) => number | undefined;
 
 const DEFAULT_TOP = 3;
@@ -38,7 +38,7 @@ function* combinations<T>(items: readonly T[], size: number, start = 0, prefix: 
   }
 }
 
-const compare = (a: ShoppingPlan, b: ShoppingPlan) =>
+const compare = (a: StorePlan, b: StorePlan) =>
   a.uncovered.length - b.uncovered.length ||
   a.totalCents - b.totalCents ||
   a.chains.length - b.chains.length ||
@@ -55,7 +55,7 @@ function cheapestChain(item: LinkedItem, combo: readonly string[], priceAt: Pric
   return best;
 }
 
-function planCombination(combo: string[], linked: readonly LinkedItem[], priceAt: PriceAt, visitCostCents: number): ShoppingPlan | null {
+function planCombination(combo: string[], linked: readonly LinkedItem[], priceAt: PriceAt, visitCostCents: number): StorePlan | null {
   const byChain = new Map<string, PlanItem[]>(combo.map((chain) => [chain, []]));
   const uncovered: UnpricedIngredient[] = [];
   for (const item of linked) {
@@ -78,10 +78,10 @@ function planCombination(combo: string[], linked: readonly LinkedItem[], priceAt
   return { chains: combo, stores, uncovered, itemsCents, visitCents, totalCents: itemsCents + visitCents, isSingleStore: false };
 }
 
-export const unpricedItems = (items: readonly ShoppingItem[]): UnpricedIngredient[] =>
+export const unpricedItems = (items: readonly PricedItem[]): UnpricedIngredient[] =>
   items.filter((item) => !item.ean).map(({ ingredientId, name }) => ({ ingredientId, name }));
 
-export function planShopping(items: readonly ShoppingItem[], options: PlanOptions): PlanResult {
+export function planShopping(items: readonly PricedItem[], options: PlanOptions): PlanResult {
   const unpriced = unpricedItems(items);
   const linked = items.filter((item): item is LinkedItem => Boolean(item.ean));
   if (linked.length === 0) return { plans: [], unpriced };
@@ -90,7 +90,7 @@ export function planShopping(items: readonly ShoppingItem[], options: PlanOption
   const chains = options.chains.filter((chain) => linked.some((item) => priceAt(item, chain) !== undefined));
   const maxStores = Math.max(1, Math.min(MOST_STORES, options.maxStores));
 
-  const plans: ShoppingPlan[] = [];
+  const plans: StorePlan[] = [];
   for (let size = 1; size <= Math.min(maxStores, chains.length); size++) {
     for (const combo of combinations(chains, size)) {
       const plan = planCombination(combo, linked, priceAt, options.visitCostCents);

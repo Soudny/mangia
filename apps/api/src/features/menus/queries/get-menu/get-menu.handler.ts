@@ -5,7 +5,7 @@ import type { MenuDetails } from '@mangia/contracts/menus';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { guestOrders, menus } from '../../../../shared/db/schema.js';
 import { NotFoundError } from '../../../../shared/errors/app-error.js';
-import { MenuLayoutReader } from '../../menu-layout.reader.js';
+import { MenuDishesReader } from '../../menu-dishes.reader.js';
 
 export class GetMenu extends Query<MenuDetails> {
   constructor(
@@ -20,7 +20,7 @@ export class GetMenu extends Query<MenuDetails> {
 export class GetMenuHandler implements IQueryHandler<GetMenu, MenuDetails> {
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly layouts: MenuLayoutReader,
+    private readonly menuDishes: MenuDishesReader,
   ) {}
 
   async execute({ userId, id }: GetMenu): Promise<MenuDetails> {
@@ -29,9 +29,8 @@ export class GetMenuHandler implements IQueryHandler<GetMenu, MenuDetails> {
       .from(menus)
       .where(and(eq(menus.id, id), eq(menus.userId, userId)));
     if (!menu) throw new NotFoundError('Menu');
-    const [layout, newOrderCount] = await Promise.all([this.layouts.read(id), this.newOrderCount(id)]);
-    const dishCount = layout.unsectioned.length + layout.sections.reduce((total, section) => total + section.dishes.length, 0);
-    return { ...menu, dishCount, newOrderCount, ...layout };
+    const [dishes, newOrderCount] = await Promise.all([this.menuDishes.read(id), this.newOrderCount(id)]);
+    return { ...menu, dishCount: dishes.length, newOrderCount, dishes };
   }
 
   private async newOrderCount(menuId: number): Promise<number> {

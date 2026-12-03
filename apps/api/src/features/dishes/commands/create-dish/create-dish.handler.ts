@@ -36,8 +36,17 @@ export class CreateDishHandler implements ICommandHandler<CreateDish, CreatedId>
   async execute({ userId, input }: CreateDish): Promise<CreatedId> {
     await this.ownership.refs(userId, existingRefs(input.lines));
     return this.db.transaction(async (tx) => {
-      const { name, description, kind, versionName, instructions, servings } = input;
-      const { id, versionId } = await this.writer.create(tx, { userId, name, description, kind, versionName, instructions, servings });
+      const { name, description, kind, course, versionName, instructions, servings } = input;
+      const { id, versionId } = await this.writer.create(tx, {
+        userId,
+        name,
+        description,
+        kind,
+        course: kind === 'dish' ? course : null,
+        versionName,
+        instructions,
+        servings,
+      });
       const context: NewDishContext = { userId, versionName, created: new Map() };
       const lines: LineInput[] = [];
       for (const { target, quantity, unit, note } of input.lines) {

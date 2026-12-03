@@ -20,7 +20,7 @@ describe('PublicMenusController', () => {
   });
 
   it('reads a public menu by slug', async () => {
-    test.execute.query.mockResolvedValue({ name: 'Lunch', description: null, sections: [], unsectioned: [] });
+    test.execute.query.mockResolvedValue({ name: 'Lunch', description: null, dishes: [] });
 
     const response = await request(test.server).get(`/public/menus/${SLUG}`);
 

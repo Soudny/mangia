@@ -9,6 +9,7 @@ import { CreateDishCommand, type RecipeDraft } from '@mangia/contracts/dishes';
 import { useCreateDish } from '../api/use-create-dish';
 import { dishPath } from '../model/dishes-path';
 import {
+  undecidedCount,
   countNew,
   toIngredientRows,
   toNewDishLines,
@@ -17,13 +18,13 @@ import {
 } from '../model/draft-ingredients';
 import { toServings } from '../model/version-changes';
 
-const NewDishFields = CreateDishCommand.pick({ name: true, description: true }).extend({
+const NewDishFields = CreateDishCommand.pick({ name: true, description: true, course: true }).extend({
   servings: z.string(),
   instructions: z.string().max(20_000),
 });
 export type NewDishValues = z.input<typeof NewDishFields>;
 
-const EMPTY: NewDishValues = { name: '', description: '', servings: '', instructions: '' };
+const EMPTY: NewDishValues = { name: '', description: '', course: null, servings: '', instructions: '' };
 
 export function useNewDishForm(kind: DishKind) {
   const t = useT();
@@ -63,6 +64,7 @@ export function useNewDishForm(kind: DishKind) {
       form.reset({
         name: draft.name,
         description: draft.description ?? '',
+        course: draft.course,
         servings: draft.servings === null ? '' : String(draft.servings),
         instructions: draft.instructions,
       });
@@ -74,7 +76,8 @@ export function useNewDishForm(kind: DishKind) {
       setIngredients((rows) => rows.map((row, at) => (at === index ? { ...row, ...change } : row)));
     },
     submit,
-    canSubmit: name.trim().length > 0 && !createDish.isPending,
+    undecided: undecidedCount(ingredients),
+    canSubmit: name.trim().length > 0 && undecidedCount(ingredients) === 0 && !createDish.isPending,
     error: createDish.error,
   };
 }

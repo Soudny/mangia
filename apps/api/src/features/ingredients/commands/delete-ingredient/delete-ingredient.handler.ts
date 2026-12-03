@@ -25,7 +25,6 @@ export class DeleteIngredientHandler implements ICommandHandler<DeleteIngredient
     await this.ownership.ingredient(userId, id);
     await this.db.transaction(async (tx) => {
       await this.ingredients.delete(tx, id);
-      await this.ingredients.removeFromPantry(tx, userId, id);
     });
   }
 }

@@ -31,11 +31,9 @@ const REFERENCING_TABLES: Record<string, StillUsedBy> = {
   cook_logs: 'cook_log',
   matchups: 'matchup',
   menus: 'menu',
-  menu_sections: 'menu',
   menu_items: 'menu',
   guest_order_items: 'order',
   guest_orders: 'order',
-  pantry_items: 'pantry',
 };
 
 export function referencingThing(detail: string | undefined): StillUsedBy | null {

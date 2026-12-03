@@ -1,8 +1,8 @@
 import { formatCents } from '@/shared/format/format-money';
 import { chainName } from '@mangia/contracts/chains';
-import type { ShoppingPlan } from '@mangia/contracts/plan';
+import type { StorePlan } from '@mangia/contracts/plan';
 
-type Props = { store: ShoppingPlan['stores'][number] };
+type Props = { store: StorePlan['stores'][number] };
 
 export function PlanStore({ store }: Props) {
   return (

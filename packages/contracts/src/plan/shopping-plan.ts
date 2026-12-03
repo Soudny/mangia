@@ -1,54 +1,91 @@
 import { z } from 'zod';
-import { Id } from '../common/index.js';
-import { NamedRef } from '../cookbook/index.js';
-import { ResolveProblem } from './suggestions.js';
+import { ChainCode } from '../chains/index.js';
+import { Id, IsoDateTime } from '../common/index.js';
+import { Course } from '../cookbook/index.js';
+import { ChoiceMade, ResolveProblem } from './suggestions.js';
 
-export const DEFAULT_VISIT_COST_CENTS = 200;
+export const MAX_PORTIONS = 100;
 
-const commaSeparatedIds = z.preprocess(
-  (value) => (typeof value === 'string' ? value.split(',').filter(Boolean) : value),
-  z
-    .array(Id)
+const PlanName = z.string().trim().min(1).max(120);
+
+export const PlannedDishInput = z.object({ dishId: Id, portions: z.coerce.number().int().min(1).max(MAX_PORTIONS) });
+export type PlannedDishInput = z.infer<typeof PlannedDishInput>;
+
+/** Starts a shopping plan for the dishes the cook picked, each for so many portions. Its stores start as the cook's. */
+export const CreateShoppingPlanCommand = z.object({
+  name: PlanName.optional(),
+  dishes: z
+    .array(PlannedDishInput)
+    .min(1)
+    .max(30)
+    .refine((dishes) => new Set(dishes.map((dish) => dish.dishId)).size === dishes.length, { error: 'Each dish once' }),
+});
+export type CreateShoppingPlanCommand = z.infer<typeof CreateShoppingPlanCommand>;
+
+export const UpdateShoppingPlanCommand = z.object({
+  name: PlanName.optional(),
+  chains: z
+    .array(ChainCode)
     .min(1)
     .max(50)
-    .transform((ids) => [...new Set(ids)]),
-);
-
-export const GetShoppingPlanQuery = z.object({
-  dishIds: commaSeparatedIds,
-  maxStores: z.coerce.number().int().min(1).max(3).default(2),
-  visitCostCents: z.coerce.number().int().min(0).max(10_000).default(DEFAULT_VISIT_COST_CENTS),
+    .transform((chains) => [...new Set(chains)])
+    .optional(),
 });
-export type GetShoppingPlanQuery = z.infer<typeof GetShoppingPlanQuery>;
+export type UpdateShoppingPlanCommand = z.infer<typeof UpdateShoppingPlanCommand>;
 
-export const PlanItem = z.object({ ingredientId: Id, name: z.string(), cents: z.number().int(), productLabel: z.string().nullable() });
-export type PlanItem = z.infer<typeof PlanItem>;
+/** Says whether the cook already has an item at home, so the plan does not buy it. */
+export const SetItemAtHomeCommand = z.object({ hasAtHome: z.boolean() });
+export type SetItemAtHomeCommand = z.infer<typeof SetItemAtHomeCommand>;
 
-export const UnpricedIngredient = z.object({ ingredientId: Id, name: z.string() });
-export type UnpricedIngredient = z.infer<typeof UnpricedIngredient>;
+export const PlanItemParams = z.object({ id: Id, ingredientId: Id });
+export type PlanItemParams = z.infer<typeof PlanItemParams>;
 
-export const ShoppingPlan = z.object({
+export const ShoppingPlanListItem = z.object({
+  id: Id,
+  name: z.string(),
+  createdAt: IsoDateTime,
+  dishNames: z.array(z.string()),
+});
+export type ShoppingPlanListItem = z.infer<typeof ShoppingPlanListItem>;
+
+/** An amount the recipes call for; a null unit is a plain count. */
+export const ShoppingAmount = z.object({ quantity: z.number(), unit: z.string().nullable() });
+export type ShoppingAmount = z.infer<typeof ShoppingAmount>;
+
+export const ShoppingListItem = z.object({
+  ingredientId: Id,
+  name: z.string(),
+  isStaple: z.boolean(),
+  /** Staples start at home and everything else to buy; the cook can flip either. */
+  hasAtHome: z.boolean(),
+  /** What the picked dishes need of it, scaled to their portions, summed per unit. */
+  amounts: z.array(ShoppingAmount),
+  /** True when some recipe uses it without saying how much. */
+  hasUnmeasured: z.boolean(),
+  usedBy: z.array(z.string()),
+  productEan: z.string().nullable(),
+  productLabel: z.string().nullable(),
+});
+export type ShoppingListItem = z.infer<typeof ShoppingListItem>;
+
+export const PlannedDish = z.object({
+  id: Id,
+  name: z.string(),
+  course: Course.nullable(),
+  portions: z.number().int(),
+  /** How many the recipe serves; amounts scale from it. Null when the recipe does not say. */
+  servings: z.number().int().nullable(),
+});
+export type PlannedDish = z.infer<typeof PlannedDish>;
+
+export const ShoppingPlanDetails = z.object({
+  id: Id,
+  name: z.string(),
+  createdAt: IsoDateTime,
   chains: z.array(z.string()),
-  stores: z.array(z.object({ chain: z.string(), items: z.array(PlanItem), subtotalCents: z.number().int() })),
-  uncovered: z.array(UnpricedIngredient),
-  itemsCents: z.number().int(),
-  visitCents: z.number().int(),
-  totalCents: z.number().int(),
-  isSingleStore: z.boolean(),
-});
-export type ShoppingPlan = z.infer<typeof ShoppingPlan>;
-
-export const SHOPPING_NOTES = ['notConfigured', 'unavailable', 'somePricesMissing'] as const;
-export const ShoppingNote = z.enum(SHOPPING_NOTES);
-export type ShoppingNote = z.infer<typeof ShoppingNote>;
-
-export const ShoppingPlanResult = z.object({
-  plans: z.array(ShoppingPlan),
-  toBuy: z.array(NamedRef),
-  unpriced: z.array(UnpricedIngredient),
-  chainsUsed: z.array(z.string()),
-  isUsingAllChains: z.boolean(),
-  note: ShoppingNote.nullable(),
+  dishes: z.array(PlannedDish),
+  items: z.array(ShoppingListItem),
+  choices: z.array(ChoiceMade),
   problems: z.array(ResolveProblem),
 });
-export type ShoppingPlanResult = z.infer<typeof ShoppingPlanResult>;
+export type ShoppingPlanDetails = z.infer<typeof ShoppingPlanDetails>;

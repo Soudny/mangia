@@ -13,6 +13,7 @@ const component = (id: number, name: string) => ({
   name,
   description: null,
   kind: 'component',
+  course: null,
   mainVersionId: null,
   mainVersionName: null,
   versionCount: 1,

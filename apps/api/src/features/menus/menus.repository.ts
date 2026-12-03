@@ -1,15 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, inArray } from 'drizzle-orm';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
-import { dishes, menuItems, menus, menuSections } from '../../shared/db/schema.js';
+import { dishes, menuItems, menus } from '../../shared/db/schema.js';
 import { NotFoundError } from '../../shared/errors/app-error.js';
 import { findPgError } from '../../shared/errors/pg-errors.js';
-import type { FoundDish, MenuItemRow } from './domain/menu-layout.js';
+import type { FoundDish, MenuItemRow } from './domain/menu-dishes.js';
 import { newSlug } from './domain/slug.js';
 
 export type NewMenu = { userId: string; name: string; description: string | null };
 export type MenuChanges = { name?: string; description?: string | null; isPublic?: boolean };
-export type SectionToSave = { id: number | undefined; name: string; position: number };
 
 const UNIQUE_VIOLATION = '23505';
 const SLUG_RETRIES = 3;
@@ -68,29 +67,8 @@ export class MenusRepository {
       .where(and(eq(dishes.userId, userId), inArray(dishes.id, [...dishIds])));
   }
 
-  async sectionIds(executor: DbExecutor, menuId: number): Promise<number[]> {
-    const rows = await executor.select({ id: menuSections.id }).from(menuSections).where(eq(menuSections.menuId, menuId));
-    return rows.map((row) => row.id);
-  }
-
   async clearItems(executor: DbExecutor, menuId: number): Promise<void> {
     await executor.delete(menuItems).where(eq(menuItems.menuId, menuId));
-  }
-
-  async deleteSections(executor: DbExecutor, ids: readonly number[]): Promise<void> {
-    if (ids.length === 0) return;
-    await executor.delete(menuSections).where(inArray(menuSections.id, [...ids]));
-  }
-
-  async saveSection(executor: DbExecutor, menuId: number, section: SectionToSave): Promise<number> {
-    const { id, name, position } = section;
-    if (id !== undefined) {
-      await executor.update(menuSections).set({ name, position }).where(eq(menuSections.id, id));
-      return id;
-    }
-    const [created] = await executor.insert(menuSections).values({ menuId, name, position }).returning({ id: menuSections.id });
-    if (!created) throw new Error('Inserting a menu section returned no row');
-    return created.id;
   }
 
   async insertItems(executor: DbExecutor, rows: readonly MenuItemRow[]): Promise<void> {

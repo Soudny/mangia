@@ -46,7 +46,12 @@ export function NewDishPanel({ kind }: Props) {
         onCancel={form.close}
         ingredientList={
           form.ingredients.length > 0 ? (
-            <DraftIngredientList rows={form.ingredients} newCount={form.newIngredientCount} onChange={form.changeIngredient} />
+            <DraftIngredientList
+              rows={form.ingredients}
+              newCount={form.newIngredientCount}
+              undecided={form.undecided}
+              onChange={form.changeIngredient}
+            />
           ) : null
         }
       >

@@ -18,7 +18,15 @@ const lineExtras = {
 /** A line of a dish being created: it points at something the cook has, or names one to create with the dish. */
 export const DishLineTarget = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('existing'), ref: Ref }),
-  z.object({ kind: z.literal('new'), type: RefType, name: z.string().trim().min(1).max(100) }),
+  z.object({
+    kind: z.literal('new'),
+    type: RefType,
+    name: z.string().trim().min(1).max(100),
+    /** A new ingredient: whether it is a staple, always at home. */
+    isStaple: z.boolean().default(false),
+    /** A new component: whether it can be bought too, which adds a store-bought ingredient of the same name. */
+    canBuyToo: z.boolean().default(false),
+  }),
 ]);
 export type DishLineTarget = z.infer<typeof DishLineTarget>;
 

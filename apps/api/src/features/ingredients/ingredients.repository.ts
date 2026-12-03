@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
-import { ingredients, pantryItems } from '../../shared/db/schema.js';
+import { ingredients } from '../../shared/db/schema.js';
 
 export type NewIngredient = { userId: string; name: string; isStaple: boolean };
 export type IngredientChanges = { name?: string; isStaple?: boolean };
@@ -30,11 +30,5 @@ export class IngredientsRepository {
 
   async delete(executor: DbExecutor, id: number): Promise<void> {
     await executor.delete(ingredients).where(eq(ingredients.id, id));
-  }
-
-  async removeFromPantry(executor: DbExecutor, userId: string, id: number): Promise<void> {
-    await executor
-      .delete(pantryItems)
-      .where(and(eq(pantryItems.userId, userId), eq(pantryItems.itemType, 'ingredient'), eq(pantryItems.itemId, id)));
   }
 }

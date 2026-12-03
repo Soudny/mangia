@@ -1,0 +1,40 @@
+import type { ReactNode } from 'react';
+import { useT } from '@/shared/i18n/use-i18n';
+import type { ShoppingListItem } from '@mangia/contracts/plan';
+import { amountsText } from '../model/shopping-list';
+
+type Props = {
+  item: ShoppingListItem;
+  isOpen: boolean;
+  onToggleAtHome: () => void;
+  onOpen: () => void;
+  /** The item's options, shown under it while open. */
+  children?: ReactNode;
+};
+
+export function ShoppingItemRow({ item, isOpen, onToggleAtHome, onOpen, children }: Props) {
+  const t = useT();
+  return (
+    <li className={item.hasAtHome ? 'bg-paper' : ''}>
+      <div className="flex items-center gap-3 px-3 py-2">
+        <input
+          type="checkbox"
+          className="size-4 shrink-0"
+          checked={item.hasAtHome}
+          onChange={onToggleAtHome}
+          aria-label={t('shop.haveItFor', { name: item.name })}
+          title={t('shop.haveIt')}
+        />
+        <button type="button" className="min-w-0 flex-1 text-left" aria-expanded={isOpen} onClick={onOpen}>
+          <span className={item.hasAtHome ? 'text-muted line-through' : 'font-medium'}>{item.name}</span>
+          <span className="num ml-2 text-sm text-muted">{amountsText(t, item)}</span>
+          {item.productLabel ? <span className="block truncate text-xs text-muted">{item.productLabel}</span> : null}
+        </button>
+        <button type="button" className="shrink-0 text-sm text-basil hover:underline" onClick={onOpen}>
+          {isOpen ? t('common.close') : t('shop.options')}
+        </button>
+      </div>
+      {isOpen ? <div className="border-t border-line bg-paper px-3 py-3">{children}</div> : null}
+    </li>
+  );
+}

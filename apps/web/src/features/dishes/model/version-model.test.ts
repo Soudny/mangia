@@ -18,6 +18,7 @@ const dish = (mainVersionId: number | null, ids: number[]): DishDetails => ({
   name: 'Soup',
   description: null,
   kind: 'dish',
+  course: null,
   mainVersionId,
   mainVersionName: null,
   versionCount: ids.length,

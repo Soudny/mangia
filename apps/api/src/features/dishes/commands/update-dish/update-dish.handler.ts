@@ -1,5 +1,6 @@
 import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { UpdateDishCommand } from '@mangia/contracts/dishes';
+import { ValidationError } from '../../../../shared/errors/app-error.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import { DishesRepository } from '../../dishes.repository.js';
 import { assertCanBeBought } from '../../domain/store-bought.js';
@@ -27,6 +28,8 @@ export class UpdateDishHandler implements ICommandHandler<UpdateDish, void> {
       assertCanBeBought(dish.kind);
       await this.ownership.ingredient(userId, changes.storeBoughtIngredientId);
     }
+    if (changes.course && dish.kind !== 'dish')
+      throw ValidationError.invalidInput([{ path: 'course', message: 'Only dishes have a course' }]);
     if (Object.keys(changes).length === 0) return;
     await this.dishes.update(id, changes);
   }

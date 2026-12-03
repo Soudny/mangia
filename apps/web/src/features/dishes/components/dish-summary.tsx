@@ -14,6 +14,7 @@ export function DishSummary({ dish, onEdit, onDelete }: Props) {
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight">{dish.name}</h1>
           <span className="chip">{t(dish.kind === 'dish' ? 'dishes.kindDish' : 'dishes.kindComponent')}</span>
+          {dish.course ? <span className="chip">{t(`courses.${dish.course}`)}</span> : null}
         </div>
         {dish.description ? <p className="mt-1 max-w-prose text-muted">{dish.description}</p> : null}
         {dish.storeBought ? <p className="mt-1 text-sm text-muted">{t('dishes.canBeBought', { name: dish.storeBought.name })}</p> : null}

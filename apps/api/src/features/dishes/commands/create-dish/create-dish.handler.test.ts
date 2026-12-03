@@ -12,7 +12,7 @@ import { CreateDish, CreateDishHandler } from './create-dish.handler.js';
 const USER = 'user-1';
 const extras = { quantity: null, unit: null, note: null };
 
-const setup = (dishNamed: { id: number; kind: 'dish' | 'component' } | null = null) => {
+const setup = (dishNamed: { id: number; kind: 'dish' | 'component'; storeBoughtIngredientId?: number | null } | null = null) => {
   const tx = { name: 'tx' };
   const db = { transaction: vi.fn((work: (executor: unknown) => Promise<unknown>) => work(tx)) };
   const ownership = { refs: vi.fn().mockResolvedValue(undefined) };
@@ -21,6 +21,8 @@ const setup = (dishNamed: { id: number; kind: 'dish' | 'component' } | null = nu
   const dishes = {
     insert: vi.fn(() => Promise.resolve(nextDishId++)),
     setMainVersion: vi.fn().mockResolvedValue(undefined),
+    componentBoughtAs: vi.fn().mockResolvedValue(null),
+    setStoreBought: vi.fn().mockResolvedValue(undefined),
   };
   const versions = {
     insert: vi.fn(() => Promise.resolve(nextVersionId++)),
@@ -45,7 +47,15 @@ const setup = (dishNamed: { id: number; kind: 'dish' | 'component' } | null = nu
 };
 
 const command = (lines: NewDishLine[]) =>
-  new CreateDish(USER, { name: 'Fried chicken', description: null, kind: 'dish', versionName: 'Original', instructions: '1. Fry.', lines });
+  new CreateDish(USER, {
+    name: 'Fried chicken',
+    description: null,
+    kind: 'dish',
+    course: 'main',
+    versionName: 'Original',
+    instructions: '1. Fry.',
+    lines,
+  });
 
 describe('CreateDishHandler', () => {
   it('creates the dish with its first version as the main one', async () => {
@@ -54,7 +64,13 @@ describe('CreateDishHandler', () => {
     const result = await handler.execute(command([]));
 
     expect(result).toEqual({ id: 1 });
-    expect(dishes.insert).toHaveBeenCalledWith(tx, { userId: USER, name: 'Fried chicken', description: null, kind: 'dish' });
+    expect(dishes.insert).toHaveBeenCalledWith(tx, {
+      userId: USER,
+      name: 'Fried chicken',
+      description: null,
+      kind: 'dish',
+      course: 'main',
+    });
     expect(versions.insert).toHaveBeenCalledWith(tx, {
       dishId: 1,
       name: 'Original',
@@ -84,13 +100,13 @@ describe('CreateDishHandler', () => {
 
     await handler.execute(
       command([
-        { target: { kind: 'new', type: 'ingredient', name: 'Miso' }, ...extras },
-        { target: { kind: 'new', type: 'ingredient', name: 'miso' }, ...extras, note: 'for the gravy' },
+        { target: { kind: 'new', type: 'ingredient', name: 'Miso', isStaple: false, canBuyToo: false }, ...extras },
+        { target: { kind: 'new', type: 'ingredient', name: 'miso', isStaple: false, canBuyToo: false }, ...extras, note: 'for the gravy' },
       ]),
     );
 
     expect(refs.ingredientNamed).toHaveBeenCalledTimes(1);
-    expect(refs.ingredientNamed).toHaveBeenCalledWith(tx, USER, 'Miso');
+    expect(refs.ingredientNamed).toHaveBeenCalledWith(tx, USER, 'Miso', false);
     expect(versions.insertLines).toHaveBeenCalledWith(tx, 100, [
       { kind: 'item', ref: { type: 'ingredient', id: 50 }, ...extras },
       { kind: 'item', ref: { type: 'ingredient', id: 50 }, ...extras, note: 'for the gravy' },
@@ -100,9 +116,17 @@ describe('CreateDishHandler', () => {
   it('creates a new component by name only, with an empty main version', async () => {
     const { handler, tx, dishes, versions } = setup();
 
-    await handler.execute(command([{ target: { kind: 'new', type: 'component', name: 'Chicken stock' }, ...extras }]));
+    await handler.execute(
+      command([{ target: { kind: 'new', type: 'component', name: 'Chicken stock', isStaple: false, canBuyToo: false }, ...extras }]),
+    );
 
-    expect(dishes.insert).toHaveBeenNthCalledWith(2, tx, { userId: USER, name: 'Chicken stock', description: null, kind: 'component' });
+    expect(dishes.insert).toHaveBeenNthCalledWith(2, tx, {
+      userId: USER,
+      name: 'Chicken stock',
+      description: null,
+      kind: 'component',
+      course: null,
+    });
     expect(versions.insert).toHaveBeenNthCalledWith(2, tx, {
       dishId: 2,
       name: 'Original',
@@ -117,7 +141,9 @@ describe('CreateDishHandler', () => {
   it('uses a component that already has the name', async () => {
     const { handler, tx, dishes, versions } = setup({ id: 40, kind: 'component' });
 
-    await handler.execute(command([{ target: { kind: 'new', type: 'component', name: 'pesto' }, ...extras }]));
+    await handler.execute(
+      command([{ target: { kind: 'new', type: 'component', name: 'pesto', isStaple: false, canBuyToo: false }, ...extras }]),
+    );
 
     expect(dishes.insert).toHaveBeenCalledTimes(1);
     expect(versions.insertLines).toHaveBeenCalledWith(tx, 100, [{ kind: 'item', ref: { type: 'component', id: 40 }, ...extras }]);
@@ -126,8 +152,31 @@ describe('CreateDishHandler', () => {
   it('refuses a component named like an existing dish', async () => {
     const { handler } = setup({ id: 40, kind: 'dish' });
 
-    const result = handler.execute(command([{ target: { kind: 'new', type: 'component', name: 'Lasagne' }, ...extras }]));
+    const result = handler.execute(
+      command([{ target: { kind: 'new', type: 'component', name: 'Lasagne', isStaple: false, canBuyToo: false }, ...extras }]),
+    );
 
     await expect(result).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it('adds a new ingredient as a staple when the cook says so', async () => {
+    const { handler, tx, refs } = setup();
+
+    await handler.execute(
+      command([{ target: { kind: 'new', type: 'ingredient', name: 'Salt', isStaple: true, canBuyToo: false }, ...extras }]),
+    );
+
+    expect(refs.ingredientNamed).toHaveBeenCalledWith(tx, USER, 'Salt', true);
+  });
+
+  it('lets a new component be bought too, linking the ingredient of its name', async () => {
+    const { handler, tx, dishes, refs } = setup();
+
+    await handler.execute(
+      command([{ target: { kind: 'new', type: 'component', name: 'Bread', isStaple: false, canBuyToo: true }, ...extras }]),
+    );
+
+    expect(refs.ingredientNamed).toHaveBeenCalledWith(tx, USER, 'Bread');
+    expect(dishes.setStoreBought).toHaveBeenCalledWith(tx, 2, 50);
   });
 });

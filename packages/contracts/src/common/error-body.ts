@@ -28,18 +28,7 @@ export const ERROR_CODES = [
 export const ErrorCode = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
-export const STILL_USED_BY = [
-  'ingredient',
-  'dish',
-  'version',
-  'recipe',
-  'choice',
-  'cook_log',
-  'matchup',
-  'menu',
-  'order',
-  'pantry',
-] as const;
+export const STILL_USED_BY = ['ingredient', 'dish', 'version', 'recipe', 'choice', 'cook_log', 'matchup', 'menu', 'order'] as const;
 export const StillUsedBy = z.enum(STILL_USED_BY);
 export type StillUsedBy = z.infer<typeof StillUsedBy>;
 

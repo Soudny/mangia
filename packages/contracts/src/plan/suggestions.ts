@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Id } from '../common/index.js';
-import { DishName, NamedRef, Tier } from '../cookbook/index.js';
+import { Course, NamedRef, Tier } from '../cookbook/index.js';
 
 export const GetSuggestionsQuery = z.object({ menuId: Id.optional() });
 export type GetSuggestionsQuery = z.infer<typeof GetSuggestionsQuery>;
@@ -24,6 +24,10 @@ export type ChoiceMade = z.infer<typeof ChoiceMade>;
 export const DishSuggestion = z.object({
   id: Id,
   name: z.string(),
+  course: Course.nullable(),
+  /** How many the main version serves, or null when it does not say. */
+  servings: z.number().int().nullable(),
+  /** True when only staples are needed: nothing to buy. */
   isCookable: z.boolean(),
   missing: z.array(NamedRef),
   quality: Tier,
@@ -32,10 +36,7 @@ export const DishSuggestion = z.object({
 });
 export type DishSuggestion = z.infer<typeof DishSuggestion>;
 
-export const UnlockHint = z.object({ ingredient: NamedRef, unlocks: z.array(DishName) });
-export type UnlockHint = z.infer<typeof UnlockHint>;
-
-export const Suggestions = z.object({ dishes: z.array(DishSuggestion), hints: z.array(UnlockHint) });
+export const Suggestions = z.object({ dishes: z.array(DishSuggestion) });
 export type Suggestions = z.infer<typeof Suggestions>;
 
 export const MenuSuggestion = z.object({

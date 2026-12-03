@@ -23,6 +23,6 @@ describe('message catalogs', () => {
 
   it('interpolates parameters', () => {
     expect(translate('hr', 'home.greeting', { name: 'Ana' })).toBe('Bok, Ana');
-    expect(translate('en', 'cook.hint', { ingredient: 'Eggs', dishes: 'Frittata' })).toBe('Buy Eggs to unlock Frittata');
+    expect(translate('en', 'cook.toBuyList', { items: 'Eggs, Milk' })).toBe('To buy: Eggs, Milk');
   });
 });

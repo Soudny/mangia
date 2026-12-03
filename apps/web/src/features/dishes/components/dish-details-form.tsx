@@ -2,7 +2,9 @@ import type { SubmitEventHandler } from 'react';
 import type { UseFormRegister } from 'react-hook-form';
 import { useT } from '@/shared/i18n/use-i18n';
 import type { DishDetailsValues } from '../hooks/use-dish-details-form';
+import { toCourse } from '../model/course-value';
 import { toOptionalId } from '../model/optional-id';
+import { CourseSelect } from './course-select';
 
 type Named = { id: number; name: string };
 
@@ -27,6 +29,7 @@ export function DishDetailsForm({ register, storeBoughtChoices, canSave, onSubmi
         aria-label={t('dishes.description')}
         {...register('description')}
       />
+      {storeBoughtChoices ? null : <CourseSelect id="dish-course" registration={register('course', { setValueAs: toCourse })} />}
       {storeBoughtChoices ? (
         <div>
           <label className="label" htmlFor="dish-store-bought">

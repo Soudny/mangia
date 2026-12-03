@@ -49,3 +49,28 @@ export const RecipeUnit = z.enum(RECIPE_UNITS);
 export type RecipeUnit = z.infer<typeof RecipeUnit>;
 
 export const isRecipeUnit = (unit: string | null): unit is RecipeUnit => (RECIPE_UNITS as readonly (string | null)[]).includes(unit);
+
+/** The kinds of meal a dish is, in the order a menu serves them. Menus and the cook page group dishes by these. */
+export const COURSES = [
+  'breakfast',
+  'antipasto',
+  'appetizer',
+  'soup',
+  'salad',
+  'firstCourse',
+  'main',
+  'side',
+  'dessert',
+  'snack',
+  'drink',
+] as const;
+export const Course = z.enum(COURSES);
+export type Course = z.infer<typeof Course>;
+
+/** Groups items by course in menu order; items without a course come last under `null`. Keeps each group's order. */
+export function groupByCourse<T extends { course: Course | null }>(items: readonly T[]): { course: Course | null; items: T[] }[] {
+  const order: (Course | null)[] = [...COURSES, null];
+  return order
+    .map((course) => ({ course, items: items.filter((item) => item.course === course) }))
+    .filter((group) => group.items.length > 0);
+}

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { DishKind, Ref } from '@mangia/contracts/cookbook';
+import type { Course, DishKind, Ref } from '@mangia/contracts/cookbook';
 import type { DishLineTarget } from '@mangia/contracts/dishes';
 import type { DbExecutor } from '../../shared/db/db.module.js';
 import { ConflictError } from '../../shared/errors/app-error.js';
@@ -14,6 +14,7 @@ export type DishToCreate = {
   name: string;
   description: string | null;
   kind: DishKind;
+  course?: Course | null;
   versionName: string;
   instructions?: string;
   servings?: number | null;
@@ -34,7 +35,13 @@ export class NewDishWriter {
   ) {}
 
   async create(tx: DbExecutor, dish: DishToCreate): Promise<{ id: number; versionId: number }> {
-    const id = await this.dishes.insert(tx, { userId: dish.userId, name: dish.name, description: dish.description, kind: dish.kind });
+    const id = await this.dishes.insert(tx, {
+      userId: dish.userId,
+      name: dish.name,
+      description: dish.description,
+      kind: dish.kind,
+      course: dish.course ?? null,
+    });
     const versionId = await this.versions.insert(tx, {
       dishId: id,
       name: dish.versionName,
@@ -53,17 +60,28 @@ export class NewDishWriter {
     if (known) return known;
     const ref: Ref =
       target.type === 'ingredient'
-        ? { type: 'ingredient', id: await this.refs.ingredientNamed(tx, context.userId, target.name) }
-        : { type: 'component', id: await this.componentNamed(tx, context, target.name) };
+        ? { type: 'ingredient', id: await this.refs.ingredientNamed(tx, context.userId, target.name, target.isStaple) }
+        : { type: 'component', id: await this.componentNamed(tx, context, target) };
     context.created.set(key, ref);
     return ref;
   }
 
-  private async componentNamed(tx: DbExecutor, { userId, versionName }: NewDishContext, name: string): Promise<number> {
-    const existing = await this.refs.dishNamed(tx, userId, name);
-    if (existing?.kind === 'component') return existing.id;
-    if (existing) throw ConflictError.alreadyExists();
+  private async componentNamed(tx: DbExecutor, { userId, versionName }: NewDishContext, target: NewTarget): Promise<number> {
+    const existing = await this.refs.dishNamed(tx, userId, target.name);
+    if (existing && existing.kind !== 'component') throw ConflictError.alreadyExists();
+    const id = existing?.id ?? (await this.createComponent(tx, userId, target.name, versionName));
+    if (target.canBuyToo && !existing?.storeBoughtIngredientId) await this.pairWithIngredient(tx, userId, { id, name: target.name });
+    return id;
+  }
+
+  private async createComponent(tx: DbExecutor, userId: string, name: string, versionName: string): Promise<number> {
     const { id } = await this.create(tx, { userId, name, description: null, kind: 'component', versionName });
     return id;
+  }
+
+  /** Lets a component be bought too: links the ingredient of its name, unless that one already stands in for another. */
+  private async pairWithIngredient(tx: DbExecutor, userId: string, component: { id: number; name: string }): Promise<void> {
+    const ingredientId = await this.refs.ingredientNamed(tx, userId, component.name);
+    if ((await this.dishes.componentBoughtAs(tx, ingredientId)) === null) await this.dishes.setStoreBought(tx, component.id, ingredientId);
   }
 }

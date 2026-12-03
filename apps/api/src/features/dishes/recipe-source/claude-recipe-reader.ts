@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
-import { RECIPE_UNITS } from '@mangia/contracts/cookbook';
+import { COURSES, RECIPE_UNITS } from '@mangia/contracts/cookbook';
 import type { ReadRecipeSourceQuery } from '@mangia/contracts/dishes';
 import { AppConfig } from '../../../shared/config/app-config.js';
 import { RecipeImportNotSetUpError, RecipeImportUnavailableError } from '../../../shared/errors/app-error.js';
@@ -18,6 +18,10 @@ const Extraction = z.object({
   name: z.string().describe('The dish name, short, without words like "best" or "easy".'),
   description: z.string().nullable().describe('One appetising sentence a guest could read on a menu, or null.'),
   servings: z.number().int().nullable().describe('How many people it serves, or null when the source does not say.'),
+  course: z
+    .enum(COURSES)
+    .nullable()
+    .describe('The kind of meal it is on a menu (firstCourse is pasta, risotto and the like), or null for a component or when unclear.'),
   ingredients: z
     .array(
       z.object({
@@ -27,6 +31,10 @@ const Extraction = z.object({
         note: z.string().nullable().describe('Preparation or purpose, e.g. "finely chopped", "for the gravy", or null.'),
         isEstimate: z.boolean().describe('True when the amount is your estimate rather than stated.'),
         isComponent: z.boolean().describe('True for a prepared item that is a recipe of its own (stock, pesto, dough, curry paste).'),
+        isEitherWay: z
+          .boolean()
+          .describe('True when home cooks commonly both buy it ready-made and make it themselves (bread, stock, pesto, tortillas).'),
+        isStaple: z.boolean().describe('True for a pantry staple most cooks always have at home (salt, pepper, oil, sugar, flour).'),
         existing: z.string().nullable().describe('Key of the cook\'s matching ingredient or component (e.g. "i12"), or null.'),
       }),
     )
@@ -52,6 +60,9 @@ Videos:
 The cook's cookbook:
 - You get the cook's existing ingredients and components, each with a key such as "i12" or "c5". When a recipe ingredient is the same thing as one of them (also across languages, synonyms or singular and plural, e.g. "garlic" and "Češnjak"), set "existing" to its key. Match only when it is clearly the same thing to buy or make, not merely similar ("butter" is not "olive oil").
 - For an ingredient the cook does not have yet, set "existing" to null and write its name in the language of the cook's existing ingredient names (their store products are named that way), or in the source's language when they have none.
+- Set course to the kind of meal the dish is on a menu: breakfast, antipasto (cold starters, cured meats, bruschetta), appetizer (warm starters), soup, salad, firstCourse (pasta, risotto, gnocchi), main, side, dessert, snack or drink. Use null when it is a component (a sauce, dough, stock) or when it is unclear.
+- Set isEitherWay for an item home cooks commonly both buy ready-made and make themselves (bread, buns, tortillas, stock, pesto, pizza dough, mayonnaise, curry paste). The cook then decides. Plain produce, meat and dairy are not either way.
+- Set isStaple for basics most kitchens always have: salt, pepper, cooking oil, olive oil, sugar, flour, vinegar, dried herbs and common spices, water. Not fresh produce, meat or dairy.
 - Set isComponent for a prepared item the recipe uses that is a recipe of its own (stock, pesto, pizza dough, curry paste, a sauce bought or made beforehand). When the recipe itself shows how to make a part (e.g. a gravy section), list that part's ingredients as ordinary ingredients with a note such as "for the gravy" instead.
 
 - If you end up with no recipe you can cook from (for example a video page with no transcript and no linked recipe), set isRecipe to false and say in "problem" what was missing and what the cook could paste instead.`;
@@ -138,6 +149,7 @@ const unreadable = (problem: string): RecipeExtraction => ({
   name: '',
   description: null,
   servings: null,
+  course: null,
   ingredients: [],
   steps: [],
 });

@@ -2,10 +2,13 @@ import type { Ref, Tier } from '@mangia/contracts/cookbook';
 import type { ResolveProblem } from '@mangia/contracts/plan';
 import type { CookbookGraph, GraphDish, GraphLine, GraphVersion } from '../../../shared/cookbook-graph/graph.js';
 
-export type Pantry = {
+/** What the cook already has besides staples: ingredients, and components already made. */
+export type OnHand = {
   ingredientIds: ReadonlySet<number>;
   componentIds: ReadonlySet<number>;
 };
+
+export const NOTHING_ON_HAND: OnHand = { ingredientIds: new Set(), componentIds: new Set() };
 
 export type ResolvedChoice = {
   slotName: string;
@@ -21,9 +24,9 @@ export type Resolution = {
   problem: ResolveProblem | null;
 };
 
-type SlotLine = Extract<GraphLine, { kind: 'slot' }>;
+export type SlotLine = Extract<GraphLine, { kind: 'slot' }>;
 type ResolvedRef = { resolution: Resolution; via: string | null };
-type PickedOption = ResolvedRef & { ref: Ref; tier: Tier };
+export type PickedOption = ResolvedRef & { ref: Ref; tier: Tier };
 
 export const TIER_RANK: Record<Tier, number> = { best: 0, good: 1, fallback: 2, no: 3 };
 
@@ -56,7 +59,7 @@ class Resolver {
 
   constructor(
     private readonly graph: CookbookGraph,
-    private readonly pantry: Pantry,
+    private readonly onHand: OnHand,
   ) {}
 
   resolveDish(dishId: number, stack: readonly number[] = []): Resolution {
@@ -104,11 +107,15 @@ class Resolver {
 
   private resolveRef(ref: Ref, stack: readonly number[]): ResolvedRef {
     if (ref.type === 'ingredient') {
-      const isPresent = this.graph.ingredients.get(ref.id)?.isStaple === true || this.pantry.ingredientIds.has(ref.id);
+      const isPresent = this.graph.ingredients.get(ref.id)?.isStaple === true || this.onHand.ingredientIds.has(ref.id);
       return { resolution: { ...emptyResolution(), missing: isPresent ? new Set() : new Set([ref.id]) }, via: null };
     }
-    if (this.pantry.componentIds.has(ref.id)) return { resolution: emptyResolution(), via: null };
+    if (this.onHand.componentIds.has(ref.id)) return { resolution: emptyResolution(), via: null };
     return { resolution: this.resolveDish(ref.id, stack), via: this.graph.dishes.get(ref.id)?.name ?? null };
+  }
+
+  pick(line: SlotLine): PickedOption | null {
+    return this.pickOption(line, []);
   }
 
   private pickOption(line: SlotLine, stack: readonly number[]): PickedOption | null {
@@ -123,29 +130,11 @@ class Resolver {
   }
 }
 
-export function createResolver(graph: CookbookGraph, pantry: Pantry) {
-  const resolver = new Resolver(graph, pantry);
-  return { resolveDish: (dishId: number): Resolution => resolver.resolveDish(dishId) };
-}
-
-const usableRefs = (lines: readonly GraphLine[]): Ref[] =>
-  lines.flatMap((line) =>
-    line.kind === 'item' ? [line.ref] : line.options.filter((option) => option.tier !== 'no').map((option) => option.ref),
-  );
-
-export function reachableIngredients(graph: CookbookGraph, dishId: number): Set<number> {
-  const found = new Set<number>();
-  const seen = new Set<number>();
-  const visit = (id: number) => {
-    if (seen.has(id)) return;
-    seen.add(id);
-    const version = mainVersionOf(graph, graph.dishes.get(id));
-    if (!version) return;
-    for (const ref of usableRefs(version.lines)) {
-      if (ref.type === 'ingredient') found.add(ref.id);
-      else visit(ref.id);
-    }
+export function createResolver(graph: CookbookGraph, onHand: OnHand) {
+  const resolver = new Resolver(graph, onHand);
+  return {
+    resolveDish: (dishId: number): Resolution => resolver.resolveDish(dishId),
+    /** The option a choice uses: the best tier that needs nothing bought, else the one needing fewest purchases. */
+    pickOption: (line: SlotLine): PickedOption | null => resolver.pick(line),
   };
-  visit(dishId);
-  return found;
 }

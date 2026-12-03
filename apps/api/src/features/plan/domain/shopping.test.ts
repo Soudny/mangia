@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { planShopping, type ShoppingItem } from './shopping.js';
+import { planShopping, type PricedItem } from './shopping.js';
 
-const items: ShoppingItem[] = [
+const items: PricedItem[] = [
   { ingredientId: 1, name: 'Pasta', ean: 'P' },
   { ingredientId: 2, name: 'Tomatoes', ean: 'T' },
   { ingredientId: 3, name: 'Cheese', ean: 'C' },

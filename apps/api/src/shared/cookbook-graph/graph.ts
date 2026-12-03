@@ -1,19 +1,25 @@
-import type { DishKind, Ref, Tier } from '@mangia/contracts/cookbook';
+import type { Course, DishKind, Ref, Tier } from '@mangia/contracts/cookbook';
 
 export type GraphIngredient = {
   id: number;
   name: string;
   isStaple: boolean;
   productEan: string | null;
+  productLabel?: string | null;
 };
 
 export type GraphSlotOption = { ref: Ref; tier: Tier };
 
-export type GraphLine = { kind: 'item'; ref: Ref } | { kind: 'slot'; slotName: string; options: GraphSlotOption[] };
+/** How much of something a line calls for. Missing or null quantity: the recipe does not say. */
+export type GraphAmount = { quantity?: number | null; unit?: string | null };
+
+export type GraphLine =
+  ({ kind: 'item'; ref: Ref } & GraphAmount) | ({ kind: 'slot'; slotName: string; options: GraphSlotOption[] } & GraphAmount);
 
 export type GraphVersion = {
   id: number;
   dishId: number;
+  servings?: number | null;
   lines: GraphLine[];
 };
 
@@ -21,6 +27,7 @@ export type GraphDish = {
   id: number;
   name: string;
   kind: DishKind;
+  course?: Course | null;
   mainVersionId: number | null;
   versionIds: number[];
 };

@@ -42,6 +42,7 @@ export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem
       name: dish.name,
       description: dish.description,
       kind: dish.kind,
+      course: dish.course,
       mainVersionId: dish.championVariantId,
       mainVersionName,
       versionCount: versionCounts.get(dish.id) ?? 0,

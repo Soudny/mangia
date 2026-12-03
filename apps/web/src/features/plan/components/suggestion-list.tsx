@@ -1,32 +1,37 @@
 import { useT } from '@/shared/i18n/use-i18n';
-import { EmptyState } from '@/shared/ui/empty-state';
-import type { Suggestions } from '@mangia/contracts/plan';
+import type { Course } from '@mangia/contracts/cookbook';
+import type { DishSuggestion } from '@mangia/contracts/plan';
 import { SuggestionRow } from './suggestion-row';
-import { UnlockHints } from './unlock-hints';
 
-type Props = { suggestions: Suggestions; isSelected: (id: number) => boolean; onToggle: (id: number) => void };
+type Props = {
+  groups: { course: Course | null; items: DishSuggestion[] }[];
+  isPicked: (id: number) => boolean;
+  onToggle: (id: number) => void;
+};
 
-export function SuggestionList({ suggestions, isSelected, onToggle }: Props) {
+export function SuggestionList({ groups, isPicked, onToggle }: Props) {
   const t = useT();
   return (
-    <>
-      {suggestions.hints.length > 0 ? <UnlockHints hints={suggestions.hints} /> : null}
-      {suggestions.dishes.length === 0 ? (
-        <EmptyState>{t('cook.noDishes')}</EmptyState>
-      ) : (
-        <ul className="space-y-2">
-          {suggestions.dishes.map((dish) => (
-            <SuggestionRow
-              key={dish.id}
-              dish={dish}
-              isSelected={isSelected(dish.id)}
-              onToggle={() => {
-                onToggle(dish.id);
-              }}
-            />
-          ))}
-        </ul>
-      )}
-    </>
+    <div className="space-y-6">
+      {groups.map((group) => (
+        <section key={group.course ?? 'other'}>
+          <h2 className="mb-2 text-sm font-semibold tracking-wide text-basil uppercase">
+            {group.course ? t(`courses.${group.course}`) : t('courses.other')}
+          </h2>
+          <ul className="space-y-2">
+            {group.items.map((dish) => (
+              <SuggestionRow
+                key={dish.id}
+                dish={dish}
+                isSelected={isPicked(dish.id)}
+                onToggle={() => {
+                  onToggle(dish.id);
+                }}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

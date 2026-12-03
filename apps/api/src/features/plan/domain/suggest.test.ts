@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { comp, GraphBuilder, ing, item, slot } from '../../../shared/cookbook-graph/testing/test-graph.js';
-import type { Pantry } from './resolve.js';
-import { rankDishes, suggestDishes, suggestMenu, unlockHints } from './suggest.js';
+import { GraphBuilder, ing, item, slot } from '../../../shared/cookbook-graph/testing/test-graph.js';
+import type { OnHand } from './resolve.js';
+import { rankDishes, suggestDishes, suggestMenu } from './suggest.js';
 
-const pantry = (ingredientIds: number[] = [], componentIds: number[] = []): Pantry => ({
+const onHand = (ingredientIds: number[] = [], componentIds: number[] = []): OnHand => ({
   ingredientIds: new Set(ingredientIds),
   componentIds: new Set(componentIds),
 });
@@ -32,7 +32,7 @@ describe('rankDishes / suggestDishes', () => {
       .dish(14, 'Aglio', [item(ing(1))])
       .dish(15, 'Broken', [], { noMain: true })
       .dish(16, 'Bread', [item(ing(8)), item(ing(3))]);
-    const ranked = suggestDishes(b.graph, pantry([1, 2, 6, 8]), [10, 11, 12, 13, 14, 15, 16]);
+    const ranked = suggestDishes(b.graph, onHand([1, 2, 6, 8]), [10, 11, 12, 13, 14, 15, 16]);
     expect(ranked.map((d) => d.name)).toEqual(['Aglio', 'Pomodoro', 'Cacio', 'Bread', 'Zucchini fritters', 'Carbonara', 'Broken']);
   });
 
@@ -46,36 +46,6 @@ describe('rankDishes / suggestDishes', () => {
   });
 });
 
-describe('unlockHints', () => {
-  it('finds single ingredients that make dishes cookable', () => {
-    const b = kitchen()
-      .dish(10, 'Fritters', [item(ing(8)), item(ing(4))])
-      .dish(11, 'Pasta all’uovo', [item(ing(8)), item(ing(4)), item(ing(9))])
-      .dish(12, 'Carbonara', [item(ing(1)), item(ing(4)), item(ing(5))])
-      .dish(13, 'Caprese', [item(ing(2)), item(ing(3))])
-      .dish(14, 'Pomodoro', [item(ing(1)), item(ing(2))]);
-    const hints = unlockHints(b.graph, pantry([1, 2, 8]), [10, 11, 12, 13, 14]);
-    expect(hints).toEqual([
-      { ingredientId: 4, unlocks: [10, 11] },
-      { ingredientId: 3, unlocks: [13] },
-    ]);
-  });
-
-  it('considers other options of a choice', () => {
-    const b = kitchen().dish(10, 'Cacio', [item(ing(1)), slot('Cheese', [ing(6), 'best'], [ing(7), 'good'])]);
-    const hints = unlockHints(b.graph, pantry([1]), [10]);
-    expect(hints.map((h) => h.ingredientId).sort()).toEqual([6, 7]);
-  });
-
-  it('looks inside components and ignores staples and unresolvable dishes', () => {
-    const b = kitchen()
-      .component(20, 'Pesto', [item(ing(3)), item(ing(9))])
-      .dish(10, 'Pasta al pesto', [item(ing(1)), item(comp(20))])
-      .dish(11, 'Broken', [item(ing(5))], { noMain: true });
-    expect(unlockHints(b.graph, pantry([1]), [10, 11])).toEqual([{ ingredientId: 3, unlocks: [10] }]);
-  });
-});
-
 describe('suggestMenu', () => {
   it('greedily adds the dish bringing the fewest new ingredients', () => {
     const b = kitchen()
@@ -83,7 +53,7 @@ describe('suggestMenu', () => {
       .dish(11, 'Pomodoro', [item(ing(1)), item(ing(2))])
       .dish(12, 'Cacio e pepe', [item(ing(1)), item(ing(7))])
       .dish(13, 'Frittata', [item(ing(4)), item(ing(6))]);
-    const { picks, toBuy } = suggestMenu(b.graph, pantry([1]), [10, 11, 12, 13], 3);
+    const { picks, toBuy } = suggestMenu(b.graph, onHand([1]), [10, 11, 12, 13], 3);
     expect(picks.map((p) => [p.dishId, p.newToBuy])).toEqual([
       [12, [7]],
       [11, [2]],
@@ -97,21 +67,21 @@ describe('suggestMenu', () => {
       .dish(10, 'A fallback', [slot('Cheese', [ing(6), 'best'], [ing(7), 'fallback'])])
       .dish(11, 'B best', [item(ing(6))])
       .dish(12, 'Broken', [], { noMain: true });
-    const { picks } = suggestMenu(b.graph, pantry([7]), [10, 11, 12], 5);
+    const { picks } = suggestMenu(b.graph, onHand([7]), [10, 11, 12], 5);
     expect(picks.map((p) => p.dishId)).toEqual([10, 11]);
     expect(picks[0]!.quality).toBe('fallback');
 
     const tie = kitchen()
       .dish(10, 'A', [slot('Cheese', [ing(6), 'best'], [ing(7), 'good'])])
       .dish(11, 'B', [item(ing(7))]);
-    expect(suggestMenu(tie.graph, pantry([7]), [10, 11], 1).picks[0]!.dishId).toBe(11);
+    expect(suggestMenu(tie.graph, onHand([7]), [10, 11], 1).picks[0]!.dishId).toBe(11);
   });
 
   it('counts already-listed ingredients as bought, which can change choices', () => {
     const b = kitchen()
       .dish(10, 'Carbonara', [item(ing(4)), item(ing(5))])
       .dish(11, 'Cacio', [slot('Cheese', [ing(6), 'best'], [ing(5), 'fallback'], [ing(4), 'good'])]);
-    const { picks, toBuy } = suggestMenu(b.graph, pantry(), [10, 11], 2);
+    const { picks, toBuy } = suggestMenu(b.graph, onHand(), [10, 11], 2);
     expect(picks.map((p) => p.dishId)).toEqual([11, 10]);
     expect(picks[1]!.newToBuy).toEqual([4, 5]);
     expect(toBuy).toEqual([6, 4, 5]);

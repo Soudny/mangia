@@ -1,6 +1,6 @@
 import type { DishKind } from '@mangia/contracts/cookbook';
 import type { OrderStatus } from '@mangia/contracts/menus';
-import type { GetShoppingPlanQuery } from '@mangia/contracts/plan';
+import type { GetStorePlansQuery } from '@mangia/contracts/plan';
 
 export const ingredientKeys = {
   all: ['ingredients'] as const,
@@ -39,10 +39,12 @@ export const orderKeys = {
 
 export const planKeys = {
   all: ['plan'] as const,
-  pantry: () => [...planKeys.all, 'pantry'] as const,
   suggestions: (menuId?: number) => [...planKeys.all, 'suggestions', menuId ?? 'all'] as const,
   menuSuggestion: (n: number, menuId?: number) => [...planKeys.all, 'menu-suggestion', n, menuId ?? 'all'] as const,
-  shopping: (query: GetShoppingPlanQuery) => [...planKeys.all, 'shopping', query] as const,
+  shoppingPlans: () => [...planKeys.all, 'shopping-plans'] as const,
+  shoppingPlan: (id: number) => [...planKeys.shoppingPlans(), id] as const,
+  storePlans: (id: number, query: GetStorePlansQuery) => [...planKeys.shoppingPlan(id), 'store-plans', query] as const,
+  itemOptions: (id: number, ingredientId: number) => [...planKeys.shoppingPlan(id), 'item', ingredientId] as const,
 };
 
 export const priceKeys = {

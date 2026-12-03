@@ -1,11 +1,11 @@
 import { formatCents } from '@/shared/format/format-money';
 import { useT } from '@/shared/i18n/use-i18n';
 import { chainName } from '@mangia/contracts/chains';
-import type { ShoppingPlan } from '@mangia/contracts/plan';
+import type { StorePlan } from '@mangia/contracts/plan';
 import { joinNames } from '../model/shopping-result-view';
 import { PlanStore } from './plan-store';
 
-type Props = { plan: ShoppingPlan; isCheapest: boolean };
+type Props = { plan: StorePlan; isCheapest: boolean };
 
 export function PlanCard({ plan, isCheapest }: Props) {
   const t = useT();

@@ -10,6 +10,7 @@ const component = (id: number, name: string, storeBought: { id: number; name: st
   name,
   description: null,
   kind: 'component',
+  course: null,
   mainVersionId: null,
   mainVersionName: null,
   versionCount: 1,

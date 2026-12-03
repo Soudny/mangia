@@ -3,10 +3,10 @@ import { CreateMenuHandler } from './commands/create-menu/create-menu.handler.js
 import { DeleteMenuHandler } from './commands/delete-menu/delete-menu.handler.js';
 import { PlaceGuestOrderHandler } from './commands/place-guest-order/place-guest-order.handler.js';
 import { RegenerateMenuLinkHandler } from './commands/regenerate-menu-link/regenerate-menu-link.handler.js';
-import { SaveMenuLayoutHandler } from './commands/save-menu-layout/save-menu-layout.handler.js';
+import { SaveMenuDishesHandler } from './commands/save-menu-dishes/save-menu-dishes.handler.js';
 import { SetOrderStatusHandler } from './commands/set-order-status/set-order-status.handler.js';
 import { UpdateMenuHandler } from './commands/update-menu/update-menu.handler.js';
-import { MenuLayoutReader } from './menu-layout.reader.js';
+import { MenuDishesReader } from './menu-dishes.reader.js';
 import { MenusController } from './menus.controller.js';
 import { MenusRepository } from './menus.repository.js';
 import { OrderThrottle } from './order-throttle.js';
@@ -24,7 +24,7 @@ import { ListOrdersHandler } from './queries/list-orders/list-orders.handler.js'
   providers: [
     MenusRepository,
     OrdersRepository,
-    MenuLayoutReader,
+    MenuDishesReader,
     OrderThrottle,
     ListMenusHandler,
     GetMenuHandler,
@@ -35,7 +35,7 @@ import { ListOrdersHandler } from './queries/list-orders/list-orders.handler.js'
     UpdateMenuHandler,
     DeleteMenuHandler,
     RegenerateMenuLinkHandler,
-    SaveMenuLayoutHandler,
+    SaveMenuDishesHandler,
     PlaceGuestOrderHandler,
     SetOrderStatusHandler,
   ],

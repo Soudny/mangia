@@ -12,7 +12,12 @@ export function useDishDetailsForm(dish: DishDetails) {
   const [isEditing, setIsEditing] = useState(false);
   const form = useForm<DishDetailsValues, unknown, UpdateDishCommand>({
     resolver: zodResolver(UpdateDishCommand),
-    values: { name: dish.name, description: dish.description ?? '', storeBoughtIngredientId: dish.storeBought?.id ?? null },
+    values: {
+      name: dish.name,
+      description: dish.description ?? '',
+      course: dish.course,
+      storeBoughtIngredientId: dish.storeBought?.id ?? null,
+    },
   });
   const name = useWatch({ control: form.control, name: 'name' });
 

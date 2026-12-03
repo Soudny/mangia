@@ -1,4 +1,4 @@
-import { isRecipeUnit, type NamedRef, type Ref } from '@mangia/contracts/cookbook';
+import { COURSES, isRecipeUnit, type Course, type NamedRef, type Ref } from '@mangia/contracts/cookbook';
 import type { DraftIngredient, RecipeDraft } from '@mangia/contracts/dishes';
 
 /** One ingredient as the recipe reader found it. `existing` is a catalogue key (see `catalogueKey`) or null. */
@@ -9,6 +9,9 @@ export type ExtractedIngredient = {
   note: string | null;
   isEstimate: boolean;
   isComponent: boolean;
+  /** Commonly both bought ready-made and made at home (bread, stock, pesto). */
+  isEitherWay: boolean;
+  isStaple: boolean;
   existing: string | null;
 };
 
@@ -19,6 +22,7 @@ export type RecipeExtraction = {
   name: string;
   description: string | null;
   servings: number | null;
+  course: string | null;
   ingredients: ExtractedIngredient[];
   steps: string[];
 };
@@ -92,17 +96,22 @@ function toDraftIngredient(ingredient: ExtractedIngredient, catalogue: CookbookC
     note: textOrNull(note, MAX_NOTE),
     match: byKey(ingredient.existing, catalogue) ?? byName(name, catalogue),
     newType: ingredient.isComponent ? 'component' : 'ingredient',
+    isEitherWay: ingredient.isEitherWay,
+    isStaple: ingredient.isStaple && !ingredient.isComponent,
   };
 }
 
 const validServings = (servings: number | null) =>
   servings !== null && Number.isInteger(servings) && servings > 0 && servings <= MAX_SERVINGS ? servings : null;
 
+const validCourse = (course: string | null): Course | null => COURSES.find((known) => known === course) ?? null;
+
 export function toRecipeDraft(extraction: RecipeExtraction, catalogue: CookbookCatalogue): RecipeDraft {
   return {
     name: extraction.name.trim().slice(0, MAX_NAME),
     description: textOrNull(extraction.description, MAX_DESCRIPTION),
     servings: validServings(extraction.servings),
+    course: validCourse(extraction.course),
     instructions: formatSteps(extraction.steps),
     ingredients: extraction.ingredients
       .filter((ingredient) => ingredient.name.trim() !== '')

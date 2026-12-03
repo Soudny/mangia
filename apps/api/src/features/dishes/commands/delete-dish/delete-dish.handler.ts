@@ -26,7 +26,6 @@ export class DeleteDishHandler implements ICommandHandler<DeleteDish, void> {
     await this.db.transaction(async (tx) => {
       await this.dishes.setMainVersion(tx, id, null);
       await this.dishes.delete(tx, id);
-      await this.dishes.removeFromPantry(tx, userId, id);
     });
   }
 }

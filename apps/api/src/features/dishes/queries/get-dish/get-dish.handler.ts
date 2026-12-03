@@ -39,6 +39,7 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
       name: dish.name,
       description: dish.description,
       kind: dish.kind,
+      course: dish.course,
       mainVersionId: dish.championVariantId,
       mainVersionName: main?.name ?? null,
       versionCount: versionRows.length,

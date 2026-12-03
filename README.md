@@ -2,23 +2,27 @@
 
 A personal cookbook built around a shareable menu. Keep every dish you can
 cook, share a menu with a QR code, and let your guests pick what they want.
-Cook variations of a dish, compare them head to head, and see what you can
-make with what's at home and the cheapest way to shop for the rest, using
-live Croatian store prices.
+Cook variations of a dish, compare them head to head, pick what to cook,
+and plan the cheapest way to shop for it, using live Croatian store prices.
 
 - **Cookbook**: ingredients (optionally linked to a store product), dishes
   and components (pesto, dough, stock), each with versions. A version's
   ingredient list mixes plain items and tiered choices ("Cheese": Dukat
   Gouda _best_, store-brand Gouda _good_…). A component can have a
   store-bought alternative, so a recipe lists it under "Prepare ahead" and
-  offers a variation that buys it instead.
+  offers a variation that buys it instead. Dishes carry a course (antipasto,
+  main, dessert…), which recipe import fills in along with staples, and it
+  asks whether things you could buy or make are an ingredient or a component.
 - **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
-- **Menus**: sections, a public link `/m/<slug>` with QR code, a
+- **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
   mobile-first guest menu, and an orders inbox.
-- **What to cook**: what's at home, ranked suggestions with "buy X to unlock
-  A, B" hints, a menu suggester, and shopping plans priced live across the
-  chains you shop at.
+- **Let's cook**: dishes by course, with or without a menu, and a menu
+  suggester. Pick dishes and portions to make a shopping plan.
+- **Shopping plans**: amounts scaled to the portions, staples ticked as at
+  home (untick what ran out), everything else to buy (tick what you have),
+  product options per item, and prices compared live across the plan's
+  stores.
 - Croatian and English UI.
 
 One Node 22 process serves the NestJS API under `/api` and the built React

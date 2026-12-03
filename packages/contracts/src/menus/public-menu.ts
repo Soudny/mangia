@@ -10,8 +10,7 @@ export type SlugParams = z.infer<typeof SlugParams>;
 export const PublicMenu = z.object({
   name: z.string(),
   description: z.string().nullable(),
-  sections: z.array(z.object({ name: z.string(), dishes: z.array(MenuDish) })),
-  unsectioned: z.array(MenuDish),
+  dishes: z.array(MenuDish),
 });
 export type PublicMenu = z.infer<typeof PublicMenu>;
 

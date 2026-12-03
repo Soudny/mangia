@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { createWrapper } from '@/shared/testing/create-wrapper';
 import { server } from '@/shared/testing/msw-server';
 import type { MenuDetails } from '@mangia/contracts/menus';
-import { UNSECTIONED } from '../model/draft-layout';
 import { useMenuEditor } from './use-menu-editor';
 
 const menu: MenuDetails = {
@@ -15,29 +14,31 @@ const menu: MenuDetails = {
   publicSlug: 'abcdefghjk',
   dishCount: 1,
   newOrderCount: 0,
-  sections: [{ id: 7, name: 'Starters', dishes: [{ id: 1, name: 'Soup', description: null }] }],
-  unsectioned: [],
+  dishes: [
+    { id: 1, name: 'Soup', description: null, course: 'soup' },
+    { id: 2, name: 'Stew', description: null, course: 'main' },
+  ],
 };
 
 describe('useMenuEditor', () => {
-  it('saves the details, then the layout, and drops the draft', async () => {
+  it('saves the details, then the dishes, and drops the draft', async () => {
     const requests: { method: string; body: unknown }[] = [];
     server.use(
       http.patch('/api/menus/3', async ({ request }) => {
         requests.push({ method: 'PATCH', body: await request.json() });
         return new HttpResponse(null, { status: 204 });
       }),
-      http.put('/api/menus/3/layout', async ({ request }) => {
+      http.put('/api/menus/3/dishes', async ({ request }) => {
         requests.push({ method: 'PUT', body: await request.json() });
         return new HttpResponse(null, { status: 204 });
       }),
     );
     const { Wrapper } = createWrapper();
-    const { result } = renderHook(() => useMenuEditor(menu), { wrapper: Wrapper });
+    const { result } = renderHook(() => useMenuEditor(menu, []), { wrapper: Wrapper });
     expect(result.current.isDirty).toBe(false);
 
     act(() => {
-      result.current.actions.moveDishTo(0, 1, UNSECTIONED);
+      result.current.remove(1);
     });
     act(() => {
       result.current.changeMeta({ name: '  ', description: 'Pick one' });
@@ -54,7 +55,7 @@ describe('useMenuEditor', () => {
     expect(result.current.isDirty).toBe(false);
     expect(requests).toEqual([
       { method: 'PATCH', body: { name: 'Lunch', description: 'Pick one' } },
-      { method: 'PUT', body: { sections: [{ id: 7, name: 'Starters', dishIds: [] }], unsectioned: [1] } },
+      { method: 'PUT', body: { dishIds: [2] } },
     ]);
   });
 });

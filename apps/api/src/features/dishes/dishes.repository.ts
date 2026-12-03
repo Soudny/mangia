@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
-import type { DishKind } from '@mangia/contracts/cookbook';
+import type { Course, DishKind } from '@mangia/contracts/cookbook';
 import type { UpdateDishCommand } from '@mangia/contracts/dishes';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
-import { dishes, pantryItems } from '../../shared/db/schema.js';
+import { dishes } from '../../shared/db/schema.js';
 
-export type NewDish = { userId: string; name: string; description: string | null; kind: DishKind };
+export type NewDish = { userId: string; name: string; description: string | null; kind: DishKind; course?: Course | null };
 
 @Injectable()
 export class DishesRepository {
@@ -47,11 +47,5 @@ export class DishesRepository {
 
   async delete(executor: DbExecutor, id: number): Promise<void> {
     await executor.delete(dishes).where(eq(dishes.id, id));
-  }
-
-  async removeFromPantry(executor: DbExecutor, userId: string, id: number): Promise<void> {
-    await executor
-      .delete(pantryItems)
-      .where(and(eq(pantryItems.userId, userId), eq(pantryItems.itemType, 'component'), eq(pantryItems.itemId, id)));
   }
 }

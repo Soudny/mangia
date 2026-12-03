@@ -13,23 +13,11 @@ export const UpdateMenuCommand = z.object({
 });
 export type UpdateMenuCommand = z.infer<typeof UpdateMenuCommand>;
 
-export const MenuSectionInput = z.object({
-  id: Id.optional(),
-  name: z.string().trim().min(1).max(80),
-  dishIds: z.array(Id).max(200),
+/** The dishes on a menu, in order. A menu groups them by course itself. */
+export const SaveMenuDishesCommand = z.object({
+  dishIds: z
+    .array(Id)
+    .max(200)
+    .refine((ids) => new Set(ids).size === ids.length, { error: 'A dish can only be on a menu once' }),
 });
-export type MenuSectionInput = z.infer<typeof MenuSectionInput>;
-
-export const SaveMenuLayoutCommand = z
-  .object({
-    sections: z.array(MenuSectionInput).max(30),
-    unsectioned: z.array(Id).max(200),
-  })
-  .refine(
-    (layout) => {
-      const all = [...layout.unsectioned, ...layout.sections.flatMap((section) => section.dishIds)];
-      return new Set(all).size === all.length;
-    },
-    { error: 'A dish can only be on a menu once' },
-  );
-export type SaveMenuLayoutCommand = z.infer<typeof SaveMenuLayoutCommand>;
+export type SaveMenuDishesCommand = z.infer<typeof SaveMenuDishesCommand>;

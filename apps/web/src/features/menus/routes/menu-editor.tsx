@@ -7,10 +7,9 @@ import type { MenuDetails } from '@mangia/contracts/menus';
 import { useDeleteMenu } from '../api/use-delete-menu';
 import { useUpdateMenu } from '../api/use-update-menu';
 import { MenuDetailsFields } from '../components/menu-details-fields';
-import { MenuLayoutEditor } from '../components/menu-layout-editor';
+import { MenuDishesEditor } from '../components/menu-dishes-editor';
 import { MenuSaveBar } from '../components/menu-save-bar';
 import { useMenuEditor } from '../hooks/use-menu-editor';
-import { dishesNotOnMenu } from '../model/draft-layout';
 import { MenuSharePanel } from './menu-share-panel';
 
 type Props = { menu: MenuDetails };
@@ -19,11 +18,9 @@ export function MenuEditor({ menu }: Props) {
   const t = useT();
   const navigate = useNavigate();
   const dishes = useDishes('dish');
-  const editor = useMenuEditor(menu);
+  const editor = useMenuEditor(menu, dishes.data ?? []);
   const updateMenu = useUpdateMenu();
   const deleteMenu = useDeleteMenu();
-  const allDishes = dishes.data ?? [];
-  const dishNames = new Map(allDishes.map((dish) => [dish.id, dish.name]));
   const error = editor.error ?? updateMenu.error ?? deleteMenu.error;
 
   return (
@@ -43,11 +40,12 @@ export function MenuEditor({ menu }: Props) {
               updateMenu.mutate({ id: menu.id, changes: { isPublic } });
             }}
           />
-          <MenuLayoutEditor
-            layout={editor.layout}
-            dishNames={dishNames}
-            available={dishesNotOnMenu(editor.layout, allDishes)}
-            actions={editor.actions}
+          <MenuDishesEditor
+            groups={editor.groups}
+            available={editor.available}
+            onAdd={editor.add}
+            onMove={editor.move}
+            onRemove={editor.remove}
           />
           <MenuSaveBar
             isDirty={editor.isDirty}

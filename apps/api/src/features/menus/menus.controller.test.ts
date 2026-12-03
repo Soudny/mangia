@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { CreateMenu } from './commands/create-menu/create-menu.handler.js';
 import { RegenerateMenuLink } from './commands/regenerate-menu-link/regenerate-menu-link.handler.js';
-import { SaveMenuLayout } from './commands/save-menu-layout/save-menu-layout.handler.js';
+import { SaveMenuDishes } from './commands/save-menu-dishes/save-menu-dishes.handler.js';
 import { MenusController } from './menus.controller.js';
 
 describe('MenusController', () => {
@@ -27,24 +27,25 @@ describe('MenusController', () => {
     expect(test.execute.command).toHaveBeenCalledWith(new CreateMenu(TEST_USER.id, { name: 'Sunday lunch', description: null }));
   });
 
-  it('rejects a layout with the same dish twice', async () => {
+  it('rejects the same dish twice', async () => {
     const response = await request(test.server)
-      .put('/menus/3/layout')
-      .send({ sections: [{ name: 'Starters', dishIds: [1] }], unsectioned: [1] });
+      .put('/menus/3/dishes')
+      .send({ dishIds: [1, 1] });
 
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ code: 'invalid_input' });
     expect(test.execute.command).not.toHaveBeenCalled();
   });
 
-  it('saves a layout with 204', async () => {
+  it('saves the dishes with 204', async () => {
     test.execute.command.mockResolvedValue(undefined);
-    const layout = { sections: [{ id: 2, name: 'Starters', dishIds: [1] }], unsectioned: [] };
 
-    const response = await request(test.server).put('/menus/3/layout').send(layout);
+    const response = await request(test.server)
+      .put('/menus/3/dishes')
+      .send({ dishIds: [2, 1] });
 
     expect(response.status).toBe(204);
-    expect(test.execute.command).toHaveBeenCalledWith(new SaveMenuLayout(TEST_USER.id, 3, layout));
+    expect(test.execute.command).toHaveBeenCalledWith(new SaveMenuDishes(TEST_USER.id, 3, { dishIds: [2, 1] }));
   });
 
   it('makes a new link with 204 and no body', async () => {

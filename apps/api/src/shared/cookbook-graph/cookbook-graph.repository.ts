@@ -11,15 +11,21 @@ export class CookbookGraphRepository {
   async load(userId: string): Promise<CookbookGraph> {
     const [ingredientRows, dishRows, versionRows, lineRows, optionRows] = await Promise.all([
       this.db
-        .select({ id: ingredients.id, name: ingredients.name, isStaple: ingredients.isStaple, productEan: ingredients.productEan })
+        .select({
+          id: ingredients.id,
+          name: ingredients.name,
+          isStaple: ingredients.isStaple,
+          productEan: ingredients.productEan,
+          productLabel: ingredients.productLabel,
+        })
         .from(ingredients)
         .where(eq(ingredients.userId, userId)),
       this.db
-        .select({ id: dishes.id, name: dishes.name, kind: dishes.kind, mainVersionId: dishes.championVariantId })
+        .select({ id: dishes.id, name: dishes.name, kind: dishes.kind, course: dishes.course, mainVersionId: dishes.championVariantId })
         .from(dishes)
         .where(eq(dishes.userId, userId)),
       this.db
-        .select({ id: variants.id, dishId: variants.dishId })
+        .select({ id: variants.id, dishId: variants.dishId, servings: variants.servings })
         .from(variants)
         .innerJoin(dishes, eq(dishes.id, variants.dishId))
         .where(eq(dishes.userId, userId))
@@ -32,6 +38,8 @@ export class CookbookGraphRepository {
           ingredientId: variantLines.ingredientId,
           componentDishId: variantLines.componentDishId,
           slotName: variantLines.slotName,
+          quantity: variantLines.quantity,
+          unit: variantLines.unit,
         })
         .from(variantLines)
         .innerJoin(variants, eq(variants.id, variantLines.variantId))
@@ -57,7 +65,7 @@ export class CookbookGraphRepository {
     for (const i of ingredientRows) graph.ingredients.set(i.id, i);
     for (const d of dishRows) graph.dishes.set(d.id, { ...d, versionIds: [] });
     for (const v of versionRows) {
-      graph.versions.set(v.id, { id: v.id, dishId: v.dishId, lines: [] });
+      graph.versions.set(v.id, { id: v.id, dishId: v.dishId, servings: v.servings, lines: [] });
       graph.dishes.get(v.dishId)?.versionIds.push(v.id);
     }
     const optionsByLine = new Map<number, GraphSlotOption[]>();
@@ -69,10 +77,11 @@ export class CookbookGraphRepository {
     for (const l of lineRows) {
       const version = graph.versions.get(l.variantId);
       if (!version) continue;
+      const amount = { quantity: l.quantity, unit: l.unit };
       version.lines.push(
         l.kind === 'item'
-          ? { kind: 'item', ref: toRef(l) }
-          : { kind: 'slot', slotName: l.slotName ?? '', options: optionsByLine.get(l.id) ?? [] },
+          ? { kind: 'item', ref: toRef(l), ...amount }
+          : { kind: 'slot', slotName: l.slotName ?? '', options: optionsByLine.get(l.id) ?? [], ...amount },
       );
     }
     return graph;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Id } from '../common/index.js';
-import { DishKind } from '../cookbook/index.js';
+import { Course, DishKind } from '../cookbook/index.js';
 
 /** The ingredient a component can be bought as instead of made. */
 export const StoreBoughtIngredient = z.object({ id: Id, name: z.string() });
@@ -11,6 +11,8 @@ export const DishListItem = z.object({
   name: z.string(),
   description: z.string().nullable(),
   kind: DishKind,
+  /** The kind of meal a dish is; null when not set, and always for components. */
+  course: Course.nullable(),
   mainVersionId: Id.nullable(),
   mainVersionName: z.string().nullable(),
   versionCount: z.number().int(),

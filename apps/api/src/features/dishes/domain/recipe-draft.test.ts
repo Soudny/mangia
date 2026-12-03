@@ -24,6 +24,8 @@ const ingredient = (overrides: Partial<ExtractedIngredient> = {}): ExtractedIngr
   note: 'minced',
   isEstimate: false,
   isComponent: false,
+  isEitherWay: false,
+  isStaple: false,
   existing: null,
   ...overrides,
 });
@@ -34,6 +36,7 @@ const extraction = (overrides: Partial<RecipeExtraction> = {}): RecipeExtraction
   name: ' Spaghetti al pesto ',
   description: ' Quick weeknight pasta. ',
   servings: 2,
+  course: 'firstCourse',
   ingredients: [ingredient()],
   steps: ['1. Boil the pasta.', 'Step 2) Toss with pesto.'],
   ...overrides,
@@ -62,6 +65,7 @@ describe('toRecipeDraft', () => {
       name: 'Spaghetti al pesto',
       description: 'Quick weeknight pasta.',
       servings: 2,
+      course: 'firstCourse',
       instructions: '1. Boil the pasta.\n2. Toss with pesto.',
     });
   });
@@ -74,6 +78,8 @@ describe('toRecipeDraft', () => {
       note: 'minced',
       match: { type: 'ingredient', id: 3, name: 'Češnjak' },
       newType: 'ingredient',
+      isEitherWay: false,
+      isStaple: false,
     });
     expect(firstIngredient({ name: 'pesto', isComponent: true, existing: 'c12' })?.match).toEqual({
       type: 'component',
@@ -94,6 +100,17 @@ describe('toRecipeDraft', () => {
 
   it('marks what is new as an ingredient or a component', () => {
     expect(firstIngredient({ name: 'miso gravy', isComponent: true })).toMatchObject({ match: null, newType: 'component' });
+  });
+
+  it('keeps only courses from the list', () => {
+    expect(toRecipeDraft(extraction({ course: 'main' }), CATALOGUE).course).toBe('main');
+    expect(toRecipeDraft(extraction({ course: 'brunch' }), CATALOGUE).course).toBeNull();
+  });
+
+  it('passes on what can be bought or made, and staples, but a component is never a staple', () => {
+    expect(firstIngredient({ name: 'bread', isEitherWay: true })).toMatchObject({ isEitherWay: true, isStaple: false });
+    expect(firstIngredient({ name: 'salt', isStaple: true })).toMatchObject({ isStaple: true });
+    expect(firstIngredient({ name: 'stock', isStaple: true, isComponent: true })).toMatchObject({ isStaple: false });
   });
 
   it('marks an estimated amount in the note and drops amounts out of range', () => {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NamedRef, RefType } from '../cookbook/index.js';
+import { Course, NamedRef, RefType } from '../cookbook/index.js';
 
 const SourceUrl = z
   .string()
@@ -21,6 +21,10 @@ export const DraftIngredient = z.object({
   note: z.string().nullable(),
   match: NamedRef.nullable(),
   newType: RefType,
+  /** It is commonly both bought ready-made and made at home (bread, stock, pesto): the cook should decide. */
+  isEitherWay: z.boolean(),
+  /** A pantry staple most cooks always have (salt, oil, flour). */
+  isStaple: z.boolean(),
 });
 export type DraftIngredient = z.infer<typeof DraftIngredient>;
 
@@ -28,6 +32,7 @@ export const RecipeDraft = z.object({
   name: z.string(),
   description: z.string().nullable(),
   servings: z.number().int().positive().nullable(),
+  course: Course.nullable(),
   instructions: z.string(),
   ingredients: z.array(DraftIngredient),
 });

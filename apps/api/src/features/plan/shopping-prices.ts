@@ -38,7 +38,7 @@ const toPriceTable = (eans: readonly string[], outcomes: readonly Outcome[]): Pr
 
 @Injectable()
 export class ShoppingPrices {
-  private readonly logger = new Logger('ShoppingPlan');
+  private readonly logger = new Logger('StorePlan');
 
   constructor(private readonly source: PriceSource) {}
 

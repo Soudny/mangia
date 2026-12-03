@@ -6,7 +6,7 @@ import { createWrapper } from '@/shared/testing/create-wrapper';
 import { server } from '@/shared/testing/msw-server';
 import { useRecipeSource } from './use-recipe-source';
 
-const DRAFT = { name: 'Pancakes', description: null, servings: 4, instructions: '1. Fry.', ingredients: [] };
+const DRAFT = { name: 'Pancakes', description: null, servings: 4, course: 'breakfast', instructions: '1. Fry.', ingredients: [] };
 
 describe('useRecipeSource', () => {
   it('reads a link and hands the draft over', async () => {
