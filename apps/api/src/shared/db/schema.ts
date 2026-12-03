@@ -116,11 +116,15 @@ export const dishes = pgTable(
     championVariantId: integer('champion_variant_id').references((): AnyPgColumn => variants.id, {
       onDelete: 'set null',
     }),
+    /** A component's store-bought stand-in: the ingredient you can buy instead of making it. */
+    storeBoughtIngredientId: integer('store_bought_ingredient_id').references(() => ingredients.id, { onDelete: 'set null' }),
     ...timestamps,
   },
   (t) => [
     uniqueIndex('dishes_user_name_uq').on(t.userId, sql`lower(${t.name})`),
+    uniqueIndex('dishes_store_bought_uq').on(t.storeBoughtIngredientId),
     check('dishes_kind_ck', sql`${t.kind} in ('dish', 'component')`),
+    check('dishes_store_bought_ck', sql`${t.storeBoughtIngredientId} is null or ${t.kind} = 'component'`),
   ],
 );
 

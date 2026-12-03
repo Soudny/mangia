@@ -1,11 +1,18 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { IdParams } from '@mangia/contracts/common';
-import { CreateDishCommand, ListDishesQuery, ReadRecipeSourceQuery, UpdateDishCommand } from '@mangia/contracts/dishes';
+import {
+  CreateDishCommand,
+  ListDishesQuery,
+  PairStoreBoughtCommand,
+  ReadRecipeSourceQuery,
+  UpdateDishCommand,
+} from '@mangia/contracts/dishes';
 import { UserId } from '../../shared/http/current-user.decorator.js';
 import { parse } from '../../shared/http/zod-validation.pipe.js';
 import { CreateDish } from './commands/create-dish/create-dish.handler.js';
 import { DeleteDish } from './commands/delete-dish/delete-dish.handler.js';
+import { PairStoreBought } from './commands/pair-store-bought/pair-store-bought.handler.js';
 import { UpdateDish } from './commands/update-dish/update-dish.handler.js';
 import { GetDish } from './queries/get-dish/get-dish.handler.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
@@ -26,6 +33,12 @@ export class DishesController {
   @Post()
   create(@UserId() userId: string, @Body(parse(CreateDishCommand)) body: CreateDishCommand) {
     return this.commandBus.execute(new CreateDish(userId, body));
+  }
+
+  /** Says an ingredient or component can be bought or made; answers with the id of its counterpart. */
+  @Post('store-bought-pairs')
+  pairStoreBought(@UserId() userId: string, @Body(parse(PairStoreBoughtCommand)) body: PairStoreBoughtCommand) {
+    return this.commandBus.execute(new PairStoreBought(userId, body));
   }
 
   /** A read that takes a large body (a link or a pasted recipe), so it is a POST. It never writes. */

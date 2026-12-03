@@ -2,9 +2,9 @@ import { Inject } from '@nestjs/common';
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import { and, asc, eq } from 'drizzle-orm';
 import type { DishName } from '@mangia/contracts/cookbook';
-import type { DishDetails } from '@mangia/contracts/dishes';
+import type { DishDetails, StoreBoughtIngredient } from '@mangia/contracts/dishes';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
-import { dishes, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
+import { dishes, ingredients, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import { toVersionListItem } from '../../version-list-item.js';
 
@@ -29,7 +29,10 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
 
   async execute({ userId, id }: GetDish): Promise<DishDetails> {
     const dish = await this.ownership.dish(userId, id);
-    const versionRows = await this.db.select().from(variants).where(eq(variants.dishId, id)).orderBy(asc(variants.id));
+    const [versionRows, storeBought] = await Promise.all([
+      this.db.select().from(variants).where(eq(variants.dishId, id)).orderBy(asc(variants.id)),
+      this.storeBought(dish.storeBoughtIngredientId),
+    ]);
     const main = versionRows.find((version) => version.id === dish.championVariantId);
     return {
       id: dish.id,
@@ -39,9 +42,19 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
       mainVersionId: dish.championVariantId,
       mainVersionName: main?.name ?? null,
       versionCount: versionRows.length,
+      storeBought,
       versions: versionRows.map((version) => toVersionListItem(version, dish.championVariantId)),
       usedBy: dish.kind === 'component' ? await this.usedBy(userId, id) : [],
     };
+  }
+
+  private async storeBought(ingredientId: number | null): Promise<StoreBoughtIngredient | null> {
+    if (ingredientId === null) return null;
+    const [row] = await this.db
+      .select({ id: ingredients.id, name: ingredients.name })
+      .from(ingredients)
+      .where(eq(ingredients.id, ingredientId));
+    return row ?? null;
   }
 
   private async usedBy(userId: string, componentId: number): Promise<DishName[]> {

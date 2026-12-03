@@ -18,9 +18,13 @@ export class RecipeRefsRepository {
     return id;
   }
 
-  async dishNamed(executor: DbExecutor, userId: string, name: string): Promise<{ id: number; kind: DishKind } | null> {
+  async dishNamed(
+    executor: DbExecutor,
+    userId: string,
+    name: string,
+  ): Promise<{ id: number; kind: DishKind; storeBoughtIngredientId: number | null } | null> {
     const [row] = await executor
-      .select({ id: dishes.id, kind: dishes.kind })
+      .select({ id: dishes.id, kind: dishes.kind, storeBoughtIngredientId: dishes.storeBoughtIngredientId })
       .from(dishes)
       .where(and(eq(dishes.userId, userId), sameName(dishes.name, name)));
     return row ?? null;

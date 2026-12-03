@@ -52,6 +52,17 @@ describe('VersionsController', () => {
     expect(test.execute.command).toHaveBeenCalledWith(new CreateVariation(TEST_USER.id, 5, undefined));
   });
 
+  it('creates a variation that buys components instead of making them', async () => {
+    test.execute.command.mockResolvedValue({ id: 8 });
+
+    const response = await request(test.server)
+      .post('/versions/5/variations')
+      .send({ name: 'Store-bought bread', storeBoughtFor: [7, 7] });
+
+    expect(response.status).toBe(201);
+    expect(test.execute.command).toHaveBeenCalledWith(new CreateVariation(TEST_USER.id, 5, 'Store-bought bread', [7]));
+  });
+
   it('makes a version the main one with 204', async () => {
     test.execute.command.mockResolvedValue(undefined);
 

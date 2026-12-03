@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { CreateDish } from './commands/create-dish/create-dish.handler.js';
+import { PairStoreBought } from './commands/pair-store-bought/pair-store-bought.handler.js';
 import { DishesController } from './dishes.controller.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
 import { ReadRecipeSource } from './queries/read-recipe-source/read-recipe-source.handler.js';
@@ -67,6 +68,27 @@ describe('DishesController', () => {
     const response = await request(test.server).post('/dishes/read-source').send({ kind: 'text', text: 'pasta' });
 
     expect(response.status).toBe(400);
+  });
+
+  it('pairs an ingredient with a component to make it, and returns the counterpart', async () => {
+    test.execute.command.mockResolvedValue({ id: 12 });
+
+    const response = await request(test.server)
+      .post('/dishes/store-bought-pairs')
+      .send({ ref: { type: 'ingredient', id: 3 } });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual({ id: 12 });
+    expect(test.execute.command).toHaveBeenCalledWith(
+      new PairStoreBought(TEST_USER.id, { ref: { type: 'ingredient', id: 3 }, versionName: 'Original' }),
+    );
+  });
+
+  it('rejects pairing without a ref', async () => {
+    const response = await request(test.server).post('/dishes/store-bought-pairs').send({});
+
+    expect(response.status).toBe(400);
+    expect(test.execute.command).not.toHaveBeenCalled();
   });
 
   it('deletes with 204', async () => {

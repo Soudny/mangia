@@ -23,6 +23,8 @@ const MESSAGES: Record<ErrorCode, MessageKey> = {
   recipe_import_not_set_up: 'serverErrors.recipeImportNotSetUp',
   recipe_import_unavailable: 'serverErrors.recipeImportUnavailable',
   recipe_not_found: 'serverErrors.recipeNotFound',
+  only_components_store_bought: 'serverErrors.onlyComponentsStoreBought',
+  no_store_bought: 'serverErrors.noStoreBought',
   internal: 'common.somethingWrong',
 };
 

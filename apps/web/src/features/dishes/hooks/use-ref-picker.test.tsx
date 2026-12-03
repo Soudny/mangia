@@ -16,6 +16,7 @@ const component = (id: number, name: string) => ({
   mainVersionId: null,
   mainVersionName: null,
   versionCount: 1,
+  storeBought: null,
 });
 
 const key = (name: string) => ({ key: name, preventDefault: vi.fn() }) as unknown as KeyboardEvent<HTMLInputElement>;

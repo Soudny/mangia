@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uniqueIds } from '../common/index.js';
 import { VersionStatus } from '../cookbook/index.js';
 
 const VersionTitle = z.string().trim().min(1).max(120);
@@ -11,5 +12,9 @@ export const UpdateVersionCommand = z.object({
 });
 export type UpdateVersionCommand = z.infer<typeof UpdateVersionCommand>;
 
-export const CreateVariationCommand = z.object({ name: VersionTitle.optional() });
+export const CreateVariationCommand = z.object({
+  name: VersionTitle.optional(),
+  /** Components whose lines the variation buys instead of making: each becomes its store-bought ingredient. */
+  storeBoughtFor: uniqueIds(50).optional(),
+});
 export type CreateVariationCommand = z.infer<typeof CreateVariationCommand>;

@@ -16,6 +16,7 @@ export function DishSummary({ dish, onEdit, onDelete }: Props) {
           <span className="chip">{t(dish.kind === 'dish' ? 'dishes.kindDish' : 'dishes.kindComponent')}</span>
         </div>
         {dish.description ? <p className="mt-1 max-w-prose text-muted">{dish.description}</p> : null}
+        {dish.storeBought ? <p className="mt-1 text-sm text-muted">{t('dishes.canBeBought', { name: dish.storeBought.name })}</p> : null}
         <UsedByLinks dishes={dish.usedBy} />
       </div>
       <div className="flex flex-wrap gap-2">

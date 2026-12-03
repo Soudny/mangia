@@ -3,6 +3,7 @@ import type { ChoiceRecords } from '@mangia/contracts/lab';
 import { LineControls } from '../components/line-controls';
 import { LineExtrasFields } from '../components/line-extras-fields';
 import type { DraftLine } from '../model/draft-lines';
+import { EitherWay } from './either-way';
 import { RefPicker } from './ref-picker';
 import { SlotOptionsEditor } from './slot-options-editor';
 
@@ -50,6 +51,15 @@ export function LineEditor({ line, isFirst, isLast, excludeComponentId, records,
         />
         <LineControls isFirst={isFirst} isLast={isLast} onMove={onMove} onRemove={onRemove} />
       </div>
+      {line.kind === 'item' ? (
+        <EitherWay
+          value={line.ref}
+          excludeComponentId={excludeComponentId}
+          onChange={(ref) => {
+            onChange({ ...line, ref });
+          }}
+        />
+      ) : null}
       {line.kind === 'slot' ? (
         <SlotOptionsEditor
           line={line}

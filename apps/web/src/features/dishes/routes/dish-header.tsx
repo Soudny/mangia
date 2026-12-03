@@ -1,11 +1,14 @@
 import { useNavigate } from 'react-router';
+import { useIngredients } from '@/shared/api/use-ingredients';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishDetails } from '@mangia/contracts/dishes';
 import { useDeleteDish } from '../api/use-delete-dish';
 import { DishDetailsForm } from '../components/dish-details-form';
 import { DishSummary } from '../components/dish-summary';
 import { useDishDetailsForm } from '../hooks/use-dish-details-form';
+import { useStoreBoughtPairs } from '../hooks/use-store-bought-pairs';
 import { dishesPath } from '../model/dishes-path';
+import { storeBoughtChoices } from '../model/store-bought-pairs';
 
 type Props = { dish: DishDetails };
 
@@ -13,6 +16,9 @@ export function DishHeader({ dish }: Props) {
   const navigate = useNavigate();
   const details = useDishDetailsForm(dish);
   const deleteDish = useDeleteDish();
+  const ingredients = useIngredients();
+  const pairs = useStoreBoughtPairs();
+  const choices = dish.kind === 'component' ? storeBoughtChoices(ingredients.data ?? [], pairs, dish.id) : null;
   const error = details.error ?? deleteDish.error;
   return (
     <div className="mt-3">
@@ -24,6 +30,7 @@ export function DishHeader({ dish }: Props) {
       {details.isEditing ? (
         <DishDetailsForm
           register={details.register}
+          storeBoughtChoices={choices}
           canSave={details.canSave}
           onSubmit={(event) => {
             void details.submit(event);

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { DishKind } from '@mangia/contracts/cookbook';
 import type { UpdateDishCommand } from '@mangia/contracts/dishes';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
@@ -19,6 +19,26 @@ export class DishesRepository {
 
   async update(id: number, changes: UpdateDishCommand): Promise<void> {
     await this.db.update(dishes).set(changes).where(eq(dishes.id, id));
+  }
+
+  async setStoreBought(executor: DbExecutor, dishId: number, ingredientId: number | null): Promise<void> {
+    await executor.update(dishes).set({ storeBoughtIngredientId: ingredientId }).where(eq(dishes.id, dishId));
+  }
+
+  /** The component an ingredient stands in for, if any. */
+  async componentBoughtAs(executor: DbExecutor, ingredientId: number): Promise<number | null> {
+    const [row] = await executor.select({ id: dishes.id }).from(dishes).where(eq(dishes.storeBoughtIngredientId, ingredientId));
+    return row?.id ?? null;
+  }
+
+  /** The store-bought ingredient of each of the cook's components that has one. */
+  async storeBoughtOf(executor: DbExecutor, userId: string, componentIds: readonly number[]): Promise<Map<number, number>> {
+    if (componentIds.length === 0) return new Map();
+    const rows = await executor
+      .select({ id: dishes.id, ingredientId: dishes.storeBoughtIngredientId })
+      .from(dishes)
+      .where(and(eq(dishes.userId, userId), inArray(dishes.id, [...componentIds]), isNotNull(dishes.storeBoughtIngredientId)));
+    return new Map(rows.flatMap((row) => (row.ingredientId === null ? [] : [[row.id, row.ingredientId] as const])));
   }
 
   async setMainVersion(executor: DbExecutor, dishId: number, versionId: number | null): Promise<void> {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { optionalText } from '../common/index.js';
+import { Id, optionalText } from '../common/index.js';
 import { DishKind } from '../cookbook/index.js';
 import { NewDishLine } from './line.js';
 
@@ -19,6 +19,8 @@ export type CreateDishCommand = z.infer<typeof CreateDishCommand>;
 export const UpdateDishCommand = z.object({
   name: DishTitle.optional(),
   description: optionalText(1000).optional(),
+  /** Components only: the ingredient to buy instead of making it, or null for none. */
+  storeBoughtIngredientId: Id.nullable().optional(),
 });
 export type UpdateDishCommand = z.infer<typeof UpdateDishCommand>;
 

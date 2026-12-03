@@ -2,6 +2,7 @@ import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { UpdateDishCommand } from '@mangia/contracts/dishes';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import { DishesRepository } from '../../dishes.repository.js';
+import { assertCanBeBought } from '../../domain/store-bought.js';
 
 export class UpdateDish extends Command<void> {
   constructor(
@@ -21,7 +22,11 @@ export class UpdateDishHandler implements ICommandHandler<UpdateDish, void> {
   ) {}
 
   async execute({ userId, id, changes }: UpdateDish): Promise<void> {
-    await this.ownership.dish(userId, id);
+    const dish = await this.ownership.dish(userId, id);
+    if (changes.storeBoughtIngredientId !== undefined && changes.storeBoughtIngredientId !== null) {
+      assertCanBeBought(dish.kind);
+      await this.ownership.ingredient(userId, changes.storeBoughtIngredientId);
+    }
     if (Object.keys(changes).length === 0) return;
     await this.dishes.update(id, changes);
   }

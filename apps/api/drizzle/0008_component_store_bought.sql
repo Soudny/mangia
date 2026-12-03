@@ -1,0 +1,4 @@
+ALTER TABLE "dishes" ADD COLUMN "store_bought_ingredient_id" integer;--> statement-breakpoint
+ALTER TABLE "dishes" ADD CONSTRAINT "dishes_store_bought_ingredient_id_ingredients_id_fk" FOREIGN KEY ("store_bought_ingredient_id") REFERENCES "public"."ingredients"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "dishes_store_bought_uq" ON "dishes" USING btree ("store_bought_ingredient_id");--> statement-breakpoint
+ALTER TABLE "dishes" ADD CONSTRAINT "dishes_store_bought_ck" CHECK ("dishes"."store_bought_ingredient_id" is null or "dishes"."kind" = 'component');

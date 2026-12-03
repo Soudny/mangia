@@ -9,7 +9,9 @@ live Croatian store prices.
 - **Cookbook**: ingredients (optionally linked to a store product), dishes
   and components (pesto, dough, stock), each with versions. A version's
   ingredient list mixes plain items and tiered choices ("Cheese": Dukat
-  Gouda _best_, store-brand Gouda _good_…).
+  Gouda _best_, store-brand Gouda _good_…). A component can have a
+  store-bought alternative, so a recipe lists it under "Prepare ahead" and
+  offers a variation that buys it instead.
 - **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
 - **Menus**: sections, a public link `/m/<slug>` with QR code, a

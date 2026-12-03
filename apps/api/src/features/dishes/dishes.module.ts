@@ -4,6 +4,7 @@ import { CreateDishHandler } from './commands/create-dish/create-dish.handler.js
 import { CreateVariationHandler } from './commands/create-variation/create-variation.handler.js';
 import { DeleteDishHandler } from './commands/delete-dish/delete-dish.handler.js';
 import { DeleteVersionHandler } from './commands/delete-version/delete-version.handler.js';
+import { PairStoreBoughtHandler } from './commands/pair-store-bought/pair-store-bought.handler.js';
 import { SaveVersionLinesHandler } from './commands/save-version-lines/save-version-lines.handler.js';
 import { SetMainVersionHandler } from './commands/set-main-version/set-main-version.handler.js';
 import { UpdateDishHandler } from './commands/update-dish/update-dish.handler.js';
@@ -20,6 +21,7 @@ import { ClaudeRecipeReader } from './recipe-source/claude-recipe-reader.js';
 import { RecipeReader } from './recipe-source/recipe-reader.js';
 import { SupadataTranscripts } from './recipe-source/supadata-transcripts.js';
 import { VideoTranscripts } from './recipe-source/video-transcripts.js';
+import { StoreBoughtWriter } from './store-bought.writer.js';
 import { VersionsController } from './versions.controller.js';
 import { VersionsRepository } from './versions.repository.js';
 
@@ -30,6 +32,7 @@ import { VersionsRepository } from './versions.repository.js';
     VersionsRepository,
     RecipeRefsRepository,
     NewDishWriter,
+    StoreBoughtWriter,
     { provide: RecipeReader, useClass: ClaudeRecipeReader },
     {
       provide: VideoTranscripts,
@@ -48,6 +51,7 @@ import { VersionsRepository } from './versions.repository.js';
     CreateVariationHandler,
     SetMainVersionHandler,
     DeleteVersionHandler,
+    PairStoreBoughtHandler,
   ],
 })
 export class DishesModule {}

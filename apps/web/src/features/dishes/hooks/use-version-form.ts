@@ -6,16 +6,15 @@ import { toDrafts, type DraftLine } from '../model/draft-lines';
 import { fromDrafts, type DraftProblem } from '../model/from-drafts';
 import { toVersionChanges, toVersionMeta, type VersionMeta } from '../model/version-changes';
 
-export function useVersionForm(version: VersionDetails) {
+/** Edits a version; `onSaved` runs once its changes are stored. */
+export function useVersionForm(version: VersionDetails, onSaved: () => void) {
   const saveVersion = useSaveVersion();
   const form = useForm<VersionMeta>({ defaultValues: toVersionMeta(version) });
   const [lines, setLines] = useState<DraftLine[]>(() => toDrafts(version.lines));
   const [hasLinesChanged, setHasLinesChanged] = useState(false);
   const [problem, setProblem] = useState<DraftProblem | null>(null);
-  const [wasSaved, setWasSaved] = useState(false);
 
   const save = form.handleSubmit((meta) => {
-    setWasSaved(false);
     const converted = fromDrafts(lines);
     if ('problem' in converted) {
       setProblem(converted.problem);
@@ -28,7 +27,7 @@ export function useVersionForm(version: VersionDetails) {
         onSuccess: () => {
           form.reset(meta);
           setHasLinesChanged(false);
-          setWasSaved(true);
+          onSaved();
         },
       },
     );
@@ -45,7 +44,6 @@ export function useVersionForm(version: VersionDetails) {
     isSaving: saveVersion.isPending,
     save,
     problem,
-    wasSaved,
     error: saveVersion.error,
   };
 }
