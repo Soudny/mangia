@@ -23,6 +23,8 @@ if ! command -v node >/dev/null || [[ $(node -v) != v22.* ]]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -yq nodejs
 fi
+# Scripts call `pnpm` by name: put Corepack's shims on the PATH.
+corepack enable
 
 if ! command -v caddy >/dev/null; then
   curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
