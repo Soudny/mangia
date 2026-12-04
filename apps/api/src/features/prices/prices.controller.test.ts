@@ -4,6 +4,7 @@ import { NotFoundError, PricesNotSetUpError } from '../../shared/errors/app-erro
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { PricesController } from './prices.controller.js';
 import { GetProduct } from './queries/get-product/get-product.handler.js';
+import { GetProductImages } from './queries/get-product-images/get-product-images.handler.js';
 import { SearchProducts } from './queries/search-products/search-products.handler.js';
 
 describe('PricesController', () => {
@@ -48,6 +49,17 @@ describe('PricesController', () => {
     expect(test.execute.query).toHaveBeenCalledWith(
       new SearchProducts(TEST_USER.id, { q: 'kikiriki', also: ['peanut', 'arašidi'], limit: 20 }),
     );
+  });
+
+  it('looks up photos for distinct barcodes, refusing a bad one', async () => {
+    test.execute.query.mockResolvedValue({ images: {} });
+
+    const response = await request(test.server).get('/prices/images?eans=3850000000001,3850000000002,3850000000001');
+    const bad = await request(test.server).get('/prices/images?eans=abc');
+
+    expect(response.status).toBe(200);
+    expect(test.execute.query).toHaveBeenCalledWith(new GetProductImages(['3850000000001', '3850000000002']));
+    expect(bad.status).toBe(400);
   });
 
   it('rejects a search that is too short', async () => {

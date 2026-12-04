@@ -68,6 +68,7 @@ export const en = {
     required: 'Required.',
   },
   prices: {
+    noPhoto: 'No photo',
     title: 'Check a price',
     searchPlaceholder: 'Search products, e.g. gouda',
     typeMore: 'Type at least 2 characters.',

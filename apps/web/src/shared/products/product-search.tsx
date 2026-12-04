@@ -6,6 +6,7 @@ import { Alert } from '../ui/alert';
 import { ProductSearchResults } from './product-search-results';
 import { SearchScope } from './search-scope';
 import { usePriceStatus } from './use-price-status';
+import { useProductImages } from './use-product-images';
 import { useProductSearch } from './use-product-search';
 
 type Props = {
@@ -29,6 +30,8 @@ export function ProductSearch({ initialQuery = '', initialAlso = [], pickLabel, 
     also: debounced === initialQuery ? initialAlso : [],
   });
 
+  const images = useProductImages(search.data?.map((product) => product.ean) ?? []);
+
   if (status.data && !status.data.isConfigured) {
     return <Alert kind="info">{t(status.data.source === 'archive' ? 'prices.notImported' : 'prices.notSetUp')}</Alert>;
   }
@@ -47,7 +50,7 @@ export function ProductSearch({ initialQuery = '', initialAlso = [], pickLabel, 
         aria-label={t('common.search')}
       />
       <SearchScope />
-      <ProductSearchResults query={debounced} search={search} isCompact={isCompact} pickLabel={pickLabel} onPick={onPick} />
+      <ProductSearchResults query={debounced} search={search} images={images} isCompact={isCompact} pickLabel={pickLabel} onPick={onPick} />
     </div>
   );
 }

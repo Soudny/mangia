@@ -70,6 +70,7 @@ export const hr: Messages = {
     required: 'Obavezno.',
   },
   prices: {
+    noPhoto: 'Nema slike',
     title: 'Provjeri cijenu',
     searchPlaceholder: 'Traži proizvode, npr. gouda',
     typeMore: 'Upiši barem 2 znaka.',

@@ -52,6 +52,7 @@ export const priceKeys = {
   status: () => [...priceKeys.all, 'status'] as const,
   search: (q: string, limit: number, also: readonly string[] = []) => [...priceKeys.all, 'search', q, limit, also] as const,
   chains: () => [...priceKeys.all, 'chains'] as const,
+  images: (eans: readonly string[]) => [...priceKeys.all, 'images', eans] as const,
 };
 
 export const authKeys = {

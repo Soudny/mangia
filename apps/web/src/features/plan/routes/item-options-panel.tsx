@@ -1,3 +1,4 @@
+import { useProductImages } from '@/shared/products/use-product-images';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import { QueryState } from '@/shared/ui/query-state';
 import type { ShoppingListItem } from '@mangia/contracts/plan';
@@ -12,12 +13,15 @@ type Props = { planId: number; item: ShoppingListItem };
 export function ItemOptionsPanel({ planId, item }: Props) {
   const options = useItemOptions(planId, item.ingredientId);
   const link = useLinkItemProduct();
+  const shown = options.data ? [options.data.product, ...options.data.alternatives] : [];
+  const images = useProductImages(shown.flatMap((product) => (product ? [product.ean] : [])));
   return (
     <>
       <QueryState query={options}>
         {(data) => (
           <ItemOptions
             options={data}
+            images={images}
             usedBy={item.usedBy}
             isLinking={link.isPending}
             onUse={(product) => {
