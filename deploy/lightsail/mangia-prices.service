@@ -1,0 +1,12 @@
+[Unit]
+Description=Import the newest Cijene price archive
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=mangia
+WorkingDirectory=/srv/mangia/current/apps/api
+EnvironmentFile=/etc/mangia/env
+# The import fits in a 128 MB heap; 256 MB keeps it quick.
+Environment=NODE_OPTIONS=--max-old-space-size=256
+ExecStart=/usr/bin/node --enable-source-maps dist/features/prices/import/import-prices.cli.js

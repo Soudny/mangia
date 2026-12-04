@@ -1,0 +1,17 @@
+[Unit]
+Description=Mangia web server
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=mangia
+WorkingDirectory=/srv/mangia/current/apps/api
+EnvironmentFile=/etc/mangia/env
+ExecStart=/usr/bin/node --enable-source-maps dist/main.js
+Restart=always
+RestartSec=5
+# Leave room for Postgres on the 1 GB instance.
+Environment=NODE_OPTIONS=--max-old-space-size=384
+
+[Install]
+WantedBy=multi-user.target

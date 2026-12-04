@@ -1,0 +1,7 @@
+[Unit]
+Description=Deploy the newest Mangia commit on master
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mangia-deploy

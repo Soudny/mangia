@@ -1,0 +1,9 @@
+# Caddy gets and renews the HTTPS certificate for the site address on its own.
+# setup.sh writes the address into /etc/caddy/site-address (an sslip.io name for
+# the static IP until a domain points here).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	# Caddy sets X-Forwarded-For to the real client and drops what clients sent,
+	# so the app (TRUST_PROXY=loopback) rate-limits by the right address.
+	reverse_proxy 127.0.0.1:3000
+}

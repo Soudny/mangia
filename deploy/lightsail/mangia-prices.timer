@@ -1,0 +1,10 @@
+[Unit]
+Description=Import store prices twice a day
+
+[Timer]
+# Archives appear in the Croatian afternoon and are sometimes re-published in the evening.
+OnCalendar=*-*-* 15,21:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

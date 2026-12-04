@@ -183,6 +183,34 @@ either:
 Either way, the rest of the app only stores which product (EAN) an
 ingredient is linked to.
 
+## Deploy to AWS Lightsail (production)
+
+One Lightsail instance (`micro_3_0`: 1 GB, about $7/month, IPv4 included) runs
+everything: the Node server, Postgres, Caddy for HTTPS, and systemd timers for
+the price import, a nightly database backup and deploys. The files are in
+`deploy/lightsail/`.
+
+1. Create an Ubuntu 24.04 instance with a static IP, ports 22, 80 and 443 open.
+2. Copy `deploy/lightsail/` to it and run `sudo ./setup.sh <site address>`:
+   a domain pointing at the static IP, or `<ip-with-dashes>.sslip.io` until
+   there is one. It creates the database and `/etc/mangia/env` with generated
+   secrets.
+3. Fill in the keys in `/etc/mangia/env` (S3, Google, Anthropic, Supadata), then
+   `sudo systemctl restart mangia`. Add `<site>/api/auth/callback/google` to the
+   Google OAuth client's redirect URIs.
+
+- **Deploys:** `mangia-deploy.timer` checks master every 2 minutes, builds a new
+  commit into `/srv/mangia/releases/<sha>`, switches `/srv/mangia/current` and
+  restarts; when the new release fails `/api/health` it goes back to the previous
+  one. Deploy by hand with `sudo FORCE=1 mangia-deploy`; logs:
+  `journalctl -u mangia-deploy -u mangia`.
+- **Prices:** `mangia-prices.timer`, at 15:00 and 21:00 UTC.
+- **Backups:** `mangia-backup.timer` dumps the database nightly to
+  `s3://$S3_BUCKET/backups/`, kept 14 days by a bucket lifecycle rule. Restore
+  with `gunzip -c <file> | psql "$DATABASE_URL"`.
+- **Changing the address:** run `setup.sh` again with the new one; it updates
+  Caddy and `BETTER_AUTH_URL` and keeps the rest.
+
 ## Deploy to Render (free preview)
 
 `render.yaml` is a [Render Blueprint](https://render.com/docs/infrastructure-as-code)
