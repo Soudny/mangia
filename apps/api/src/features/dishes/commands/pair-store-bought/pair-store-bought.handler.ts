@@ -3,6 +3,7 @@ import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { CreatedId } from '@mangia/contracts/common';
 import type { PairStoreBoughtCommand } from '@mangia/contracts/dishes';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
+import { IngredientNames } from '../../../../shared/ingredient-names/ingredient-names.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import { assertCanBeBought } from '../../domain/store-bought.js';
 import { StoreBoughtWriter } from '../../store-bought.writer.js';
@@ -27,6 +28,7 @@ export class PairStoreBoughtHandler implements ICommandHandler<PairStoreBought, 
     @Inject(DB) private readonly db: Db,
     private readonly ownership: CookbookOwnership,
     private readonly storeBought: StoreBoughtWriter,
+    private readonly names: IngredientNames,
   ) {}
 
   async execute({ userId, input: { ref, versionName } }: PairStoreBought): Promise<CreatedId> {
@@ -34,7 +36,9 @@ export class PairStoreBoughtHandler implements ICommandHandler<PairStoreBought, 
       const dish = await this.ownership.dish(userId, ref.id);
       assertCanBeBought(dish.kind);
       if (dish.storeBoughtIngredientId !== null) return { id: dish.storeBoughtIngredientId };
-      return { id: await this.db.transaction((tx) => this.storeBought.buyComponent(tx, userId, dish)) };
+      const id = await this.db.transaction((tx) => this.storeBought.buyComponent(tx, userId, dish));
+      void this.names.fillMissingQuietly(userId);
+      return { id };
     }
     const ingredient = await this.ownership.ingredient(userId, ref.id);
     return { id: await this.db.transaction((tx) => this.storeBought.makeIngredient(tx, userId, ingredient, versionName)) };

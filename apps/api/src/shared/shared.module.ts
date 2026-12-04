@@ -8,6 +8,10 @@ import { ImageSweeper } from './images/image-sweeper.js';
 import { ImagesRepository } from './images/images.repository.js';
 import { S3ImageStore } from './images/s3-image-store.js';
 import { UnconfiguredImageStore } from './images/unconfigured-image-store.js';
+import { ClaudeIngredientTranslator } from './ingredient-names/claude-ingredient-translator.js';
+import { IngredientNamesSweeper } from './ingredient-names/ingredient-names-sweeper.js';
+import { IngredientNames } from './ingredient-names/ingredient-names.js';
+import { IngredientTranslator } from './ingredient-names/ingredient-translator.js';
 import { CookbookOwnership } from './ownership/cookbook-ownership.js';
 import { PreferredChainsRepository } from './price-source/preferred-chains.repository.js';
 
@@ -25,6 +29,9 @@ const providers = [
   ImagesRepository,
   ImageSaver,
   ImageSweeper,
+  IngredientNames,
+  IngredientNamesSweeper,
+  { provide: IngredientTranslator, useClass: ClaudeIngredientTranslator },
   { provide: ImageStore, inject: [AppConfig], useFactory: imageStore },
 ];
 

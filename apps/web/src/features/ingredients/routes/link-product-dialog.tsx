@@ -2,7 +2,7 @@ import { useT } from '@/shared/i18n/use-i18n';
 import { ProductSearch } from '@/shared/products/product-search';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import { Modal } from '@/shared/ui/modal';
-import type { IngredientListItem } from '@mangia/contracts/ingredients';
+import { ingredientNames, type IngredientListItem } from '@mangia/contracts/ingredients';
 import { productLabel } from '@mangia/contracts/prices';
 import { useLinkIngredientProduct } from '../api/use-link-ingredient-product';
 
@@ -23,6 +23,7 @@ export function LinkProductDialog({ ingredient, onClose }: Props) {
       <ProductSearch
         isCompact
         initialQuery={ingredient.name}
+        initialAlso={ingredientNames(ingredient).slice(1)}
         pickLabel={t('ingredients.pick')}
         onPick={(product) => {
           linkProduct.mutate(

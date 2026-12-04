@@ -32,7 +32,22 @@ describe('PricesController', () => {
     const response = await request(test.server).get('/prices/search').query({ q: ' gouda ' });
 
     expect(response.status).toBe(200);
-    expect(test.execute.query).toHaveBeenCalledWith(new SearchProducts(TEST_USER.id, { q: 'gouda', limit: 20 }));
+    expect(test.execute.query).toHaveBeenCalledWith(new SearchProducts(TEST_USER.id, { q: 'gouda', also: [], limit: 20 }));
+  });
+
+  it('searches by other names too', async () => {
+    test.execute.query.mockResolvedValue([]);
+
+    const one = await request(test.server).get('/prices/search?q=kikiriki%20maslac&also=peanut%20butter');
+    const two = await request(test.server).get('/prices/search?q=kikiriki&also=peanut&also=arašidi');
+
+    expect([one.status, two.status]).toEqual([200, 200]);
+    expect(test.execute.query).toHaveBeenCalledWith(
+      new SearchProducts(TEST_USER.id, { q: 'kikiriki maslac', also: ['peanut butter'], limit: 20 }),
+    );
+    expect(test.execute.query).toHaveBeenCalledWith(
+      new SearchProducts(TEST_USER.id, { q: 'kikiriki', also: ['peanut', 'arašidi'], limit: 20 }),
+    );
   });
 
   it('rejects a search that is too short', async () => {

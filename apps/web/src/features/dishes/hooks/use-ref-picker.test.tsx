@@ -6,7 +6,16 @@ import { createWrapper } from '@/shared/testing/create-wrapper';
 import { server } from '@/shared/testing/msw-server';
 import { useRefPicker } from './use-ref-picker';
 
-const ingredient = (id: number, name: string) => ({ id, name, isStaple: false, productEan: null, productLabel: null, usageCount: 0 });
+const ingredient = (id: number, name: string) => ({
+  id,
+  name,
+  nameHr: null,
+  nameEn: null,
+  isStaple: false,
+  productEan: null,
+  productLabel: null,
+  usageCount: 0,
+});
 
 const component = (id: number, name: string) => ({
   id,

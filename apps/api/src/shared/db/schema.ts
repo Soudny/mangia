@@ -111,12 +111,20 @@ export const ingredients = pgTable(
     id: id(),
     userId: ownerId(),
     name: text('name').notNull(),
+    /** Its name in Croatian and in English, for matching recipes and searching stores in either; null until translated. */
+    nameHr: text('name_hr'),
+    nameEn: text('name_en'),
     isStaple: boolean('is_staple').notNull().default(false),
     productEan: text('product_ean'),
     productLabel: text('product_label'),
     ...timestamps,
   },
-  (t) => [uniqueIndex('ingredients_user_name_uq').on(t.userId, sql`lower(${t.name})`)],
+  (t) => [
+    uniqueIndex('ingredients_user_name_uq').on(t.userId, sql`lower(${t.name})`),
+    index('ingredients_untranslated_idx')
+      .on(t.id)
+      .where(sql`${t.nameHr} is null or ${t.nameEn} is null`),
+  ],
 );
 
 /**

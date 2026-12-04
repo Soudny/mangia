@@ -1,3 +1,4 @@
+import { ingredientNames } from '@mangia/contracts/ingredients';
 import type { ShoppingAmount, ShoppingListItem } from '@mangia/contracts/plan';
 import type { CookbookGraph } from '../../../shared/cookbook-graph/graph.js';
 import type { IngredientNeed } from './shopping-needs.js';
@@ -25,6 +26,7 @@ export function toShoppingList(
         {
           ingredientId: ingredient.id,
           name: ingredient.name,
+          otherNames: ingredientNames(ingredient).slice(1),
           isStaple: ingredient.isStaple,
           hasAtHome: hasAtHome(ingredient.isStaple, atHome.get(ingredient.id)),
           amounts: toAmounts(need.amounts),

@@ -13,6 +13,7 @@ export class SearchProducts extends Query<Product[]> {
   }
 }
 
+/** Searches store products at the cook's chains, by a name and any other names it goes by. */
 @QueryHandler(SearchProducts)
 export class SearchProductsHandler implements IQueryHandler<SearchProducts, Product[]> {
   constructor(
@@ -22,7 +23,7 @@ export class SearchProductsHandler implements IQueryHandler<SearchProducts, Prod
 
   async execute({ userId, search }: SearchProducts): Promise<Product[]> {
     const { effective } = await this.preferredChains.forUser(userId);
-    const products = await this.prices.searchProducts({ q: search.q, chains: effective, limit: search.limit });
+    const products = await this.prices.searchAnyName([search.q, ...search.also], { chains: effective, limit: search.limit });
     return products.map((product) => restrictToChains(product, effective)).filter((product) => product.chains.length > 0);
   }
 }

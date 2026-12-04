@@ -10,6 +10,8 @@ import { useProductSearch } from './use-product-search';
 
 type Props = {
   initialQuery?: string;
+  /** Other names the starting query goes by, searched too until the cook changes it. */
+  initialAlso?: readonly string[];
   pickLabel?: string;
   isCompact?: boolean;
   onPick?: (product: Product) => void;
@@ -17,12 +19,15 @@ type Props = {
 
 const DEBOUNCE_MS = 350;
 
-export function ProductSearch({ initialQuery = '', pickLabel, isCompact = false, onPick }: Props) {
+export function ProductSearch({ initialQuery = '', initialAlso = [], pickLabel, isCompact = false, onPick }: Props) {
   const t = useT();
   const [query, setQuery] = useState(initialQuery);
   const debounced = useDebounced(query, DEBOUNCE_MS);
   const status = usePriceStatus();
-  const search = useProductSearch(debounced, { isEnabled: status.data?.isConfigured !== false });
+  const search = useProductSearch(debounced, {
+    isEnabled: status.data?.isConfigured !== false,
+    also: debounced === initialQuery ? initialAlso : [],
+  });
 
   if (status.data && !status.data.isConfigured) {
     return <Alert kind="info">{t(status.data.source === 'archive' ? 'prices.notImported' : 'prices.notSetUp')}</Alert>;

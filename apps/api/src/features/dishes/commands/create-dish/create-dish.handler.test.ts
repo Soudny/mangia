@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ComponentRecipe, NewDishLine } from '@mangia/contracts/dishes';
 import type { Db } from '../../../../shared/db/db.module.js';
 import { ConflictError } from '../../../../shared/errors/app-error.js';
+import type { IngredientNames } from '../../../../shared/ingredient-names/ingredient-names.js';
 import type { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import type { DishPhotos } from '../../dish-photos.js';
 import type { DishesRepository } from '../../dishes.repository.js';
@@ -37,6 +38,7 @@ const setup = (dishNamed: { id: number; kind: 'dish' | 'component'; storeBoughtI
     dishes as unknown as DishesRepository,
     versions as unknown as VersionsRepository,
     refs as unknown as RecipeRefsRepository,
+    { fillMissingQuietly: () => Promise.resolve() } as unknown as IngredientNames,
   );
   const photos = {
     photo: vi.fn((_user: string, source: { kind: string } | null) => Promise.resolve(source ? PHOTO : null)),

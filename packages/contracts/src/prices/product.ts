@@ -25,8 +25,12 @@ export const Product = z.object({
 });
 export type Product = z.infer<typeof Product>;
 
+const SearchText = z.string().trim().min(2).max(100);
+
 export const SearchProductsQuery = z.object({
-  q: z.string().trim().min(2).max(100),
+  q: SearchText,
+  /** Other names to search by too, like an ingredient's Croatian and English names (`also=…&also=…`). */
+  also: z.preprocess((value) => (typeof value === 'string' ? [value] : value), z.array(SearchText).max(2)).default([]),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 export type SearchProductsQuery = z.infer<typeof SearchProductsQuery>;

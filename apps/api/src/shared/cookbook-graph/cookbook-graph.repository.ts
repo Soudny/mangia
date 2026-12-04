@@ -15,6 +15,8 @@ export class CookbookGraphRepository {
         .select({
           id: ingredients.id,
           name: ingredients.name,
+          nameHr: ingredients.nameHr,
+          nameEn: ingredients.nameEn,
           isStaple: ingredients.isStaple,
           productEan: ingredients.productEan,
           productLabel: ingredients.productLabel,

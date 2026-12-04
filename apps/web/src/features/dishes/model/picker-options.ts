@@ -1,6 +1,7 @@
 import type { NamedRef } from '@mangia/contracts/cookbook';
+import { ingredientNames, type NamedIngredient } from '@mangia/contracts/ingredients';
 
-type Named = { id: number; name: string };
+type Named = NamedIngredient & { id: number };
 
 type PickerSource = {
   ingredients: readonly Named[];
@@ -17,8 +18,9 @@ export function pickerOptions({ ingredients, components, text, value, excludeCom
   const needle = text.trim().toLowerCase();
   const isShowingAll = !needle || value?.name === text;
   const matches = (name: string) => isShowingAll || name.toLowerCase().includes(needle);
+  // An ingredient is found by its Croatian or English name too: "peanut" finds "Kikiriki maslac".
   const ingredientRefs = ingredients
-    .filter((ingredient) => matches(ingredient.name))
+    .filter((ingredient) => ingredientNames(ingredient).some(matches))
     .map((ingredient): NamedRef => ({ type: 'ingredient', id: ingredient.id, name: ingredient.name }));
   const componentRefs = components
     .filter((component) => component.id !== excludeComponentId && matches(component.name))
@@ -28,7 +30,7 @@ export function pickerOptions({ ingredients, components, text, value, excludeCom
 
 export function canCreateIngredient(ingredients: readonly Named[], text: string, value: NamedRef | null): boolean {
   const name = text.trim().toLowerCase();
-  const isKnown = ingredients.some((ingredient) => ingredient.name.toLowerCase() === name);
+  const isKnown = ingredients.some((ingredient) => ingredientNames(ingredient).some((known) => known.toLowerCase() === name));
   return name.length > 0 && !isKnown && value?.name !== text;
 }
 

@@ -38,6 +38,8 @@ export class ListIngredientsHandler implements IQueryHandler<ListIngredients, In
       .select({
         id: ingredients.id,
         name: ingredients.name,
+        nameHr: ingredients.nameHr,
+        nameEn: ingredients.nameEn,
         isStaple: ingredients.isStaple,
         productEan: ingredients.productEan,
         productLabel: ingredients.productLabel,

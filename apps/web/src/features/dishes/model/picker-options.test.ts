@@ -12,6 +12,14 @@ const components = [
 ];
 
 describe('pickerOptions', () => {
+  it('finds an ingredient by its name in the other language', () => {
+    const translated = [{ id: 3, name: 'Kikiriki maslac', nameHr: 'Kikiriki maslac', nameEn: 'Peanut butter' }];
+    expect(pickerOptions({ ingredients: translated, components: [], text: 'peanut', value: null })).toEqual([
+      { type: 'ingredient', id: 3, name: 'Kikiriki maslac' },
+    ]);
+    expect(canCreateIngredient(translated, 'Peanut butter', null)).toBe(false);
+  });
+
   it('lists ingredients then components matching the text', () => {
     expect(pickerOptions({ ingredients, components, text: 'gar', value: null })).toEqual([
       { type: 'ingredient', id: 2, name: 'Garlic' },

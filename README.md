@@ -13,6 +13,13 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   offers a variation that buys it instead. Dishes carry a course (antipasto,
   main, dessert…), which recipe import fills in along with staples, and it
   asks whether things you could buy or make are an ingredient or a component.
+- **Ingredient names**: every ingredient has a Croatian and an English name
+  besides its own, translated by Claude when it is added (or by an hourly
+  sweep for older ones and failed tries) and editable on the ingredients
+  page. Recipe import matches by all of them, and store searches look for
+  each ("Kikiriki maslac" and "Peanut butter"), as do the ingredient filter,
+  the recipe line picker and the duplicate check. Translation needs
+  `ANTHROPIC_API_KEY`; without it the names stay as entered.
 - **Timing**: a step can end with a wait (`[wait 12h]`, `[čekaj 30m]`) and a
   version can say how long before it is eaten or used it has to be ready
   (make ahead). From those and its components', every dish knows how far

@@ -25,6 +25,7 @@ const Matches = z.object({
 const SYSTEM = `You match the ingredients of a recipe to a home cook's own list of ingredients and components, so the cook never ends up with the same thing twice under different names.
 
 - The recipe and the cook's list may be in different languages, usually Croatian and English. Match across languages, synonyms, regional names, singular and plural, and spelling: "garlic" is "Češnjak", "chickpeas" is "Slanutak", "spring onions" is "Mladi luk", "plain flour" is "Glatko brašno", "paprika" is "Slatka paprika (mljevena)" but not "Crvena paprika" (the vegetable).
+- An item of the cook's list may give the other names it goes by after "also:", usually its Croatian and English names ("i7: Kikiriki maslac (also: Peanut butter)"). Match against those too.
 - Set "existing" to the key of the item that is clearly the same thing to buy or make. A form of it the recipe asks for still matches ("garlic cloves" and "Češnjak", "canned tomatoes" and "Pelati"). Different products do not ("butter" is not "Maslinovo ulje", "cream" is not "Kiselo vrhnje").
 - Put in "possible" the keys of items it may well be when you are not sure (for "cream": "Vrhnje za kuhanje" and "Slatko vrhnje"), most likely first, at most 3. Leave it empty when nothing is close. Never repeat the "existing" key there.
 - An ingredient may match a component and the other way round (store-bought "Pesto" and a homemade pesto component): use whichever is the same thing.

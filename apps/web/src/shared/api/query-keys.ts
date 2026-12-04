@@ -50,7 +50,7 @@ export const planKeys = {
 export const priceKeys = {
   all: ['prices'] as const,
   status: () => [...priceKeys.all, 'status'] as const,
-  search: (q: string, limit: number) => [...priceKeys.all, 'search', q, limit] as const,
+  search: (q: string, limit: number, also: readonly string[] = []) => [...priceKeys.all, 'search', q, limit, also] as const,
   chains: () => [...priceKeys.all, 'chains'] as const,
 };
 

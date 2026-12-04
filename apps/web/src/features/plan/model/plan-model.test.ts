@@ -33,6 +33,7 @@ const result = (overrides: Partial<StorePlansResult>): StorePlansResult => ({
 const item = (name: string, overrides: Partial<ShoppingListItem> = {}): ShoppingListItem => ({
   ingredientId: name.length,
   name,
+  otherNames: [],
   isStaple: false,
   hasAtHome: false,
   amounts: [],

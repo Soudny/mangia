@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftIngredient } from '@mangia/contracts/dishes';
-import type { CookbookCatalogue } from './catalogue.js';
+import { catalogueLines, type CookbookCatalogue } from './catalogue.js';
 import { applyMatches, byName, ingredientsToMatch, normalizeName } from './ingredient-matching.js';
 
 const CATALOGUE: CookbookCatalogue = {
@@ -98,5 +98,21 @@ describe('applyMatches', () => {
 
     expect(result[0]).toMatchObject({ name: 'salt', sourceName: null, match: null });
     expect(result[1]).toBe(ingredients[1]);
+  });
+});
+
+describe('matching by translated names', () => {
+  const catalogue = {
+    ingredients: [{ id: 7, name: 'Kikiriki maslac', nameHr: 'Kikiriki maslac', nameEn: 'Peanut butter' }],
+    components: [],
+  };
+
+  it('finds an ingredient by its English or Croatian name, answering with its own', () => {
+    expect(byName('peanut butter', catalogue)).toEqual({ type: 'ingredient', id: 7, name: 'Kikiriki maslac' });
+    expect(byName('Kikiriki  Maslac', catalogue)).toEqual({ type: 'ingredient', id: 7, name: 'Kikiriki maslac' });
+  });
+
+  it('shows the matcher the other names', () => {
+    expect(catalogueLines(catalogue)).toEqual(['i7: Kikiriki maslac (also: Peanut butter)']);
   });
 });

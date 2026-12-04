@@ -46,7 +46,7 @@ export class CreateDishHandler implements ICommandHandler<CreateDish, CreatedId>
       input.instructions === undefined ? undefined : this.photos.method(userId, input.instructions),
       this.withSavedPhotos(userId, input.lines),
     ]);
-    return this.db.transaction(async (tx) => {
+    const created = await this.db.transaction(async (tx) => {
       const { name, description, kind, course, versionName, servings, makeAheadMinutes } = input;
       const { id, versionId } = await this.writer.create(tx, {
         userId,
@@ -64,6 +64,9 @@ export class CreateDishHandler implements ICommandHandler<CreateDish, CreatedId>
       await this.writer.insertLines(tx, context, versionId, lines);
       return { id };
     });
+    // Ingredients the dish added get their Croatian and English names in the background.
+    void this.writer.translateAddedIngredients(userId);
+    return created;
   }
 
   /** The lines with the photos linked in new components' methods saved. */

@@ -27,7 +27,7 @@ export class ReadRecipeSource extends Query<RecipeDraft> {
 }
 
 const toCatalogue = (graph: CookbookGraph): CookbookCatalogue => ({
-  ingredients: [...graph.ingredients.values()].map(({ id, name }) => ({ id, name })),
+  ingredients: [...graph.ingredients.values()].map(({ id, name, nameHr, nameEn }) => ({ id, name, nameHr, nameEn })),
   components: [...graph.dishes.values()].filter((dish) => dish.kind === 'component').map(({ id, name }) => ({ id, name })),
 });
 

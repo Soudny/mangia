@@ -1,5 +1,6 @@
 import type { NamedRef } from '@mangia/contracts/cookbook';
 import type { CookLanguage, DraftIngredient, DraftRecipeIngredient } from '@mangia/contracts/dishes';
+import { ingredientNames } from '@mangia/contracts/ingredients';
 import { byKey, catalogueKey, type CookbookCatalogue } from './catalogue.js';
 
 export const MAX_CANDIDATES = 3;
@@ -21,12 +22,15 @@ export type MatchContext = { catalogue: CookbookCatalogue; language: CookLanguag
 export const normalizeName = (name: string): string =>
   name.normalize('NFD').replaceAll(/\p{M}/gu, '').replaceAll('đ', 'd').replaceAll('Đ', 'D').toLowerCase().replaceAll(/\s+/g, ' ').trim();
 
-/** What the cook has under the same name, ignoring case and accents; an ingredient before a component. */
+/**
+ * What the cook has under the same name, ignoring case and accents; an ingredient before a component. An ingredient
+ * matches by its Croatian or English name too, so "peanut butter" finds "Kikiriki maslac".
+ */
 export function byName(name: string, catalogue: CookbookCatalogue): NamedRef | null {
   const wanted = normalizeName(name);
   if (wanted === '') return null;
-  const ingredient = catalogue.ingredients.find((entry) => normalizeName(entry.name) === wanted);
-  if (ingredient) return { type: 'ingredient', ...ingredient };
+  const ingredient = catalogue.ingredients.find((entry) => ingredientNames(entry).some((known) => normalizeName(known) === wanted));
+  if (ingredient) return { type: 'ingredient', id: ingredient.id, name: ingredient.name };
   const component = catalogue.components.find((entry) => normalizeName(entry.name) === wanted);
   return component ? { type: 'component', ...component } : null;
 }

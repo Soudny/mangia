@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Db } from '../../../../shared/db/db.module.js';
+import type { IngredientNames } from '../../../../shared/ingredient-names/ingredient-names.js';
 import type { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import type { DishesRepository } from '../../dishes.repository.js';
 import type { NewDishWriter } from '../../new-dish.writer.js';
@@ -31,7 +32,9 @@ const setup = ({
     refs as unknown as RecipeRefsRepository,
     writer as unknown as NewDishWriter,
   );
-  const handler = new PairStoreBoughtHandler(db as unknown as Db, ownership as unknown as CookbookOwnership, storeBought);
+  const handler = new PairStoreBoughtHandler(db as unknown as Db, ownership as unknown as CookbookOwnership, storeBought, {
+    fillMissingQuietly: () => Promise.resolve(),
+  } as unknown as IngredientNames);
   return { handler, tx, dishes, refs, writer };
 };
 

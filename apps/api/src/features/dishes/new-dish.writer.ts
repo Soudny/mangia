@@ -3,6 +3,7 @@ import type { Course, DishKind, Ref } from '@mangia/contracts/cookbook';
 import type { ComponentRecipe, DishLineTarget, LineInput, RecipeLine } from '@mangia/contracts/dishes';
 import type { DbExecutor } from '../../shared/db/db.module.js';
 import { ConflictError } from '../../shared/errors/app-error.js';
+import { IngredientNames } from '../../shared/ingredient-names/ingredient-names.js';
 import { DishesRepository } from './dishes.repository.js';
 import { RecipeRefsRepository } from './recipe-refs.repository.js';
 import { VersionsRepository } from './versions.repository.js';
@@ -37,7 +38,13 @@ export class NewDishWriter {
     private readonly dishes: DishesRepository,
     private readonly versions: VersionsRepository,
     private readonly refs: RecipeRefsRepository,
+    private readonly names: IngredientNames,
   ) {}
+
+  /** Works out the Croatian and English names of the ingredients a new dish added; call it after the dish is saved. */
+  translateAddedIngredients(userId: string): Promise<void> {
+    return this.names.fillMissingQuietly(userId);
+  }
 
   async create(tx: DbExecutor, dish: DishToCreate): Promise<{ id: number; versionId: number }> {
     const id = await this.dishes.insert(tx, {

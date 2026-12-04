@@ -53,6 +53,9 @@ export class AppConfig {
     return Boolean(this.env.ANTHROPIC_API_KEY);
   }
 
+  /** The Claude model that translates ingredient names: a small, quick one is enough. */
+  readonly translationModel = 'claude-haiku-5-5';
+
   /** The Claude model that reads recipes: Sonnet by default, Opus when RECIPE_IMPORT_MODEL=opus. */
   get recipeImportModel(): (typeof RECIPE_IMPORT_MODELS)[keyof typeof RECIPE_IMPORT_MODELS] {
     return RECIPE_IMPORT_MODELS[this.env.RECIPE_IMPORT_MODEL];

@@ -1,7 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import type { ItemOptions } from '@mangia/contracts/plan';
-import type { Product } from '@mangia/contracts/prices';
 import { NotFoundError, PricesNotSetUpError, PricesUnavailableError } from '../../../../shared/errors/app-error.js';
 import { PriceSource } from '../../../../shared/price-source/price-source.js';
 import { CookingPlanReader } from '../../cooking-plan.reader.js';
@@ -19,7 +18,7 @@ export class GetItemOptions extends Query<ItemOptions> {
 
 const SEARCH_LIMIT = 20;
 
-/** What one item of a cooking plan could be bought as at the plan's stores. */
+/** What one item of a cooking plan could be bought as at the plan's stores, found by any of its names. */
 @QueryHandler(GetItemOptions)
 export class GetItemOptionsHandler implements IQueryHandler<GetItemOptions, ItemOptions> {
   private readonly logger = new Logger(GetItemOptionsHandler.name);
@@ -36,7 +35,7 @@ export class GetItemOptionsHandler implements IQueryHandler<GetItemOptions, Item
     try {
       const [linked, found] = await Promise.all([
         item.productEan ? this.prices.getProduct(item.productEan, plan.chains) : null,
-        this.search(item.name, plan.chains),
+        this.prices.searchAnyName([item.name, ...item.otherNames], { chains: plan.chains, limit: SEARCH_LIMIT }),
       ]);
       return {
         product: linked ? atChains(linked, plan.chains) : null,
@@ -49,9 +48,5 @@ export class GetItemOptionsHandler implements IQueryHandler<GetItemOptions, Item
       this.logger.warn(`Item options failed: ${error.message}`);
       return { product: null, alternatives: [], note: 'unavailable' };
     }
-  }
-
-  private search(q: string, chains: readonly string[]): Promise<Product[]> {
-    return q.trim().length < 2 ? Promise.resolve([]) : this.prices.searchProducts({ q, chains, limit: SEARCH_LIMIT });
   }
 }

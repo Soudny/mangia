@@ -27,6 +27,7 @@ export function IngredientRow({ ingredient, onLink }: Props) {
         {rename.isEditing ? (
           <IngredientNameForm
             register={rename.register}
+            isSaving={rename.isSaving}
             onSubmit={(event) => {
               void rename.submit(event);
             }}
