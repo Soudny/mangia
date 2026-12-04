@@ -1,6 +1,7 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { AuthedRequest, SessionUser } from '../auth/session-user.js';
 import { UnauthorizedError } from '../errors/app-error.js';
+import type { ClientIpRequest } from './client-ip.js';
 
 const sessionUser = (context: ExecutionContext): SessionUser => {
   const { user } = context.switchToHttp().getRequest<AuthedRequest>();
@@ -12,6 +13,8 @@ export const CurrentUser = createParamDecorator((_data: unknown, context: Execut
 
 export const UserId = createParamDecorator((_data: unknown, context: ExecutionContext): string => sessionUser(context).id);
 
-export const ClientIp = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): string => context.switchToHttp().getRequest<AuthedRequest>().ip ?? 'unknown',
-);
+/** The client's address as `clientIpMiddleware` worked it out, else Express's. */
+export const ClientIp = createParamDecorator((_data: unknown, context: ExecutionContext): string => {
+  const request = context.switchToHttp().getRequest<ClientIpRequest>();
+  return request.clientIp ?? request.ip ?? 'unknown';
+});

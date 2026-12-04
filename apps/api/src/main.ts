@@ -8,6 +8,7 @@ import { AppModule } from './app/app.module.js';
 import { AUTH, type Auth } from './shared/auth/create-auth.js';
 import { AppConfig } from './shared/config/app-config.js';
 import { runMigrations } from './shared/db/migrate.js';
+import { clientIpMiddleware } from './shared/http/client-ip.js';
 
 const logger = new Logger('Mangia');
 
@@ -18,22 +19,7 @@ async function bootstrap(): Promise<void> {
     logger.log('Database migrations are up to date');
   }
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config), { bodyParser: false });
-  // TEMPORARY: shows how Render forwards client addresses, for requests that ask for it. Removed in the next commit.
-  app.use(
-    (
-      req: { headers: Record<string, string | string[] | undefined>; socket: { remoteAddress?: string } },
-      _res: unknown,
-      next: () => void,
-    ) => {
-      if (req.headers['x-mangia-ip-debug'] === '1') {
-        const pick = (name: string) => JSON.stringify(req.headers[name] ?? null);
-        logger.log(
-          `ip-debug xff=${pick('x-forwarded-for')} true-client-ip=${pick('true-client-ip')} cf-connecting-ip=${pick('cf-connecting-ip')} x-real-ip=${pick('x-real-ip')} socket=${req.socket.remoteAddress ?? '-'}`,
-        );
-      }
-      next();
-    },
-  );
+  app.use(clientIpMiddleware(config.clientIpHeader));
   app
     .getHttpAdapter()
     .getInstance()

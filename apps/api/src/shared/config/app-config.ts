@@ -12,6 +12,13 @@ const EnvSchema = z.object({
   GOOGLE_CLIENT_ID: optionalString,
   GOOGLE_CLIENT_SECRET: optionalString,
   TRUST_PROXY: z.preprocess(emptyToUndefined, z.string().default('loopback')),
+  CLIENT_IP_HEADER: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^[a-z0-9-]+$/i)
+      .optional(),
+  ),
   CIJENE_API_URL: z.preprocess(emptyToUndefined, z.url().default('https://api.cijene.dev')),
   CIJENE_API_KEY: optionalString,
   PRICE_SOURCE: z.preprocess(emptyToUndefined, z.enum(['auto', 'api', 'archive']).default('auto')),
@@ -88,6 +95,11 @@ export class AppConfig {
 
   get priceImportIntervalHours(): number {
     return this.env.PRICE_IMPORT_INTERVAL_HOURS ?? (this.isProduction ? DEFAULT_PRODUCTION_IMPORT_INTERVAL_HOURS : 0);
+  }
+
+  /** The header a trusted edge sets to the client's address (on Render, `cf-connecting-ip`), lower case; null when not set. */
+  get clientIpHeader(): string | null {
+    return this.env.CLIENT_IP_HEADER?.toLowerCase() ?? null;
   }
 
   get trustProxy(): boolean | number | string {

@@ -28,7 +28,11 @@ export function createAuth(config: AppConfig, db: Db, mailer: Mailer) {
     socialProviders: googleProvider,
     account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },
     session: { expiresIn: DAY_SECONDS * SESSION_DAYS, updateAge: DAY_SECONDS },
-    advanced: { useSecureCookies: env.BETTER_AUTH_URL.startsWith('https://') },
+    advanced: {
+      useSecureCookies: env.BETTER_AUTH_URL.startsWith('https://'),
+      // Rate limits sign-ins per client: read the address from the header the edge sets, when there is one.
+      ...(config.clientIpHeader ? { ipAddress: { ipAddressHeaders: [config.clientIpHeader] } } : {}),
+    },
   });
 }
 

@@ -154,6 +154,7 @@ CIJENE_API_KEY=dev
 | `PRICE_ARCHIVE_LIST_URL`                   | no                | `https://api.cijene.dev/v0/list`        | List of daily archives.                                                                                                                                                                                                 |
 | `MIGRATE_ON_START`                         | no                | `true` in production, `false` otherwise | Apply pending migrations from `./drizzle` before the server starts listening. If a migration fails, the server exits without starting.                                                                                  |
 | `TRUST_PROXY`                              | no                | `loopback`                              | Express `trust proxy`. Behind a reverse proxy on another host, set it (e.g. `1` for one hop) so guest-order throttling sees real client IPs.                                                                            |
+| `CLIENT_IP_HEADER`                         | no                | —                                       | A header your edge sets to the client's address and clients cannot forge (`cf-connecting-ip` on Render). Sign-in and guest-order rate limits use it instead of `X-Forwarded-For`.                                       |
 
 `.env` is read by `npm run dev`, `npm start` and `npm run db:migrate`
 (through Node's `--env-file-if-exists`). In production you can also set real
