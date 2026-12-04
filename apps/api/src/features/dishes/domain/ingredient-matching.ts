@@ -1,5 +1,5 @@
 import type { NamedRef } from '@mangia/contracts/cookbook';
-import type { CookLanguage, DraftIngredient } from '@mangia/contracts/dishes';
+import type { CookLanguage, DraftIngredient, DraftRecipeIngredient } from '@mangia/contracts/dishes';
 import { byKey, catalogueKey, type CookbookCatalogue } from './catalogue.js';
 
 export const MAX_CANDIDATES = 3;
@@ -38,7 +38,10 @@ export const isEmptyCatalogue = (catalogue: CookbookCatalogue): boolean =>
  * The ingredients the matcher should look at: those not already matched by name. None when there is nothing to
  * match against and no language to name new ones in.
  */
-export function ingredientsToMatch(ingredients: readonly DraftIngredient[], { catalogue, language }: MatchContext): IngredientToMatch[] {
+export function ingredientsToMatch(
+  ingredients: readonly DraftRecipeIngredient[],
+  { catalogue, language }: MatchContext,
+): IngredientToMatch[] {
   if (isEmptyCatalogue(catalogue) && language === null) return [];
   return ingredients.flatMap((ingredient, index) =>
     ingredient.match ? [] : [{ index, name: ingredient.name, note: ingredient.note, isComponent: ingredient.newType === 'component' }],
@@ -57,7 +60,7 @@ function candidatesFrom(keys: readonly string[], match: NamedRef | null, catalog
   return candidates.slice(0, MAX_CANDIDATES);
 }
 
-function withVerdict(ingredient: DraftIngredient, verdict: MatchVerdict, catalogue: CookbookCatalogue): DraftIngredient {
+function withVerdict<T extends DraftRecipeIngredient>(ingredient: T, verdict: MatchVerdict, catalogue: CookbookCatalogue): T {
   const name = verdict.name.trim().slice(0, MAX_INGREDIENT_NAME) || ingredient.name;
   const match = byKey(verdict.existing, catalogue) ?? byName(name, catalogue);
   return {
@@ -70,14 +73,35 @@ function withVerdict(ingredient: DraftIngredient, verdict: MatchVerdict, catalog
 }
 
 /** The ingredients with what the matcher found; one it said nothing about, or already matched, stays as it was. */
-export function applyMatches(
-  ingredients: readonly DraftIngredient[],
+export function applyMatches<T extends DraftRecipeIngredient>(
+  ingredients: readonly T[],
   verdicts: readonly MatchVerdict[],
   catalogue: CookbookCatalogue,
-): DraftIngredient[] {
+): T[] {
   const byIndex = new Map(verdicts.map((verdict) => [verdict.index, verdict]));
   return ingredients.map((ingredient, index) => {
     const verdict = byIndex.get(index);
     return verdict && !ingredient.match ? withVerdict(ingredient, verdict, catalogue) : ingredient;
   });
+}
+
+/** Every ingredient of a draft, its components' own after its own, so they are matched in one go. */
+export const allIngredients = (ingredients: readonly DraftIngredient[]): DraftRecipeIngredient[] => [
+  ...ingredients.map(({ recipe: _recipe, ...ingredient }) => ingredient),
+  ...ingredients.flatMap((ingredient) => ingredient.recipe?.ingredients ?? []),
+];
+
+/** The draft's ingredients again, from all of them as `allIngredients` lists them. */
+export function fromAllIngredients(ingredients: readonly DraftIngredient[], all: readonly DraftRecipeIngredient[]): DraftIngredient[] {
+  let next = ingredients.length;
+  const take = (count: number) => {
+    const taken = all.slice(next, next + count);
+    next += count;
+    return taken;
+  };
+  return ingredients.map((ingredient, index) => ({
+    ...ingredient,
+    ...all[index],
+    recipe: ingredient.recipe ? { ...ingredient.recipe, ingredients: take(ingredient.recipe.ingredients.length) } : null,
+  }));
 }

@@ -1,6 +1,7 @@
 import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
 import type { ChoiceMade, DishSuggestion, MenuSuggestion } from '@mangia/contracts/plan';
 import type { CookbookGraph } from '../../../shared/cookbook-graph/graph.js';
+import { dishLead } from '../../../shared/cookbook-graph/lead-time.js';
 import { isCookable, mainVersionOf, type ResolvedChoice } from './resolve.js';
 import type { MenuPicks, RankedDish } from './suggest.js';
 
@@ -29,6 +30,7 @@ export const toDishSuggestion = (graph: CookbookGraph, { id, name, resolution }:
   quality: resolution.quality,
   choices: resolution.choices.map((choice) => choiceView(graph, choice)),
   problem: resolution.problem,
+  leadMinutes: dishLead(graph, id),
 });
 
 export const toMenuSuggestion = (graph: CookbookGraph, { picks, toBuy }: MenuPicks): MenuSuggestion => ({

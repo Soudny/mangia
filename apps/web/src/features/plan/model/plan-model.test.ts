@@ -38,6 +38,7 @@ const item = (name: string, overrides: Partial<ShoppingListItem> = {}): Shopping
   amounts: [],
   hasUnmeasured: false,
   usedBy: [],
+  neededAheadMinutes: 0,
   productEan: null,
   productLabel: null,
   ...overrides,

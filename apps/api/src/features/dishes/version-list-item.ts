@@ -6,6 +6,7 @@ export const toVersionListItem = (version: typeof variants.$inferSelect, mainVer
   name: version.name,
   status: version.status,
   servings: version.servings,
+  makeAheadMinutes: version.makeAheadMinutes,
   parentVersionId: version.parentVariantId,
   isMain: version.id === mainVersionId,
   createdAt: version.createdAt.toISOString(),

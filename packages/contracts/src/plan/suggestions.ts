@@ -33,6 +33,8 @@ export const DishSuggestion = z.object({
   quality: Tier,
   choices: z.array(ChoiceMade),
   problem: ResolveProblem.nullable(),
+  /** How long before serving to start it, components included; 0 when it is all done at once. */
+  leadMinutes: z.number().int(),
 });
 export type DishSuggestion = z.infer<typeof DishSuggestion>;
 

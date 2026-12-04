@@ -13,6 +13,7 @@ export type NewVersion = {
   parentVersionId?: number;
   instructions?: string;
   servings?: number | null;
+  makeAheadMinutes?: number | null;
 };
 
 type LineRow = typeof variantLines.$inferSelect;

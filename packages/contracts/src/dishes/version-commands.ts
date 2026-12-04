@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { uniqueIds } from '../common/index.js';
 import { VersionStatus } from '../cookbook/index.js';
+import { AheadMinutes } from './timing.js';
 
 const VersionTitle = z.string().trim().min(1).max(120);
 
@@ -9,6 +10,7 @@ export const UpdateVersionCommand = z.object({
   instructions: z.string().max(20_000).optional(),
   servings: z.coerce.number().int().positive().max(1000).nullable().optional(),
   status: VersionStatus.optional(),
+  makeAheadMinutes: AheadMinutes.nullable().optional(),
 });
 export type UpdateVersionCommand = z.infer<typeof UpdateVersionCommand>;
 

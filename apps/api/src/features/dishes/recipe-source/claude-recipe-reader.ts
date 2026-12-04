@@ -1,54 +1,16 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { Injectable, Logger } from '@nestjs/common';
-import { z } from 'zod';
-import { COURSES, RECIPE_UNITS } from '@mangia/contracts/cookbook';
 import type { ReadRecipeSourceQuery } from '@mangia/contracts/dishes';
 import { AppConfig } from '../../../shared/config/app-config.js';
 import { RecipeImportNotSetUpError, RecipeImportUnavailableError } from '../../../shared/errors/app-error.js';
 import type { PagePhotos } from '../domain/page-photos.js';
 import type { RecipeExtraction } from '../domain/recipe-draft.js';
+import { Extraction } from './extraction-schema.js';
 import { RecipeReader } from './recipe-reader.js';
 
 const MAX_CONTINUATIONS = 3;
 const TIMEOUT_MS = 120_000;
-
-const Extraction = z.object({
-  isRecipe: z.boolean().describe('False when the source holds no recipe you can cook from.'),
-  problem: z.string().nullable().describe('When isRecipe is false: one short sentence for the cook saying what was missing.'),
-  name: z.string().describe('The dish name, short, without words like "best" or "easy".'),
-  description: z.string().nullable().describe('One appetising sentence a guest could read on a menu, or null.'),
-  servings: z.number().int().nullable().describe('How many people it serves, or null when the source does not say.'),
-  course: z
-    .enum(COURSES)
-    .nullable()
-    .describe('The kind of meal it is on a menu (firstCourse is pasta, risotto and the like), or null for a component or when unclear.'),
-  ingredients: z
-    .array(
-      z.object({
-        name: z.string().describe('What you would buy or make, without amount or preparation, e.g. "garlic", "chicken thighs".'),
-        quantity: z.number().nullable().describe('The amount as a number (½ is 0.5), or null when there is none.'),
-        unit: z.enum(RECIPE_UNITS).nullable().describe('The unit from the list, or null for a plain count ("2 eggs").'),
-        note: z.string().nullable().describe('Preparation or purpose, e.g. "finely chopped", "for the gravy", or null.'),
-        isEstimate: z.boolean().describe('True when the amount is your estimate rather than stated.'),
-        isComponent: z.boolean().describe('True for a prepared item that is a recipe of its own (stock, pesto, dough, curry paste).'),
-        isEitherWay: z
-          .boolean()
-          .describe('True when home cooks commonly both buy it ready-made and make it themselves (bread, stock, pesto, tortillas).'),
-        isStaple: z.boolean().describe('True for a pantry staple most cooks always have at home (salt, pepper, oil, sugar, flour).'),
-      }),
-    )
-    .describe('Every ingredient, in the order used.'),
-  imageUrl: z.string().nullable().describe('Web address of the photo of the finished dish the source shows, or null.'),
-  steps: z
-    .array(
-      z.object({
-        text: z.string().describe('One step of the method, without numbering.'),
-        imageUrl: z.string().nullable().describe('Web address of the photo the source shows for this step, or null.'),
-      }),
-    )
-    .describe('The method, one step per item.'),
-});
 
 const SYSTEM = `You help a home cook add recipes to their personal cookbook. You receive a link (a recipe page or a cooking video), text the cook pasted (a recipe page, a video description or transcript, their own notes), or a video's transcript, and return the recipe in a structured form.
 
@@ -70,7 +32,13 @@ Classifying:
 - Set course to the kind of meal the dish is on a menu: breakfast, antipasto (cold starters, cured meats, bruschetta), appetizer (warm starters), soup, salad, firstCourse (pasta, risotto, gnocchi), main, side, dessert, snack or drink. Use null when it is a component (a sauce, dough, stock) or when it is unclear.
 - Set isEitherWay for an item home cooks commonly both buy ready-made and make themselves (bread, buns, tortillas, stock, pesto, pizza dough, mayonnaise, curry paste). The cook then decides. Plain produce, meat and dairy are not either way.
 - Set isStaple for basics most kitchens always have: salt, pepper, cooking oil, olive oil, sugar, flour, vinegar, dried herbs and common spices, water. Not fresh produce, meat or dairy.
-- Set isComponent for a prepared item the recipe uses that is a recipe of its own (stock, pesto, pizza dough, curry paste, a sauce bought or made beforehand). When the recipe itself shows how to make a part (e.g. a gravy section), list that part's ingredients as ordinary ingredients with a note such as "for the gravy" instead.
+- Set isComponent for a prepared item the recipe uses that is a recipe of its own (stock, pesto, pizza dough, curry paste, a sauce bought or made beforehand).
+
+Components and timing:
+- When the recipe shows how to make a part separately, especially one made ahead or that has to rest (pizza or bread dough, pastry, a starter, stock, a sauce, a marinade, a filling), put it in components with its own ingredients and steps, and name it in the dish's ingredients as one ingredient with isComponent set and the same name. The dish's own steps then start from using it ("Stretch the dough…"). Use the source's language for its name.
+- A part made in the flow of cooking the dish (a gravy from the pan juices, a dressing whisked just before serving) stays in the dish: its ingredients are the dish's, with a note such as "for the gravy".
+- Set a step's waitMinutes when the cook has to wait after it before going on: dough rising or resting, marinating, chilling, soaking, cooling. Overnight is 720 minutes unless the source says otherwise; use the shortest time the source allows. Not for active cooking ("simmer for 20 minutes" while stirring) or oven time, and not for waits of under 10 minutes.
+- Set makeAheadMinutes when the source says it has to be made some time before it is eaten or used, beyond the waits in its steps (a tiramisu that sets in the fridge for 6 hours: 360; something made the day before it is eaten: 720). Otherwise null.
 
 Photos:
 - Set imageUrl to the full web address of the photo of the finished dish the source shows, and a step's imageUrl to the photo the source shows for that step (most steps have none). Take them from the page's photos listed with the request, or from images in the pages you fetched. Use only addresses you actually saw, never make one up, and leave out logos, ads, avatars and photos of other recipes. Use null when there is none, and always for pasted text.
@@ -161,4 +129,6 @@ const unreadable = (problem: string): RecipeExtraction => ({
   ingredients: [],
   imageUrl: null,
   steps: [],
+  makeAheadMinutes: null,
+  components: [],
 });

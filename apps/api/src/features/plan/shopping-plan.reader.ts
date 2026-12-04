@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { ShoppingPlanDetails } from '@mangia/contracts/plan';
 import { CookbookGraphRepository } from '../../shared/cookbook-graph/cookbook-graph.repository.js';
+import { aheadComponents, dishLead } from '../../shared/cookbook-graph/lead-time.js';
 import { choiceView } from './domain/plan-views.js';
 import { mainVersionOf } from './domain/resolve.js';
 import { toShoppingList } from './domain/shopping-list.js';
@@ -26,7 +27,16 @@ export class ShoppingPlanReader {
       chains: plan.chains,
       dishes: planned.map(({ dishId, name, portions }) => {
         const dish = graph.dishes.get(dishId);
-        return { id: dishId, name, course: dish?.course ?? null, portions, servings: mainVersionOf(graph, dish)?.servings ?? null };
+        const version = mainVersionOf(graph, dish);
+        return {
+          id: dishId,
+          name,
+          course: dish?.course ?? null,
+          portions,
+          servings: version?.servings ?? null,
+          leadMinutes: dishLead(graph, dishId),
+          aheadComponents: version ? aheadComponents(graph, version) : [],
+        };
       }),
       items: toShoppingList(graph, needs, atHome),
       choices: choices.map((choice) => choiceView(graph, choice)),

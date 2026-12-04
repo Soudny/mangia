@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueLines, type CookbookCatalogue } from './catalogue.js';
-import { formatSteps, hasRecipe, toRecipeDraft, type ExtractedIngredient, type RecipeExtraction } from './recipe-draft.js';
+import { formatSteps } from './draft-steps.js';
+import { hasRecipe, toRecipeDraft, type ExtractedIngredient, type RecipeExtraction } from './recipe-draft.js';
 
 const CATALOGUE: CookbookCatalogue = {
   ingredients: [
@@ -32,9 +33,11 @@ const extraction = (overrides: Partial<RecipeExtraction> = {}): RecipeExtraction
   ingredients: [ingredient()],
   imageUrl: null,
   steps: [
-    { text: '1. Boil the pasta.', imageUrl: null },
-    { text: 'Step 2) Toss with pesto.', imageUrl: null },
+    { text: '1. Boil the pasta.', imageUrl: null, waitMinutes: null },
+    { text: 'Step 2) Toss with pesto.', imageUrl: null, waitMinutes: null },
   ],
+  makeAheadMinutes: null,
+  components: [],
   ...overrides,
 });
 
@@ -47,7 +50,7 @@ describe('catalogueLines', () => {
   });
 });
 
-const step = (text: string, imageUrl: string | null = null) => ({ text, imageUrl });
+const step = (text: string, imageUrl: string | null = null, waitMinutes: number | null = null) => ({ text, imageUrl, waitMinutes });
 
 describe('formatSteps', () => {
   it('numbers the steps afresh and drops empty ones', () => {
@@ -58,6 +61,48 @@ describe('formatSteps', () => {
     expect(formatSteps([step('Boil.', 'https://cdn.example.com/boil.jpg'), step('Toss. ![](image:nope)', 'javascript:alert(1)')])).toBe(
       '1. Boil. ![](https://cdn.example.com/boil.jpg)\n2. Toss. ![](image:nope)',
     );
+  });
+
+  it("puts a step's wait before its photo, in the cook's language, and drops waits written in the text", () => {
+    expect(formatSteps([step('Knead. [wait 5m]', 'https://cdn.example.com/k.jpg', 720), step('Shape.', null, 0.2)], 'hr')).toBe(
+      '1. Knead. [čekaj 12h] ![](https://cdn.example.com/k.jpg)\n2. Shape.',
+    );
+  });
+});
+
+const DOUGH = {
+  name: 'Pizza dough',
+  servings: 4,
+  makeAheadMinutes: 1440,
+  ingredients: [ingredient({ name: 'flour' })],
+  steps: [step('Mix and knead.', null, 120), step('Chill overnight.')],
+};
+
+describe('toRecipeDraft components', () => {
+  it('gives the line that names a component its recipe', () => {
+    const draft = toRecipeDraft(
+      extraction({ ingredients: [ingredient({ name: 'pizza dough', quantity: 4 })], components: [DOUGH] }),
+      CATALOGUE,
+    );
+    expect(draft.ingredients).toHaveLength(1);
+    expect(draft.ingredients[0]).toMatchObject({
+      name: 'pizza dough',
+      newType: 'component',
+      recipe: {
+        servings: 4,
+        makeAheadMinutes: 1440,
+        instructions: '1. Mix and knead. [wait 2h]\n2. Chill overnight.',
+        ingredients: [{ name: 'flour' }],
+      },
+    });
+  });
+
+  it('adds a line, first, for a component no ingredient names, and leaves out one without steps', () => {
+    const draft = toRecipeDraft(extraction({ components: [{ ...DOUGH, name: 'Tomato sauce', steps: [] }, DOUGH] }), CATALOGUE);
+    expect(draft.ingredients.map((line) => [line.name, line.recipe !== null])).toEqual([
+      ['Pizza dough', true],
+      ['garlic', false],
+    ]);
   });
 });
 
@@ -87,6 +132,7 @@ describe('toRecipeDraft', () => {
       newType: 'ingredient',
       isEitherWay: false,
       isStaple: false,
+      recipe: null,
     });
   });
 
@@ -101,10 +147,11 @@ describe('toRecipeDraft', () => {
   });
 
   it("takes the reader's dish photo, else the page's", () => {
-    expect(toRecipeDraft(extraction({ imageUrl: 'https://a.example/x.jpg' }), CATALOGUE, 'https://b.example/y.jpg').imageUrl).toBe(
-      'https://a.example/x.jpg',
-    );
-    expect(toRecipeDraft(extraction({ imageUrl: 'not a url' }), CATALOGUE, 'https://b.example/y.jpg').imageUrl).toBe(
+    expect(
+      toRecipeDraft(extraction({ imageUrl: 'https://a.example/x.jpg' }), CATALOGUE, { fallbackImageUrl: 'https://b.example/y.jpg' })
+        .imageUrl,
+    ).toBe('https://a.example/x.jpg');
+    expect(toRecipeDraft(extraction({ imageUrl: 'not a url' }), CATALOGUE, { fallbackImageUrl: 'https://b.example/y.jpg' }).imageUrl).toBe(
       'https://b.example/y.jpg',
     );
   });
@@ -154,6 +201,6 @@ describe('hasRecipe', () => {
 
   it('needs at least one ingredient or step', () => {
     expect(hasRecipe(extraction({ ingredients: [ingredient({ name: ' ' })], steps: [] }))).toBe(false);
-    expect(hasRecipe(extraction({ ingredients: [], steps: [{ text: 'Boil.', imageUrl: null }] }))).toBe(true);
+    expect(hasRecipe(extraction({ ingredients: [], steps: [{ text: 'Boil.', imageUrl: null, waitMinutes: null }] }))).toBe(true);
   });
 });

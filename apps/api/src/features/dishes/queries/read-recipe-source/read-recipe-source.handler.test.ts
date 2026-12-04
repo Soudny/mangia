@@ -43,9 +43,11 @@ const extraction: RecipeExtraction = {
   ],
   imageUrl: null,
   steps: [
-    { text: 'Whisk.', imageUrl: 'https://example.com/whisk.jpg' },
-    { text: 'Fry.', imageUrl: null },
+    { text: 'Whisk.', imageUrl: 'https://example.com/whisk.jpg', waitMinutes: null },
+    { text: 'Fry.', imageUrl: null, waitMinutes: null },
   ],
+  makeAheadMinutes: null,
+  components: [],
 };
 
 const cookbook = new GraphBuilder().ingredient(1, 'Jaja').component(20, 'Pesto', []).dish(30, 'Lasagne', []).graph;
@@ -95,6 +97,7 @@ describe('ReadRecipeSourceHandler', () => {
       course: 'breakfast',
       imageUrl: 'https://example.com/pancakes.jpg',
       instructions: '1. Whisk. ![](https://example.com/whisk.jpg)\n2. Fry.',
+      makeAheadMinutes: null,
       ingredients: [
         {
           name: 'jaja',
@@ -107,6 +110,7 @@ describe('ReadRecipeSourceHandler', () => {
           newType: 'ingredient',
           isEitherWay: false,
           isStaple: false,
+          recipe: null,
         },
         {
           name: 'Mlijeko',
@@ -119,8 +123,41 @@ describe('ReadRecipeSourceHandler', () => {
           newType: 'ingredient',
           isEitherWay: false,
           isStaple: false,
+          recipe: null,
         },
       ],
+    });
+  });
+
+  it("matches the ingredients of a component's recipe with the dish's", async () => {
+    const [eggs, milk] = extraction.ingredients;
+    const batter = {
+      name: 'batter',
+      servings: null,
+      makeAheadMinutes: 30,
+      ingredients: [milk!],
+      steps: [{ text: 'Whisk.', imageUrl: null, waitMinutes: 30 }],
+    };
+    const { matcher, handler } = handlerReading(
+      { ...extraction, ingredients: [eggs!], components: [batter] },
+      null,
+      Promise.resolve([{ ...milkVerdict, index: 2 }]),
+    );
+
+    const draft = await handler.execute(new ReadRecipeSource(USER, { kind: 'text', text: 'Batter: milk, whisk and rest. Fry with eggs.' }));
+
+    expect(matcher.match).toHaveBeenCalledWith(
+      [
+        { index: 0, name: 'batter', note: null, isComponent: true },
+        { index: 2, name: 'milk', note: null, isComponent: false },
+      ],
+      expect.anything(),
+    );
+    expect(draft.ingredients.map((ingredient) => ingredient.name)).toEqual(['batter', 'jaja']);
+    expect(draft.ingredients[0]?.recipe).toMatchObject({
+      makeAheadMinutes: 30,
+      instructions: '1. Whisk. [wait 30m]',
+      ingredients: [{ name: 'Mlijeko', sourceName: 'milk' }],
     });
   });
 

@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useTimingText } from '@/shared/format/use-timing-text';
 import { useT } from '@/shared/i18n/use-i18n';
 import { dishPath } from '../model/dishes-path';
 import { keyed } from '../model/keyed';
@@ -15,6 +16,7 @@ type Props = {
 /** The components a recipe needs made ahead, each with a way to buy it instead. */
 export function PrerequisitesCard({ prerequisites, isBusy, onBuyInstead, onCanBuy }: Props) {
   const t = useT();
+  const timing = useTimingText();
   return (
     <section className="rounded-md border border-basil/40 bg-basil-soft/40 p-4" aria-label={t('versions.prepareAhead')}>
       <h3 className="font-semibold">{t('versions.prepareAhead')}</h3>
@@ -32,6 +34,7 @@ export function PrerequisitesCard({ prerequisites, isBusy, onBuyInstead, onCanBu
                   {prerequisite.note ? ` · ${prerequisite.note}` : null}
                 </span>
               </p>
+              {prerequisite.leadMinutes > 0 ? <p className="text-sm font-semibold">{timing.startAhead(prerequisite.leadMinutes)}</p> : null}
               {prerequisite.storeBought ? (
                 <p className="text-xs text-muted">{t('versions.orBuy', { name: prerequisite.storeBought.name })}</p>
               ) : null}

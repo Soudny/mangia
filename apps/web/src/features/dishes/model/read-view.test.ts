@@ -16,6 +16,7 @@ const component = (id: number, name: string, storeBought: { id: number; name: st
   versionCount: 1,
   storeBought,
   imageId: null,
+  leadMinutes: 0,
 });
 
 const pairs = toStoreBoughtPairs([component(7, 'Bread', { id: 40, name: 'Bread' }), component(8, 'Smoked brisket', null)]);
@@ -64,9 +65,9 @@ describe('prerequisitesOf', () => {
       },
     ];
 
-    expect(prerequisitesOf(lines, pairs)).toEqual([
-      { component: { id: 8, name: 'Smoked brisket' }, quantity: 500, unit: 'g', note: 'sliced', storeBought: null },
-      { component: { id: 7, name: 'Bread' }, ...extras, storeBought: { id: 40, name: 'Bread' } },
+    expect(prerequisitesOf(lines, pairs, [{ id: 8, name: 'Smoked brisket', leadMinutes: 720 }])).toEqual([
+      { component: { id: 8, name: 'Smoked brisket' }, quantity: 500, unit: 'g', note: 'sliced', storeBought: null, leadMinutes: 720 },
+      { component: { id: 7, name: 'Bread' }, ...extras, storeBought: { id: 40, name: 'Bread' }, leadMinutes: 0 },
     ]);
   });
 });
@@ -74,17 +75,26 @@ describe('prerequisitesOf', () => {
 describe('instructionSteps', () => {
   it('reads numbered lines as steps', () => {
     expect(instructionSteps('1. Fry the onion.\n\n2) Add the rice.')).toEqual([
-      { text: 'Fry the onion.', images: [] },
-      { text: 'Add the rice.', images: [] },
+      { text: 'Fry the onion.', images: [], waitMinutes: 0 },
+      { text: 'Add the rice.', images: [], waitMinutes: 0 },
     ]);
+  });
+
+  it("takes a step's wait off its line", () => {
+    expect(instructionSteps('1. Knead. [wait 1h 30m]\n2. Bake.')).toEqual([
+      { text: 'Knead.', images: [], waitMinutes: 90 },
+      { text: 'Bake.', images: [], waitMinutes: 0 },
+    ]);
+    expect(freeMethod('Mix and leave overnight [čekaj 12h].')).toEqual({ text: 'Mix and leave overnight.', images: [], waitMinutes: 720 });
   });
 
   it("takes a step's photos off its line", () => {
     const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
-    expect(instructionSteps(`1. Fry. ![](image:${id})`)).toEqual([{ text: 'Fry.', images: [{ kind: 'stored', id }] }]);
+    expect(instructionSteps(`1. Fry. ![](image:${id})`)).toEqual([{ text: 'Fry.', images: [{ kind: 'stored', id }], waitMinutes: 0 }]);
     expect(freeMethod(`Fry the onion. ![](image:${id})\nThen the rice.`)).toEqual({
       text: 'Fry the onion.\nThen the rice.',
       images: [{ kind: 'stored', id }],
+      waitMinutes: 0,
     });
   });
 

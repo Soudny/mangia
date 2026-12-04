@@ -15,6 +15,15 @@ export const slot = (slotName: string, ...options: [Ref, Tier][]): GraphLine => 
   options: options.map(([ref, tier]) => ({ ref, tier })),
 });
 
+type DishOptions = {
+  kind?: 'dish' | 'component';
+  noMain?: boolean;
+  servings?: number;
+  course?: Course;
+  waitMinutes?: number;
+  makeAheadMinutes?: number;
+};
+
 export class GraphBuilder {
   readonly graph: CookbookGraph = emptyGraph();
   private nextVersionId = 1000;
@@ -24,14 +33,16 @@ export class GraphBuilder {
     return this;
   }
 
-  dish(
-    id: number,
-    name: string,
-    lines: GraphLine[],
-    opts: { kind?: 'dish' | 'component'; noMain?: boolean; servings?: number; course?: Course } = {},
-  ): this {
+  dish(id: number, name: string, lines: GraphLine[], opts: DishOptions = {}): this {
     const versionId = this.nextVersionId++;
-    this.graph.versions.set(versionId, { id: versionId, dishId: id, servings: opts.servings ?? null, lines });
+    this.graph.versions.set(versionId, {
+      id: versionId,
+      dishId: id,
+      servings: opts.servings ?? null,
+      waitMinutes: opts.waitMinutes ?? 0,
+      makeAheadMinutes: opts.makeAheadMinutes ?? null,
+      lines,
+    });
     this.graph.dishes.set(id, {
       id,
       name,
@@ -43,8 +54,8 @@ export class GraphBuilder {
     return this;
   }
 
-  component(id: number, name: string, lines: GraphLine[]): this {
-    return this.dish(id, name, lines, { kind: 'component' });
+  component(id: number, name: string, lines: GraphLine[], opts: Omit<DishOptions, 'kind'> = {}): this {
+    return this.dish(id, name, lines, { ...opts, kind: 'component' });
   }
 
   version(dishId: number, lines: GraphLine[]): number {

@@ -20,6 +20,9 @@ export type GraphVersion = {
   id: number;
   dishId: number;
   servings?: number | null;
+  /** How long its method waits in all (see `methodWaitMinutes`). */
+  waitMinutes?: number;
+  makeAheadMinutes?: number | null;
   lines: GraphLine[];
 };
 

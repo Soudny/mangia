@@ -3,6 +3,7 @@ import { Id, optionalText } from '../common/index.js';
 import { Course, DishKind } from '../cookbook/index.js';
 import { ImageId, ImageSource } from '../images/index.js';
 import { NewDishLine } from './line.js';
+import { AheadMinutes } from './timing.js';
 
 const DishTitle = z.string().trim().min(1).max(120);
 
@@ -14,6 +15,8 @@ export const CreateDishCommand = z.object({
   versionName: DishTitle.default('Original'),
   instructions: z.string().max(20_000).optional(),
   servings: z.coerce.number().int().positive().max(1000).nullish(),
+  /** How long before it is eaten or used it has to be made. */
+  makeAheadMinutes: AheadMinutes.nullish().transform((minutes) => minutes ?? null),
   lines: z.array(NewDishLine).max(100).default([]),
   /** The dish's photo. A linked one, like those in the instructions, is saved when the dish is created. */
   image: ImageSource.nullish().transform((image) => image ?? null),

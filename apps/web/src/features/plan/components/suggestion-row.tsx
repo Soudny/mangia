@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useT } from '@/shared/i18n/use-i18n';
+import { StartAheadChip } from '@/shared/ui/start-ahead-chip';
 import type { DishSuggestion } from '@mangia/contracts/plan';
 import { problemText } from '../model/problem-text';
 import { SuggestionDetails } from './suggestion-details';
@@ -25,6 +26,7 @@ export function SuggestionRow({ dish, isSelected, onToggle }: Props) {
             {dish.name}
           </Link>
           {dish.problem ? null : <SuggestionStatus dish={dish} />}
+          <StartAheadChip minutes={dish.leadMinutes} />
         </div>
         {dish.problem ? <p className="mt-1 text-sm text-danger">{problemText(t, dish.problem)}</p> : <SuggestionDetails dish={dish} />}
       </div>

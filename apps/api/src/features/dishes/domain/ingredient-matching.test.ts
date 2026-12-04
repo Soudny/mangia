@@ -24,6 +24,7 @@ const draft = (name: string, overrides: Partial<DraftIngredient> = {}): DraftIng
   newType: 'ingredient',
   isEitherWay: false,
   isStaple: false,
+  recipe: null,
   ...overrides,
 });
 

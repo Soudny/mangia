@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ChainCode } from '../chains/index.js';
 import { Id, IsoDateTime } from '../common/index.js';
 import { Course } from '../cookbook/index.js';
+import { AheadComponent } from '../dishes/index.js';
 import { ChoiceMade, ResolveProblem } from './suggestions.js';
 
 export const MAX_PORTIONS = 100;
@@ -63,6 +64,8 @@ export const ShoppingListItem = z.object({
   /** True when some recipe uses it without saying how much. */
   hasUnmeasured: z.boolean(),
   usedBy: z.array(z.string()),
+  /** How long before serving the earliest recipe that uses it is started: it has to be bought by then. */
+  neededAheadMinutes: z.number().int(),
   productEan: z.string().nullable(),
   productLabel: z.string().nullable(),
 });
@@ -75,6 +78,10 @@ export const PlannedDish = z.object({
   portions: z.number().int(),
   /** How many the recipe serves; amounts scale from it. Null when the recipe does not say. */
   servings: z.number().int().nullable(),
+  /** How long before serving to start it, components included. */
+  leadMinutes: z.number().int(),
+  /** The components it needs started ahead, slowest first. */
+  aheadComponents: z.array(AheadComponent),
 });
 export type PlannedDish = z.infer<typeof PlannedDish>;
 

@@ -4,7 +4,7 @@ import type { VersionDetails } from '@mangia/contracts/dishes';
 import { useSaveVersion } from '../api/use-save-version';
 import { toDrafts, type DraftLine } from '../model/draft-lines';
 import { fromDrafts, type DraftProblem } from '../model/from-drafts';
-import { toVersionChanges, toVersionMeta, type VersionMeta } from '../model/version-changes';
+import { toMakeAhead, toVersionChanges, toVersionMeta, type VersionMeta } from '../model/version-changes';
 
 /** Edits a version; `onSaved` runs once its changes are stored. */
 export function useVersionForm(version: VersionDetails, onSaved: () => void) {
@@ -12,10 +12,14 @@ export function useVersionForm(version: VersionDetails, onSaved: () => void) {
   const form = useForm<VersionMeta>({ defaultValues: toVersionMeta(version) });
   const [lines, setLines] = useState<DraftLine[]>(() => toDrafts(version.lines));
   const [hasLinesChanged, setHasLinesChanged] = useState(false);
-  const [problem, setProblem] = useState<DraftProblem | null>(null);
+  const [problem, setProblem] = useState<DraftProblem | 'invalidMakeAhead' | null>(null);
 
   const save = form.handleSubmit((meta) => {
     const converted = fromDrafts(lines);
+    if (toMakeAhead(meta.makeAhead) === undefined) {
+      setProblem('invalidMakeAhead');
+      return;
+    }
     if ('problem' in converted) {
       setProblem(converted.problem);
       return;

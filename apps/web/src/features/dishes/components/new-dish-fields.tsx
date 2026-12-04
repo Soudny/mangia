@@ -8,6 +8,7 @@ import { CourseSelect } from './course-select';
 type Props = {
   register: UseFormRegister<NewDishValues>;
   hasDescription: boolean;
+  hasInvalidMakeAhead: boolean;
   canSubmit: boolean;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   onCancel: () => void;
@@ -18,12 +19,22 @@ type Props = {
   children: ReactNode;
 };
 
-export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, onCancel, ingredientList, photo, children }: Props) {
+export function NewDishFields({
+  register,
+  hasDescription,
+  hasInvalidMakeAhead,
+  canSubmit,
+  onSubmit,
+  onCancel,
+  ingredientList,
+  photo,
+  children,
+}: Props) {
   const t = useT();
   return (
     <form onSubmit={onSubmit} className="space-y-3">
       {children}
-      <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+      <div className="grid gap-3 sm:grid-cols-[1fr_7rem_8rem]">
         <div>
           <label className="label" htmlFor="dish-name">
             {t('dishes.name')}
@@ -36,6 +47,22 @@ export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, o
           </label>
           <input id="dish-servings" className="input" inputMode="numeric" {...register('servings')} />
         </div>
+        <div>
+          <label className="label" htmlFor="dish-make-ahead" title={t('timing.makeAheadHelp')}>
+            {t('timing.makeAhead')}
+          </label>
+          <input
+            id="dish-make-ahead"
+            className="input"
+            placeholder={t('timing.makeAheadPlaceholder')}
+            aria-invalid={hasInvalidMakeAhead}
+            aria-describedby="dish-make-ahead-help"
+            {...register('makeAhead')}
+          />
+        </div>
+        <p id="dish-make-ahead-help" className={`text-xs sm:col-span-3 ${hasInvalidMakeAhead ? 'text-danger' : 'text-muted'}`}>
+          {t(hasInvalidMakeAhead ? 'versions.invalidMakeAhead' : 'timing.makeAheadHelp')}
+        </p>
       </div>
       {hasDescription ? (
         <div>
@@ -57,6 +84,7 @@ export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, o
           placeholder={t('versions.instructionsPlaceholder')}
           {...register('instructions')}
         />
+        <p className="mt-1 text-xs text-muted">{t('timing.inMethodHelp')}</p>
       </div>
       {ingredientList}
       <div className="flex gap-2">

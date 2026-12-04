@@ -11,6 +11,15 @@ const base = () =>
     .ingredient(5, 'Pecorino');
 
 describe('shoppingNeeds', () => {
+  it('needs what an ahead component uses by the time that component starts', () => {
+    const b = base()
+      .component(20, 'Pizza dough', [item(ing(2), 500, 'g')], { waitMinutes: 120, makeAheadMinutes: 12 * 60 })
+      .dish(10, 'Pizza', [item(comp(20)), item(ing(4), 100, 'g'), item(ing(2), 10, 'g')], { waitMinutes: 30 });
+    const { needs } = shoppingNeeds(b.graph, [{ dishId: 10, portions: 1 }]);
+    expect(needs.get(4)?.neededAheadMinutes).toBe(30);
+    expect(needs.get(2)?.neededAheadMinutes).toBe(30 + 120 + 12 * 60);
+  });
+
   it('scales amounts by portions over servings and sums them per unit across dishes', () => {
     const b = base()
       .dish(10, 'Pasta', [item(ing(2), 200, 'g'), item(ing(3), 2), item(ing(1))], { servings: 2 })

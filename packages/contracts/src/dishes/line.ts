@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { optionalText } from '../common/index.js';
 import { NamedRef, Ref, RefType, Tier } from '../cookbook/index.js';
+import { AheadMinutes } from './timing.js';
 
 const Quantity = z.coerce
   .number()
@@ -15,19 +16,36 @@ const lineExtras = {
   note: optionalText(200),
 };
 
-/** A line of a dish being created: it points at something the cook has, or names one to create with the dish. */
-export const DishLineTarget = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('existing'), ref: Ref }),
-  z.object({
-    kind: z.literal('new'),
-    type: RefType,
-    name: z.string().trim().min(1).max(100),
-    /** A new ingredient: whether it is a staple, always at home. */
-    isStaple: z.boolean().default(false),
-    /** A new component: whether it can be bought too, which adds a store-bought ingredient of the same name. */
-    canBuyToo: z.boolean().default(false),
-  }),
-]);
+const ExistingTarget = z.object({ kind: z.literal('existing'), ref: Ref });
+
+const NewTarget = z.object({
+  kind: z.literal('new'),
+  type: RefType,
+  name: z.string().trim().min(1).max(100),
+  /** A new ingredient: whether it is a staple, always at home. */
+  isStaple: z.boolean().default(false),
+  /** A new component: whether it can be bought too, which adds a store-bought ingredient of the same name. */
+  canBuyToo: z.boolean().default(false),
+});
+
+/** A line of a new component's own recipe: like a dish's line, without a recipe of its own. */
+export const RecipeLine = z.object({ target: z.discriminatedUnion('kind', [ExistingTarget, NewTarget]), ...lineExtras });
+export type RecipeLine = z.infer<typeof RecipeLine>;
+
+/** The recipe of a component created with a dish (the dough of a pizza): its method, servings and lines. */
+export const ComponentRecipe = z.object({
+  instructions: z.string().max(20_000).default(''),
+  servings: z.coerce.number().int().positive().max(1000).nullish(),
+  makeAheadMinutes: AheadMinutes.nullish().transform((minutes) => minutes ?? null),
+  lines: z.array(RecipeLine).max(100).default([]),
+});
+export type ComponentRecipe = z.infer<typeof ComponentRecipe>;
+
+/**
+ * A line of a dish being created: it points at something the cook has, or names one to create with the dish. A new
+ * component can come with its own recipe, which it gets when it is created.
+ */
+export const DishLineTarget = z.discriminatedUnion('kind', [ExistingTarget, NewTarget.extend({ recipe: ComponentRecipe.optional() })]);
 export type DishLineTarget = z.infer<typeof DishLineTarget>;
 
 export const NewDishLine = z.object({ target: DishLineTarget, ...lineExtras });

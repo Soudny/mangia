@@ -20,5 +20,7 @@ export const DishListItem = z.object({
   storeBought: StoreBoughtIngredient.nullable(),
   /** The dish's photo, or null. */
   imageId: ImageId.nullable(),
+  /** How long before serving to start its main version, components included; 0 when it is all done at once. */
+  leadMinutes: z.number().int(),
 });
 export type DishListItem = z.infer<typeof DishListItem>;

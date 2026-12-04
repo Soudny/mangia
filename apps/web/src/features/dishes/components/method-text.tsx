@@ -3,6 +3,7 @@ import { PhotoButton } from '@/shared/ui/photo-button';
 import { freeMethod, instructionSteps } from '../model/instruction-steps';
 import { keyed } from '../model/keyed';
 import { StepPhotos, type StepPhotoActions } from './step-photos';
+import { StepWait } from './step-wait';
 
 type Props = { instructions: string; photoActions?: StepPhotoActions };
 
@@ -16,6 +17,7 @@ export function MethodText({ instructions, photoActions }: Props) {
     return (
       <div>
         <p className="max-w-prose whitespace-pre-line leading-relaxed">{method.text}</p>
+        <StepWait minutes={method.waitMinutes} />
         <StepPhotos images={method.images} alt={t('versions.method')} photoActions={photoActions} />
       </div>
     );
@@ -27,6 +29,7 @@ export function MethodText({ instructions, photoActions }: Props) {
           <span className="num w-6 shrink-0 text-right text-lg leading-snug text-basil">{index + 1}</span>
           <div className="min-w-0 flex-1">
             <p className="max-w-prose leading-relaxed">{step.text}</p>
+            <StepWait minutes={step.waitMinutes} />
             <StepPhotos images={step.images} alt={t('photos.step', { step: index + 1 })} photoActions={photoActions} />
             {photoActions ? (
               <PhotoButton

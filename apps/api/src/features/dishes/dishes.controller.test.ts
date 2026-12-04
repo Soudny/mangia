@@ -47,6 +47,7 @@ describe('DishesController', () => {
         description: null,
         kind: 'dish',
         course: null,
+        makeAheadMinutes: null,
         versionName: 'Original',
         lines: [],
         image: null,

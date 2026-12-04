@@ -1,5 +1,5 @@
 import type { NamedRef } from '@mangia/contracts/cookbook';
-import type { DraftIngredient, NewDishLine } from '@mangia/contracts/dishes';
+import type { ComponentRecipe, DraftIngredient, DraftRecipeIngredient, NewDishLine, RecipeLine } from '@mangia/contracts/dishes';
 import { quantityText, toQuantity } from './quantity';
 
 /**
@@ -14,12 +14,21 @@ export type IngredientChoice = 'match' | 'newIngredient' | 'newComponent' | 'eit
  * cook uses with the 'match' choice (null while they pick it from their list), and `suggested` what the reader found
  * they may have.
  */
-export type DraftIngredientRow = Omit<DraftIngredient, 'quantity' | 'unit' | 'isStaple' | 'candidates'> & {
+export type DraftIngredientRow = Omit<DraftIngredient, 'quantity' | 'unit' | 'isStaple' | 'candidates' | 'recipe'> & {
   quantity: string;
   unit: string;
   choice: IngredientChoice | null;
   isStaple: boolean;
   suggested: NamedRef[];
+  /** For a part the read recipe makes separately: its own recipe, with its ingredients to decide on like these. */
+  recipe: DraftRecipeRows | null;
+};
+
+export type DraftRecipeRows = {
+  servings: number | null;
+  makeAheadMinutes: number | null;
+  instructions: string;
+  ingredients: DraftIngredientRow[];
 };
 
 export type DraftIngredientChange = Partial<Pick<DraftIngredientRow, 'quantity' | 'unit' | 'choice' | 'isStaple' | 'match'>>;
@@ -28,20 +37,33 @@ export type DraftIngredientChange = Partial<Pick<DraftIngredientRow, 'quantity' 
 export const isMaybeTheirs = (ingredient: Pick<DraftIngredient, 'match' | 'candidates'>): boolean =>
   ingredient.match === null && ingredient.candidates.length > 0;
 
-export const defaultChoice = (ingredient: DraftIngredient): IngredientChoice | null => {
+export const defaultChoice = (ingredient: DraftRecipeIngredient): IngredientChoice | null => {
   if (ingredient.match) return 'match';
   if (ingredient.isEitherWay || isMaybeTheirs(ingredient)) return null;
   return ingredient.newType === 'component' ? 'newComponent' : 'newIngredient';
 };
 
+const toRow = ({ candidates, ...ingredient }: DraftRecipeIngredient, recipe: DraftRecipeRows | null): DraftIngredientRow => ({
+  ...ingredient,
+  quantity: quantityText(ingredient.quantity),
+  unit: ingredient.unit ?? '',
+  choice: defaultChoice({ ...ingredient, candidates }),
+  suggested: ingredient.match ? [ingredient.match, ...candidates] : candidates,
+  recipe,
+});
+
 export const toIngredientRows = (ingredients: readonly DraftIngredient[]): DraftIngredientRow[] =>
-  ingredients.map(({ candidates, ...ingredient }) => ({
-    ...ingredient,
-    quantity: quantityText(ingredient.quantity),
-    unit: ingredient.unit ?? '',
-    choice: defaultChoice({ ...ingredient, candidates }),
-    suggested: ingredient.match ? [ingredient.match, ...candidates] : candidates,
-  }));
+  ingredients.map(({ recipe, ...ingredient }) =>
+    toRow(ingredient, recipe ? { ...recipe, ingredients: recipe.ingredients.map((sub) => toRow(sub, null)) } : null),
+  );
+
+/** Creating the dish makes this component from the recipe read for it, rather than using one the cook has. */
+export const makesRecipe = (row: Pick<DraftIngredientRow, 'choice' | 'recipe'>): boolean =>
+  row.recipe !== null && (row.choice === 'newComponent' || row.choice === 'eitherWay');
+
+/** The rows and, for components made from the read recipe, their own ingredients: all the cook decides on. */
+const withRecipeRows = (rows: readonly DraftIngredientRow[]): DraftIngredientRow[] =>
+  rows.flatMap((row) => [row, ...(makesRecipe(row) ? (row.recipe?.ingredients ?? []) : [])]);
 
 const NEW_CHOICES = ['newIngredient', 'newComponent', 'eitherWay', 'skip'] as const;
 
@@ -92,12 +114,12 @@ export const isPickingTheirs = (row: Pick<DraftIngredientRow, 'choice' | 'match'
 /** The cook still has to decide: buy or make, whether it is one of theirs, or which of theirs. */
 export const needsDecision = (row: Pick<DraftIngredientRow, 'choice' | 'match'>): boolean => row.choice === null || isPickingTheirs(row);
 
-export const undecidedCount = (rows: readonly DraftIngredientRow[]): number => rows.filter(needsDecision).length;
+export const undecidedCount = (rows: readonly DraftIngredientRow[]): number => withRecipeRows(rows).filter(needsDecision).length;
 
 /** A staple is offered only for an ingredient the dish adds. */
 export const canBeStaple = (row: Pick<DraftIngredientRow, 'choice'>): boolean => row.choice === 'newIngredient';
 
-function toLine(row: DraftIngredientRow): NewDishLine | null {
+function toLine(row: DraftIngredientRow): RecipeLine | null {
   const extras = { quantity: toQuantity(row.quantity), unit: row.unit || null, note: row.note };
   const created = { kind: 'new' as const, name: row.name, isStaple: false, canBuyToo: false };
   switch (row.choice) {
@@ -120,11 +142,33 @@ function toLine(row: DraftIngredientRow): NewDishLine | null {
   }
 }
 
+const toRecipeLines = (rows: readonly DraftIngredientRow[]): RecipeLine[] =>
+  rows.map(toLine).filter((line): line is RecipeLine => line !== null);
+
+const toComponentRecipe = ({ instructions, servings, makeAheadMinutes, ingredients }: DraftRecipeRows): ComponentRecipe => ({
+  instructions,
+  servings,
+  makeAheadMinutes,
+  lines: toRecipeLines(ingredients),
+});
+
+/** The dish's lines; a component made from the read recipe brings that recipe along. */
 export const toNewDishLines = (rows: readonly DraftIngredientRow[]): NewDishLine[] =>
-  rows.map(toLine).filter((line): line is NewDishLine => line !== null);
+  rows.flatMap((row): NewDishLine[] => {
+    const line = toLine(row);
+    if (!line) return [];
+    if (line.target.kind === 'new' && row.recipe && makesRecipe(row)) {
+      return [{ ...line, target: { ...line.target, recipe: toComponentRecipe(row.recipe) } }];
+    }
+    return [line];
+  });
 
 const uniqueNames = (rows: readonly DraftIngredientRow[], choices: readonly IngredientChoice[]) =>
-  new Set(rows.filter((row) => row.choice !== null && choices.includes(row.choice)).map((row) => row.name.toLowerCase())).size;
+  new Set(
+    withRecipeRows(rows)
+      .filter((row) => row.choice !== null && choices.includes(row.choice))
+      .map((row) => row.name.toLowerCase()),
+  ).size;
 
 /** How many ingredients and components creating the dish will add; buy-or-make adds one of each. */
 export const countNew = (rows: readonly DraftIngredientRow[]) => ({

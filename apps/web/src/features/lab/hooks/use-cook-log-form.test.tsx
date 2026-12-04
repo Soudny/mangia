@@ -13,6 +13,7 @@ const version = (id: number, name: string, isMain: boolean) => ({
   name,
   status: 'active',
   servings: null,
+  makeAheadMinutes: null,
   parentVersionId: null,
   isMain,
   createdAt: '2026-11-01T10:00:00Z',
@@ -29,6 +30,7 @@ const dish = {
   versionCount: 2,
   storeBought: null,
   imageId: null,
+  leadMinutes: 0,
   versions: [version(6, 'Old', false), version(7, 'Classic', true)],
   usedBy: [],
 };
@@ -40,6 +42,7 @@ const versionDetails = {
   dishKind: 'dish',
   instructions: '',
   parentVersionName: null,
+  timing: { waitMinutes: 0, makeAheadMinutes: null, leadMinutes: 0, components: [] },
   lines: [
     {
       kind: 'slot',

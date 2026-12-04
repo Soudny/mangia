@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { NewDishLine } from '@mangia/contracts/dishes';
+import type { ComponentRecipe, NewDishLine } from '@mangia/contracts/dishes';
 import type { Db } from '../../../../shared/db/db.module.js';
 import { ConflictError } from '../../../../shared/errors/app-error.js';
 import type { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
@@ -59,6 +59,7 @@ const command = (lines: NewDishLine[]) =>
     course: 'main',
     versionName: 'Original',
     instructions: '1. Fry.',
+    makeAheadMinutes: null,
     lines,
     image: null,
   });
@@ -98,6 +99,7 @@ describe('CreateDishHandler', () => {
       status: 'active',
       instructions: '1. Fry.',
       servings: undefined,
+      makeAheadMinutes: null,
     });
     expect(dishes.setMainVersion).toHaveBeenCalledWith(tx, 1, 100);
     expect(versions.insertLines).not.toHaveBeenCalled();
@@ -155,9 +157,59 @@ describe('CreateDishHandler', () => {
       status: 'active',
       instructions: undefined,
       servings: undefined,
+      makeAheadMinutes: undefined,
     });
     expect(dishes.setMainVersion).toHaveBeenCalledWith(tx, 2, 101);
     expect(versions.insertLines).toHaveBeenCalledWith(tx, 100, [{ kind: 'item', ref: { type: 'component', id: 2 }, ...extras }]);
+  });
+
+  it('creates a new component with the recipe its line brings, and what that recipe names', async () => {
+    const { handler, tx, dishes, versions, refs, photos, ownership } = setup();
+    const recipe: ComponentRecipe = {
+      instructions: '1. Knead. [wait 2h] ![](https://example.com/knead.jpg)',
+      servings: 4,
+      makeAheadMinutes: 1440,
+      lines: [
+        {
+          target: { kind: 'new', type: 'ingredient', name: 'Flour', isStaple: true, canBuyToo: false },
+          ...extras,
+          quantity: 500,
+          unit: 'g',
+        },
+        { target: { kind: 'existing', ref: { type: 'ingredient', id: 7 } }, ...extras },
+      ],
+    };
+    photos.method.mockImplementation((_user: string, instructions: string) =>
+      Promise.resolve(instructions.replace(/!\[\]\(https:[^)]+\)/, '![](image:saved)')),
+    );
+
+    await handler.execute(
+      command([
+        { target: { kind: 'new', type: 'component', name: 'Pizza dough', isStaple: false, canBuyToo: false, recipe }, ...extras },
+        { target: { kind: 'new', type: 'ingredient', name: 'flour', isStaple: false, canBuyToo: false }, ...extras },
+      ]),
+    );
+
+    expect(ownership.refs).toHaveBeenCalledWith(USER, [{ type: 'ingredient', id: 7 }]);
+    expect(versions.insert).toHaveBeenNthCalledWith(2, tx, {
+      dishId: 2,
+      name: 'Original',
+      status: 'active',
+      instructions: '1. Knead. [wait 2h] ![](image:saved)',
+      servings: 4,
+      makeAheadMinutes: 1440,
+    });
+    expect(refs.ingredientNamed).toHaveBeenCalledTimes(1);
+    expect(refs.ingredientNamed).toHaveBeenCalledWith(tx, USER, 'Flour', true);
+    expect(versions.insertLines).toHaveBeenCalledWith(tx, 101, [
+      { kind: 'item', ref: { type: 'ingredient', id: 50 }, ...extras, quantity: 500, unit: 'g' },
+      { kind: 'item', ref: { type: 'ingredient', id: 7 }, ...extras },
+    ]);
+    expect(versions.insertLines).toHaveBeenLastCalledWith(tx, 100, [
+      { kind: 'item', ref: { type: 'component', id: 2 }, ...extras },
+      { kind: 'item', ref: { type: 'ingredient', id: 50 }, ...extras },
+    ]);
+    expect(dishes.insert).toHaveBeenCalledTimes(2);
   });
 
   it('uses a component that already has the name', async () => {

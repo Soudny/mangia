@@ -41,6 +41,7 @@ export function NewDishPanel({ kind }: Props) {
       <NewDishFields
         register={form.register}
         hasDescription={kind === 'dish'}
+        hasInvalidMakeAhead={form.hasInvalidMakeAhead}
         canSubmit={form.canSubmit}
         onSubmit={(event) => {
           void form.submit(event);
@@ -56,13 +57,14 @@ export function NewDishPanel({ kind }: Props) {
           />
         }
         ingredientList={
-          form.ingredients.length > 0 ? (
+          form.ingredients.rows.length > 0 ? (
             <DraftIngredientList
-              rows={form.ingredients}
-              newCount={form.newIngredientCount}
-              undecided={form.undecided}
+              rows={form.ingredients.rows}
+              newCount={form.ingredients.newCount}
+              undecided={form.ingredients.undecided}
               renderPicker={(onPick) => <RefPicker value={null} onChange={onPick} shouldAutoFocus />}
-              onChange={form.changeIngredient}
+              onChange={form.ingredients.change}
+              onChangeInRecipe={form.ingredients.changeInRecipe}
             />
           ) : null
         }

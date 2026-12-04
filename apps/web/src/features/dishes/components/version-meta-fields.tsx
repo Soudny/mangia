@@ -10,7 +10,7 @@ export function VersionMetaFields({ register, version }: Props) {
   const t = useT();
   const isLocked = (status: VersionStatus) => version.isMain && status !== 'active';
   return (
-    <div className="card grid gap-4 p-4 sm:grid-cols-[1fr_10rem_7rem]">
+    <div className="card grid gap-4 p-4 sm:grid-cols-[1fr_10rem_7rem_8rem]">
       <div>
         <label className="label" htmlFor="v-name">
           {t('versions.name')}
@@ -38,6 +38,21 @@ export function VersionMetaFields({ register, version }: Props) {
         </label>
         <input id="v-servings" className="input" inputMode="numeric" {...register('servings')} />
       </div>
+      <div>
+        <label className="label" htmlFor="v-make-ahead">
+          {t('timing.makeAhead')}
+        </label>
+        <input
+          id="v-make-ahead"
+          className="input"
+          placeholder={t('timing.makeAheadPlaceholder')}
+          aria-describedby="v-make-ahead-help"
+          {...register('makeAhead')}
+        />
+      </div>
+      <p id="v-make-ahead-help" className="text-xs text-muted sm:col-span-4">
+        {t('timing.makeAheadHelp')}
+      </p>
     </div>
   );
 }

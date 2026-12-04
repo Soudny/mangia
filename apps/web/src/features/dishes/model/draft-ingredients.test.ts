@@ -23,6 +23,7 @@ const ingredient = (overrides: Partial<DraftIngredient> = {}): DraftIngredient =
   newType: 'ingredient',
   isEitherWay: false,
   isStaple: false,
+  recipe: null,
   ...overrides,
 });
 

@@ -13,6 +13,7 @@ const DRAFT = {
   course: 'breakfast',
   imageUrl: null,
   instructions: '1. Fry.',
+  makeAheadMinutes: null,
   ingredients: [],
 };
 

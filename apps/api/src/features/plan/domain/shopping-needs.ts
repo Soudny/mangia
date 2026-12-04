@@ -1,6 +1,7 @@
 import type { Ref } from '@mangia/contracts/cookbook';
 import type { ResolveProblem } from '@mangia/contracts/plan';
 import type { CookbookGraph, GraphAmount, GraphLine } from '../../../shared/cookbook-graph/graph.js';
+import { ownMinutes } from '../../../shared/cookbook-graph/lead-time.js';
 import { createResolver, mainVersionOf, NOTHING_ON_HAND, type ResolvedChoice } from './resolve.js';
 
 export type PlannedDishRef = { dishId: number; portions: number };
@@ -11,6 +12,8 @@ export type IngredientNeed = {
   amounts: Map<string, number>;
   hasUnmeasured: boolean;
   usedBy: Set<number>;
+  /** How long before serving the earliest recipe that uses it starts (a dough made the day before). */
+  neededAheadMinutes: number;
 };
 
 export type ShoppingNeeds = {
@@ -26,7 +29,8 @@ export function scaleFactor(portions: number, servings: number | null | undefine
   return servings ? portions / servings : 1;
 }
 
-type Walk = { factor: number; dishId: number; stack: readonly number[] };
+/** `readyBy` is how long before serving what the walked lines name has to be ready (bought, or made). */
+type Walk = { factor: number; dishId: number; stack: readonly number[]; readyBy: number };
 
 class NeedsCollector {
   readonly needs = new Map<number, IngredientNeed>();
@@ -40,7 +44,7 @@ class NeedsCollector {
     if (walk.stack.includes(id)) return;
     const version = mainVersionOf(this.graph, this.graph.dishes.get(id));
     if (!version) return;
-    const inner = { ...walk, stack: [...walk.stack, id] };
+    const inner = { ...walk, stack: [...walk.stack, id], readyBy: walk.readyBy + ownMinutes(version) };
     for (const line of version.lines) {
       const ref = this.refOf(line);
       if (ref) this.collectRef(ref, line, inner);
@@ -61,8 +65,10 @@ class NeedsCollector {
       amounts: new Map(),
       hasUnmeasured: false,
       usedBy: new Set(),
+      neededAheadMinutes: 0,
     };
     need.usedBy.add(walk.dishId);
+    need.neededAheadMinutes = Math.max(need.neededAheadMinutes, walk.readyBy);
     if (amount.quantity === null || amount.quantity === undefined) {
       need.hasUnmeasured = true;
     } else {
@@ -79,7 +85,9 @@ class NeedsCollector {
 
 /**
  * Everything the planned dishes need, following their main versions into components and through choices (the option
- * the cook would use when buying everything). Components are made in full for each dish that uses them.
+ * the cook would use when buying everything). Components are made in full for each dish that uses them. An ingredient
+ * is needed when the recipe that uses it starts: before its dish, by the dish's waits and make-ahead, and before that
+ * by those of every component it is in.
  */
 export function shoppingNeeds(graph: CookbookGraph, dishes: readonly PlannedDishRef[]): ShoppingNeeds {
   const collector = new NeedsCollector(graph);
@@ -87,7 +95,7 @@ export function shoppingNeeds(graph: CookbookGraph, dishes: readonly PlannedDish
   const problems: ResolveProblem[] = [];
   for (const { dishId, portions } of dishes) {
     const servings = mainVersionOf(graph, graph.dishes.get(dishId))?.servings;
-    collector.collectDish(dishId, { factor: scaleFactor(portions, servings), dishId, stack: [] });
+    collector.collectDish(dishId, { factor: scaleFactor(portions, servings), dishId, stack: [], readyBy: 0 });
     const resolution = collector.resolution(dishId);
     choices.push(...resolution.choices);
     if (resolution.problem) problems.push(resolution.problem);

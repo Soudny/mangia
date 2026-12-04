@@ -6,7 +6,14 @@ import { addDish, dishesNotOnMenu, menuGroups, moveWithinCourse, removeDish } fr
 import { orderActions } from './order-statuses';
 import { publicMenuUrl, qrFileName } from './share-link';
 
-const dish = (id: number, course: DishListItem['course']) => ({ id, name: `Dish ${String(id)}`, description: null, course, imageId: null });
+const dish = (id: number, course: DishListItem['course']) => ({
+  id,
+  name: `Dish ${String(id)}`,
+  description: null,
+  course,
+  imageId: null,
+  leadMinutes: 0,
+});
 
 const saved = [dish(1, 'main'), dish(2, 'antipasto'), dish(3, null), dish(4, 'main')];
 const dishIds = [1, 2, 3, 4];

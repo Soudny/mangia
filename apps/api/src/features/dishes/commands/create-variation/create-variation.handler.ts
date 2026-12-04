@@ -40,6 +40,7 @@ export class CreateVariationHandler implements ICommandHandler<CreateVariation, 
         name: name ?? `${version.name} #${String(versionCount + 1)}`,
         instructions: version.instructions,
         servings: version.servings,
+        makeAheadMinutes: version.makeAheadMinutes,
         status: 'experimental',
       });
       await this.versions.insertLines(tx, id, buyInstead(await this.versions.readLines(tx, version.id), storeBought));

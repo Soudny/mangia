@@ -1,11 +1,17 @@
 import { Logger } from '@nestjs/common';
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
-import type { DraftIngredient, ReadRecipeSourceQuery, RecipeDraft } from '@mangia/contracts/dishes';
+import type { DraftRecipeIngredient, ReadRecipeSourceQuery, RecipeDraft } from '@mangia/contracts/dishes';
 import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
 import type { CookbookGraph } from '../../../../shared/cookbook-graph/graph.js';
 import { RecipeNotFoundError } from '../../../../shared/errors/app-error.js';
 import type { CookbookCatalogue } from '../../domain/catalogue.js';
-import { applyMatches, ingredientsToMatch, type MatchContext } from '../../domain/ingredient-matching.js';
+import {
+  allIngredients,
+  applyMatches,
+  fromAllIngredients,
+  ingredientsToMatch,
+  type MatchContext,
+} from '../../domain/ingredient-matching.js';
 import { hasRecipe, toRecipeDraft } from '../../domain/recipe-draft.js';
 import { IngredientMatcher } from '../../recipe-source/ingredient-matcher.js';
 import { RecipeReader } from '../../recipe-source/recipe-reader.js';
@@ -41,12 +47,14 @@ export class ReadRecipeSourceHandler implements IQueryHandler<ReadRecipeSource, 
     const catalogue = toCatalogue(graph);
     const extraction = await this.reader.read(source, transcript, photos);
     if (!hasRecipe(extraction)) throw new RecipeNotFoundError(extraction.problem?.trim() ?? '');
-    const draft = toRecipeDraft(extraction, catalogue, photos.dish);
-    return { ...draft, ingredients: await this.matched(draft.ingredients, { catalogue, language: source.language ?? null }) };
+    const language = source.language ?? null;
+    const draft = toRecipeDraft(extraction, catalogue, { fallbackImageUrl: photos.dish, language });
+    const matched = await this.matched(allIngredients(draft.ingredients), { catalogue, language });
+    return { ...draft, ingredients: fromAllIngredients(draft.ingredients, matched) };
   }
 
   /** Matches what the names alone did not. Matching only helps, so when it fails the cook still gets the recipe. */
-  private async matched(ingredients: DraftIngredient[], context: MatchContext): Promise<DraftIngredient[]> {
+  private async matched(ingredients: DraftRecipeIngredient[], context: MatchContext): Promise<DraftRecipeIngredient[]> {
     const open = ingredientsToMatch(ingredients, context);
     if (open.length === 0) return ingredients;
     try {

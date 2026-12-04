@@ -1,5 +1,6 @@
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishDetails, VersionDetails } from '@mangia/contracts/dishes';
+import { PlanAheadCard } from '../components/plan-ahead-card';
 import { PrerequisitesCard } from '../components/prerequisites-card';
 import { RecipeIngredients } from '../components/recipe-ingredients';
 import { RecipeMethod } from '../components/recipe-method';
@@ -17,7 +18,7 @@ export function VersionView({ version, dish, onSelect, onEdit }: Props) {
   const actions = useVersionActions(version, dish, onSelect);
   const pairs = useStoreBoughtPairs();
   const stepPhotos = useStepPhotos(version.id, version.instructions);
-  const prerequisites = prerequisitesOf(version.lines, pairs);
+  const prerequisites = prerequisitesOf(version.lines, pairs, version.timing.components);
   return (
     <section className="min-w-0 space-y-6">
       <ErrorAlert error={actions.error ?? stepPhotos.error} />
@@ -33,6 +34,7 @@ export function VersionView({ version, dish, onSelect, onEdit }: Props) {
           onDelete={actions.remove}
         />
       </div>
+      <PlanAheadCard timing={version.timing} />
       {prerequisites.length > 0 ? (
         <PrerequisitesCard
           prerequisites={prerequisites}

@@ -181,10 +181,13 @@ export const variants = pgTable(
     instructions: text('instructions').notNull().default(''),
     status: text('status', { enum: VERSION_STATUSES }).notNull().default('experimental'),
     servings: integer('servings'),
+    /** How long before it is eaten or used it has to be made (dough that rests overnight), or null. */
+    makeAheadMinutes: integer('make_ahead_minutes'),
     ...timestamps,
   },
   (t) => [
     index('variants_dish_idx').on(t.dishId),
+    check('variants_make_ahead_ck', sql`${t.makeAheadMinutes} is null or ${t.makeAheadMinutes} > 0`),
     check('variants_status_ck', sql`${t.status} in ('experimental', 'active', 'retired')`),
     check('variants_servings_ck', sql`${t.servings} is null or ${t.servings} > 0`),
   ],

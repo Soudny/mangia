@@ -5,6 +5,7 @@ import { EmptyState } from '@/shared/ui/empty-state';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { ShoppingPlanDetails } from '@mangia/contracts/plan';
 import { useDeleteShoppingPlan } from '../api/use-delete-shopping-plan';
+import { PlanAheadNotice } from '../components/plan-ahead-notice';
 import { ShoppingPlanHeading } from '../components/shopping-plan-heading';
 import { StoreChips } from '../components/store-chips';
 import { usePlanStores } from '../hooks/use-plan-stores';
@@ -38,6 +39,7 @@ export function ShoppingPlanView({ plan }: Props) {
           {problemText(t, problem)}
         </Alert>
       ))}
+      <PlanAheadNotice dishes={plan.dishes} items={plan.items} />
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0">
           {plan.items.length === 0 ? <EmptyState>{t('shop.noItems')}</EmptyState> : <ShoppingList planId={plan.id} items={plan.items} />}

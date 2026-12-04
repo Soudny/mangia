@@ -30,6 +30,7 @@ export function toShoppingList(
           amounts: toAmounts(need.amounts),
           hasUnmeasured: need.hasUnmeasured,
           usedBy: [...need.usedBy].map(dishName),
+          neededAheadMinutes: need.neededAheadMinutes,
           productEan: ingredient.productEan,
           productLabel: ingredient.productLabel ?? null,
         },

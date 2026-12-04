@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
+import { methodWaitMinutes } from '@mangia/contracts/dishes';
 import { DB, type Db } from '../db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../db/schema.js';
 import { type CookbookGraph, emptyGraph, type GraphSlotOption, toRef } from './graph.js';
@@ -24,12 +25,7 @@ export class CookbookGraphRepository {
         .select({ id: dishes.id, name: dishes.name, kind: dishes.kind, course: dishes.course, mainVersionId: dishes.championVariantId })
         .from(dishes)
         .where(eq(dishes.userId, userId)),
-      this.db
-        .select({ id: variants.id, dishId: variants.dishId, servings: variants.servings })
-        .from(variants)
-        .innerJoin(dishes, eq(dishes.id, variants.dishId))
-        .where(eq(dishes.userId, userId))
-        .orderBy(asc(variants.id)),
+      this.versions(userId),
       this.db
         .select({
           id: variantLines.id,
@@ -65,7 +61,7 @@ export class CookbookGraphRepository {
     for (const i of ingredientRows) graph.ingredients.set(i.id, i);
     for (const d of dishRows) graph.dishes.set(d.id, { ...d, versionIds: [] });
     for (const v of versionRows) {
-      graph.versions.set(v.id, { id: v.id, dishId: v.dishId, servings: v.servings, lines: [] });
+      graph.versions.set(v.id, { ...v, lines: [] });
       graph.dishes.get(v.dishId)?.versionIds.push(v.id);
     }
     const optionsByLine = new Map<number, GraphSlotOption[]>();
@@ -85,5 +81,22 @@ export class CookbookGraphRepository {
       );
     }
     return graph;
+  }
+
+  /** The cook's versions, with how long each one's method waits. */
+  private async versions(userId: string) {
+    const rows = await this.db
+      .select({
+        id: variants.id,
+        dishId: variants.dishId,
+        servings: variants.servings,
+        instructions: variants.instructions,
+        makeAheadMinutes: variants.makeAheadMinutes,
+      })
+      .from(variants)
+      .innerJoin(dishes, eq(dishes.id, variants.dishId))
+      .where(eq(dishes.userId, userId))
+      .orderBy(asc(variants.id));
+    return rows.map(({ instructions, ...version }) => ({ ...version, waitMinutes: methodWaitMinutes(instructions) }));
   }
 }

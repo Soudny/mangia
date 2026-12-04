@@ -1,0 +1,2 @@
+ALTER TABLE "variants" ADD COLUMN "make_ahead_minutes" integer;--> statement-breakpoint
+ALTER TABLE "variants" ADD CONSTRAINT "variants_make_ahead_ck" CHECK ("variants"."make_ahead_minutes" is null or "variants"."make_ahead_minutes" > 0);

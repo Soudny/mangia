@@ -3,6 +3,8 @@ import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import { and, asc, count, eq, sql } from 'drizzle-orm';
 import type { DishKind } from '@mangia/contracts/cookbook';
 import type { DishListItem } from '@mangia/contracts/dishes';
+import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
+import { dishLead } from '../../../../shared/cookbook-graph/lead-time.js';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, variants } from '../../../../shared/db/schema.js';
 
@@ -17,11 +19,14 @@ export class ListDishes extends Query<DishListItem[]> {
 
 @QueryHandler(ListDishes)
 export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem[]> {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly graphs: CookbookGraphRepository,
+  ) {}
 
   async execute({ userId, kind }: ListDishes): Promise<DishListItem[]> {
     const where = kind ? and(eq(dishes.userId, userId), eq(dishes.kind, kind)) : eq(dishes.userId, userId);
-    const [rows, counts] = await Promise.all([
+    const [rows, counts, graph] = await Promise.all([
       this.db
         .select({ dish: dishes, mainVersionName: variants.name, storeBoughtName: ingredients.name })
         .from(dishes)
@@ -35,6 +40,7 @@ export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem
         .innerJoin(dishes, eq(dishes.id, variants.dishId))
         .where(where)
         .groupBy(variants.dishId),
+      this.graphs.load(userId),
     ]);
     const versionCounts = new Map(counts.map((row) => [row.dishId, row.versions]));
     return rows.map(({ dish, mainVersionName, storeBoughtName }) => ({
@@ -51,6 +57,7 @@ export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem
           ? { id: dish.storeBoughtIngredientId, name: storeBoughtName }
           : null,
       imageId: dish.imageId,
+      leadMinutes: dishLead(graph, dish.id),
     }));
   }
 }

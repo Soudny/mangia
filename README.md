@@ -13,6 +13,13 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   offers a variation that buys it instead. Dishes carry a course (antipasto,
   main, dessert…), which recipe import fills in along with staples, and it
   asks whether things you could buy or make are an ingredient or a component.
+- **Timing**: a step can end with a wait (`[wait 12h]`, `[čekaj 30m]`) and a
+  version can say how long before it is eaten or used it has to be ready
+  (make ahead). From those and its components', every dish knows how far
+  ahead to start ("Start the day before"), shown on the recipe, in the
+  cookbook and on Let's cook; shopping plans mark what to buy the day before.
+  Recipe import reads waits, and a part the recipe makes separately (a pizza's
+  dough) becomes a component with its own ingredients and steps.
 - **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a

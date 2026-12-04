@@ -3,6 +3,8 @@ import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import { and, asc, eq } from 'drizzle-orm';
 import type { DishName } from '@mangia/contracts/cookbook';
 import type { DishDetails, StoreBoughtIngredient } from '@mangia/contracts/dishes';
+import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
+import { dishLead } from '../../../../shared/cookbook-graph/lead-time.js';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
@@ -25,13 +27,15 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly ownership: CookbookOwnership,
+    private readonly graphs: CookbookGraphRepository,
   ) {}
 
   async execute({ userId, id }: GetDish): Promise<DishDetails> {
     const dish = await this.ownership.dish(userId, id);
-    const [versionRows, storeBought] = await Promise.all([
+    const [versionRows, storeBought, graph] = await Promise.all([
       this.db.select().from(variants).where(eq(variants.dishId, id)).orderBy(asc(variants.id)),
       this.storeBought(dish.storeBoughtIngredientId),
+      this.graphs.load(userId),
     ]);
     const main = versionRows.find((version) => version.id === dish.championVariantId);
     return {
@@ -45,6 +49,7 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
       versionCount: versionRows.length,
       storeBought,
       imageId: dish.imageId,
+      leadMinutes: dishLead(graph, dish.id),
       versions: versionRows.map((version) => toVersionListItem(version, dish.championVariantId)),
       usedBy: dish.kind === 'component' ? await this.usedBy(userId, id) : [],
     };

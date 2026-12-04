@@ -3,7 +3,9 @@ import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
 import type { LineView, VersionDetails } from '@mangia/contracts/dishes';
+import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
 import { toRef } from '../../../../shared/cookbook-graph/graph.js';
+import { versionTiming } from '../../../../shared/cookbook-graph/lead-time.js';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
@@ -42,14 +44,16 @@ export class GetVersionHandler implements IQueryHandler<GetVersion, VersionDetai
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly ownership: CookbookOwnership,
+    private readonly graphs: CookbookGraphRepository,
   ) {}
 
   async execute({ userId, versionId }: GetVersion): Promise<VersionDetails> {
     const { version, dish } = await this.ownership.version(userId, versionId);
-    const [lines, options, parentName] = await Promise.all([
+    const [lines, options, parentName, graph] = await Promise.all([
       this.db.select().from(variantLines).where(eq(variantLines.variantId, versionId)).orderBy(asc(variantLines.position)),
       this.options(versionId),
       this.versionName(version.parentVariantId),
+      this.graphs.load(userId),
     ]);
     const refs: Ref[] = [...lines.filter((line) => line.kind === 'item').map(toRef), ...options.map(toRef)];
     const named = await this.namer(userId, refs);
@@ -61,6 +65,7 @@ export class GetVersionHandler implements IQueryHandler<GetVersion, VersionDetai
       instructions: version.instructions,
       parentVersionName: parentName,
       lines: lines.map((line) => toLineView(line, options, named)),
+      timing: versionTiming(graph, graph.versions.get(versionId) ?? { id: versionId, dishId: dish.id, lines: [] }),
     };
   }
 
