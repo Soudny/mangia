@@ -20,6 +20,11 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   cookbook and on Let's cook; shopping plans mark what to buy the day before.
   Recipe import reads waits, and a part the recipe makes separately (a pizza's
   dough) becomes a component with its own ingredients and steps.
+- **New dishes**: start from a link, from a recipe you paste, or write it
+  yourself; a read recipe fills in the same form for you to check. The method
+  stays plain text, with tools for it: Enter continues the numbered steps, and
+  buttons add a step, number the lines, put a pause or a photo on the step the
+  cursor is in, and preview it as the recipe page shows it.
 - **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a

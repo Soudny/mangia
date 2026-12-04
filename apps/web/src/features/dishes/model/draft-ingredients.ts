@@ -57,6 +57,22 @@ export const toIngredientRows = (ingredients: readonly DraftIngredient[]): Draft
     toRow(ingredient, recipe ? { ...recipe, ingredients: recipe.ingredients.map((sub) => toRow(sub, null)) } : null),
   );
 
+/** A row for one of the cook's own ingredients or components, added by hand. */
+export const pickedRow = (ref: NamedRef): DraftIngredientRow => ({
+  name: ref.name,
+  sourceName: null,
+  quantity: '',
+  unit: '',
+  note: null,
+  match: ref,
+  newType: ref.type,
+  isEitherWay: false,
+  isStaple: false,
+  choice: 'match',
+  suggested: [ref],
+  recipe: null,
+});
+
 /** Creating the dish makes this component from the recipe read for it, rather than using one the cook has. */
 export const makesRecipe = (row: Pick<DraftIngredientRow, 'choice' | 'recipe'>): boolean =>
   row.recipe !== null && (row.choice === 'newComponent' || row.choice === 'eitherWay');

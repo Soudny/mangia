@@ -39,6 +39,7 @@ export function useVersionForm(version: VersionDetails, onSaved: () => void) {
 
   return {
     register: form.register,
+    control: form.control,
     lines,
     changeLines: (next: DraftLine[]) => {
       setLines(next);

@@ -19,6 +19,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, lazy: () => import('./routes/home-page').then((home) => ({ Component: home.HomePage })) },
       { path: 'dishes', lazy: () => dishes().then((feature) => ({ Component: feature.DishesPage })) },
+      { path: 'dishes/new', lazy: () => dishes().then((feature) => ({ Component: feature.NewDishPage })) },
       { path: 'dishes/:id', lazy: () => dishes().then((feature) => ({ Component: feature.DishPage })) },
       { path: 'ingredients', lazy: () => ingredients().then((feature) => ({ Component: feature.IngredientsPage })) },
       { path: 'lab', lazy: () => lab().then((feature) => ({ Component: feature.LabPage })) },

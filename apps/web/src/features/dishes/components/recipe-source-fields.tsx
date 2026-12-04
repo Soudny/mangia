@@ -4,53 +4,41 @@ import type { RecipeSourceMode } from '../hooks/use-recipe-source';
 
 type Props = {
   mode: RecipeSourceMode;
-  onModeChange: (mode: RecipeSourceMode) => void;
   url: string;
   onUrlChange: (url: string) => void;
   text: string;
   onTextChange: (text: string) => void;
   canRead: boolean;
   isReading: boolean;
-  isFilled: boolean;
   onRead: () => void;
+  onBack: () => void;
   children: ReactNode;
 };
 
-const MODES: RecipeSourceMode[] = ['url', 'text'];
-
+/** The link or the recipe text to read; reading fills in the new dish's form. */
 export function RecipeSourceFields(props: Props) {
   const t = useT();
+  const isUrl = props.mode === 'url';
   return (
     <form
-      className="space-y-2 rounded-md border border-dashed border-line p-3"
+      className="card space-y-3 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (props.canRead) props.onRead();
       }}
     >
-      <p className="font-semibold">{t('recipeSource.title')}</p>
-      <p className="text-sm text-muted">{t('recipeSource.help')}</p>
-      <div className="inline-flex rounded-md border border-line bg-surface p-1" role="tablist">
-        {MODES.map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            role="tab"
-            aria-selected={props.mode === mode}
-            className={`rounded-md px-3 py-1 text-sm ${props.mode === mode ? 'bg-basil text-on-basil' : 'text-muted hover:text-ink'}`}
-            onClick={() => {
-              props.onModeChange(mode);
-            }}
-          >
-            {t(mode === 'url' ? 'recipeSource.link' : 'recipeSource.paste')}
-          </button>
-        ))}
+      <div>
+        <label className="label" htmlFor="recipe-source">
+          {t(isUrl ? 'newDish.fromLink' : 'newDish.fromText')}
+        </label>
+        <p className="text-sm text-muted">{t(isUrl ? 'recipeSource.linkHelp' : 'recipeSource.pasteHelp')}</p>
       </div>
-      {props.mode === 'url' ? (
+      {isUrl ? (
         <input
+          id="recipe-source"
           className="input"
           type="url"
-          aria-label={t('recipeSource.link')}
+          autoFocus
           placeholder={t('recipeSource.linkPlaceholder')}
           value={props.url}
           onChange={(event) => {
@@ -59,9 +47,10 @@ export function RecipeSourceFields(props: Props) {
         />
       ) : (
         <textarea
+          id="recipe-source"
           className="input"
-          rows={6}
-          aria-label={t('recipeSource.paste')}
+          rows={10}
+          autoFocus
           placeholder={t('recipeSource.pastePlaceholder')}
           value={props.text}
           onChange={(event) => {
@@ -71,11 +60,13 @@ export function RecipeSourceFields(props: Props) {
       )}
       {props.children}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn-ghost" disabled={!props.canRead}>
+        <button type="submit" className="btn-primary" disabled={!props.canRead}>
           {t(props.isReading ? 'recipeSource.reading' : 'recipeSource.read')}
         </button>
+        <button type="button" className="btn-ghost" disabled={props.isReading} onClick={props.onBack}>
+          {t('newDish.otherWay')}
+        </button>
         {props.isReading ? <span className="text-sm text-muted">{t('recipeSource.readingHelp')}</span> : null}
-        {props.isFilled ? <span className="text-sm text-muted">{t('recipeSource.filled')}</span> : null}
       </div>
     </form>
   );

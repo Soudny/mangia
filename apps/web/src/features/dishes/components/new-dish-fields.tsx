@@ -12,8 +12,10 @@ type Props = {
   canSubmit: boolean;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   onCancel: () => void;
-  /** The read recipe's ingredients, shown under the instructions. */
-  ingredientList?: ReactNode;
+  /** The dish's ingredients. */
+  ingredientList: ReactNode;
+  /** The method's editor, under the ingredients. */
+  method: ReactNode;
   /** The dish's photo, shown under its description. */
   photo?: ReactNode;
   children: ReactNode;
@@ -26,13 +28,14 @@ export function NewDishFields({
   canSubmit,
   onSubmit,
   onCancel,
+  method,
   ingredientList,
   photo,
   children,
 }: Props) {
   const t = useT();
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
+    <form onSubmit={onSubmit} className="card space-y-4 p-4">
       {children}
       <div className="grid gap-3 sm:grid-cols-[1fr_7rem_8rem]">
         <div>
@@ -74,20 +77,9 @@ export function NewDishFields({
       ) : null}
       {hasDescription ? <CourseSelect id="dish-course" registration={register('course', { setValueAs: toCourse })} /> : null}
       {photo}
-      <div>
-        <label className="label" htmlFor="dish-instructions">
-          {t('versions.instructions')}
-        </label>
-        <textarea
-          id="dish-instructions"
-          className="input min-h-32 font-[inherit] leading-relaxed"
-          placeholder={t('versions.instructionsPlaceholder')}
-          {...register('instructions')}
-        />
-        <p className="mt-1 text-xs text-muted">{t('timing.inMethodHelp')}</p>
-      </div>
       {ingredientList}
-      <div className="flex gap-2">
+      {method}
+      <div className="flex gap-2 border-t border-line pt-4">
         <button type="submit" className="btn-primary" disabled={!canSubmit}>
           {t('dishes.create')}
         </button>

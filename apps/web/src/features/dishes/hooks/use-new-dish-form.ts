@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
@@ -26,14 +25,13 @@ export function useNewDishForm(kind: DishKind) {
   const t = useT();
   const navigate = useNavigate();
   const createDish = useCreateDish();
-  const [isOpen, setIsOpen] = useState(false);
   const ingredients = useDraftIngredients();
   const form = useForm<NewDishValues, unknown, z.output<typeof NewDishFields>>({
     resolver: zodResolver(NewDishFields),
     defaultValues: EMPTY,
   });
   const name = useWatch({ control: form.control, name: 'name' });
-  const photo = useNewDishPhoto(useWatch({ control: form.control, name: 'instructions' }));
+  const photo = useNewDishPhoto();
 
   const submit = form.handleSubmit(({ servings, makeAhead, ...values }) => {
     createDish.mutate(
@@ -55,17 +53,8 @@ export function useNewDishForm(kind: DishKind) {
   });
 
   return {
-    isOpen,
-    open: () => {
-      setIsOpen(true);
-    },
-    close: () => {
-      setIsOpen(false);
-      form.reset(EMPTY);
-      ingredients.clear();
-      photo.reset();
-    },
     register: form.register,
+    control: form.control,
     fillFromDraft: (draft: RecipeDraft) => {
       form.reset({
         name: draft.name,

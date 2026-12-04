@@ -5,10 +5,10 @@ import { useReadRecipeSource } from '../api/use-read-recipe-source';
 
 export type RecipeSourceMode = ReadRecipeSourceQuery['kind'];
 
-export function useRecipeSource(onDraft: (draft: RecipeDraft) => void) {
+/** Reads a recipe from a link or pasted text (`mode`) and hands the draft to `onDraft`. */
+export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeDraft) => void) {
   const { lang } = useI18n();
   const readSource = useReadRecipeSource();
-  const [mode, setMode] = useState<RecipeSourceMode>('url');
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
   const source = ReadRecipeSourceQuery.safeParse(
@@ -16,11 +16,6 @@ export function useRecipeSource(onDraft: (draft: RecipeDraft) => void) {
   );
 
   return {
-    mode,
-    changeMode: (next: RecipeSourceMode) => {
-      setMode(next);
-      readSource.reset();
-    },
     url,
     changeUrl: setUrl,
     text,
@@ -32,5 +27,7 @@ export function useRecipeSource(onDraft: (draft: RecipeDraft) => void) {
     read: () => {
       if (source.success) readSource.mutate(source.data, { onSuccess: onDraft });
     },
+    /** Forgets the last read, as when the cook picks another way to start. */
+    reset: readSource.reset,
   };
 }

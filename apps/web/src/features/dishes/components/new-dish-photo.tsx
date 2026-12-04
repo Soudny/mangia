@@ -5,17 +5,14 @@ import type { ImageSource } from '@mangia/contracts/images';
 
 type Props = {
   image: ImageSource | null;
-  /** The photos the method's steps have, shown so the cook sees what comes with the recipe. */
-  stepImages: ImageSource[];
   isBusy: boolean;
   onFile: (file: File) => void;
   onRemove: () => void;
 };
 
 const shown = (image: ImageSource) => (image.kind === 'stored' ? { id: image.id } : { url: image.url });
-const sourceKey = (image: ImageSource) => (image.kind === 'stored' ? image.id : image.url);
 
-export function NewDishPhoto({ image, stepImages, isBusy, onFile, onRemove }: Props) {
+export function NewDishPhoto({ image, isBusy, onFile, onRemove }: Props) {
   const t = useT();
   return (
     <div>
@@ -33,18 +30,6 @@ export function NewDishPhoto({ image, stepImages, isBusy, onFile, onRemove }: Pr
           ) : null}
         </div>
       </div>
-      {stepImages.length > 0 ? (
-        <div className="mt-2">
-          <p className="text-sm text-muted">
-            {t('photos.stepPhotosFromRecipe', { count: stepImages.length })} {t('photos.inMethodHelp')}
-          </p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {stepImages.map((stepImage) => (
-              <Photo key={sourceKey(stepImage)} image={shown(stepImage)} alt="" className="size-16 rounded" />
-            ))}
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

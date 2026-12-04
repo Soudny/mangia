@@ -29,7 +29,7 @@ export function VersionForm({ version, dish, onDone }: Props) {
           records={lab.data?.records}
         />
       </div>
-      <InstructionsField register={form.register} />
+      <InstructionsField control={form.control} />
       <SaveBar
         isDirty={form.isDirty}
         isSaving={form.isSaving}

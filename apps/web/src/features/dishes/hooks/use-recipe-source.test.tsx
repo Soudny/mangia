@@ -28,7 +28,7 @@ describe('useRecipeSource', () => {
     );
     const onDraft = vi.fn();
     const { Wrapper } = createWrapper();
-    const { result } = renderHook(() => useRecipeSource(onDraft), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRecipeSource('url', onDraft), { wrapper: Wrapper });
     expect(result.current.canRead).toBe(false);
 
     act(() => {
@@ -48,10 +48,9 @@ describe('useRecipeSource', () => {
 
   it('needs enough pasted text before it can read', () => {
     const { Wrapper } = createWrapper();
-    const { result } = renderHook(() => useRecipeSource(vi.fn()), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRecipeSource('text', vi.fn()), { wrapper: Wrapper });
 
     act(() => {
-      result.current.changeMode('text');
       result.current.changeText('pasta');
     });
     expect(result.current.canRead).toBe(false);
@@ -69,7 +68,7 @@ describe('useRecipeSource', () => {
       ),
     );
     const { Wrapper } = createWrapper();
-    const { result } = renderHook(() => useRecipeSource(vi.fn()), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRecipeSource('url', vi.fn()), { wrapper: Wrapper });
 
     act(() => {
       result.current.changeUrl('https://youtube.com/watch?v=x');
