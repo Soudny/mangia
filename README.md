@@ -213,7 +213,8 @@ the price import, a nightly database backup and deploys. The files are in
   `s3:DeleteObject` on the bucket's objects and `s3:ListBucket` on the bucket;
   backups use the same keys. In development, photos go to `.data/images`.
 - **Changing the address:** run `setup.sh` again with the new one; it updates
-  Caddy and `BETTER_AUTH_URL` and keeps the rest.
+  Caddy and `BETTER_AUTH_URL` and keeps the rest. Caddy also redirects `www.`
+  to the bare address.
 
 ## Deploy as one Node process
 

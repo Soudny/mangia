@@ -68,7 +68,7 @@ else
   sed -i "s|^BETTER_AUTH_URL=.*|BETTER_AUTH_URL=https://$SITE|" /etc/mangia/env
 fi
 
-sed "s|{\$SITE_ADDRESS}|$SITE|" "$HERE/Caddyfile" > /etc/caddy/Caddyfile
+sed "s|{\$SITE_ADDRESS}|$SITE|g" "$HERE/Caddyfile" > /etc/caddy/Caddyfile
 systemctl reload-or-restart caddy
 
 install -m 755 "$HERE/deploy.sh" /usr/local/bin/mangia-deploy
@@ -78,4 +78,6 @@ done
 systemctl daemon-reload
 systemctl enable mangia.service mangia-prices.timer mangia-backup.timer mangia-deploy.timer
 systemctl start mangia-prices.timer mangia-backup.timer mangia-deploy.timer
+# Picks up a changed BETTER_AUTH_URL; does nothing before the first deploy.
+systemctl try-restart mangia
 echo "Set up for https://$SITE. Fill in the keys in /etc/mangia/env, then: systemctl restart mangia"
