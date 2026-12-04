@@ -103,7 +103,7 @@ export const hr: Messages = {
     name: 'Naziv',
     nameHr: 'Na hrvatskom',
     nameEn: 'Na engleskom',
-    namesHelp: 'Recepti i proizvodi u trgovinama traže se po sva tri naziva. Promijeniš li samo naziv, druga dva se ponovno prevedu.',
+    namesHelp: 'Recepti i proizvodi u trgovinama traže se po oba naziva, prvo po hrvatskom. Ostaviš li jedan prazan, ponovno se prevede.',
     notTranslated: 'Još nije prevedeno',
     staple: 'Osnovno',
     stapleHelp: 'Sol, ulje i slično: planovi kuhanja računaju da je doma.',

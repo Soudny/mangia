@@ -19,7 +19,7 @@ const setup = ({
   const db = { transaction: vi.fn((work: (executor: unknown) => Promise<unknown>) => work(tx)) };
   const ownership = {
     dish: vi.fn().mockResolvedValue(dish),
-    ingredient: vi.fn().mockResolvedValue({ id: 40, name: 'Bread' }),
+    ingredient: vi.fn().mockResolvedValue({ id: 40, nameHr: null, nameEn: 'Bread' }),
   };
   const dishes = {
     setStoreBought: vi.fn().mockResolvedValue(undefined),

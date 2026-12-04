@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { ingredientNames } from './ingredient-names.js';
+import { ingredientName, ingredientNames } from './ingredient-names.js';
 
 describe('ingredientNames', () => {
-  it('lists each different name once, its own first', () => {
-    expect(ingredientNames({ name: 'Kikiriki maslac', nameHr: 'kikiriki maslac', nameEn: 'Peanut butter' })).toEqual([
-      'Kikiriki maslac',
-      'Peanut butter',
-    ]);
+  it('lists each different name once, Croatian first', () => {
+    expect(ingredientNames({ nameHr: 'Kikiriki maslac', nameEn: 'Peanut butter' })).toEqual(['Kikiriki maslac', 'Peanut butter']);
+    expect(ingredientNames({ nameHr: 'Mozzarella', nameEn: 'mozzarella' })).toEqual(['Mozzarella']);
   });
 
   it('skips missing and empty names', () => {
-    expect(ingredientNames({ name: 'Mozzarella', nameHr: null, nameEn: ' ' })).toEqual(['Mozzarella']);
+    expect(ingredientNames({ nameHr: null, nameEn: ' Pesto ' })).toEqual(['Pesto']);
+  });
+});
+
+describe('ingredientName', () => {
+  it('names it in the language asked for, else in the other one', () => {
+    const peanutButter = { nameHr: 'Kikiriki maslac', nameEn: 'Peanut butter' };
+    expect(ingredientName(peanutButter, 'hr')).toBe('Kikiriki maslac');
+    expect(ingredientName(peanutButter, 'en')).toBe('Peanut butter');
+    expect(ingredientName({ nameHr: 'Češnjak', nameEn: null }, 'en')).toBe('Češnjak');
   });
 });

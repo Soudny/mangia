@@ -2,8 +2,9 @@ import type { Course, DishKind, Ref, Tier } from '@mangia/contracts/cookbook';
 
 export type GraphIngredient = {
   id: number;
+  /** Its name in the request's language, or in the other one while it is not translated. */
   name: string;
-  /** Its Croatian and English names, when translated. */
+  /** Its Croatian and English names: at least one is known. */
   nameHr?: string | null;
   nameEn?: string | null;
   isStaple: boolean;

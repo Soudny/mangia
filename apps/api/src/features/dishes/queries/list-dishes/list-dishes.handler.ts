@@ -7,6 +7,7 @@ import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookb
 import { dishLead } from '../../../../shared/cookbook-graph/lead-time.js';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, variants } from '../../../../shared/db/schema.js';
+import { ingredientNameSql } from '../../../../shared/ingredient-names/ingredient-name-sql.js';
 
 export class ListDishes extends Query<DishListItem[]> {
   constructor(
@@ -28,7 +29,7 @@ export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem
     const where = kind ? and(eq(dishes.userId, userId), eq(dishes.kind, kind)) : eq(dishes.userId, userId);
     const [rows, counts, graph] = await Promise.all([
       this.db
-        .select({ dish: dishes, mainVersionName: variants.name, storeBoughtName: ingredients.name })
+        .select({ dish: dishes, mainVersionName: variants.name, storeBoughtName: sql<string | null>`${ingredientNameSql()}` })
         .from(dishes)
         .leftJoin(variants, eq(variants.id, dishes.championVariantId))
         .leftJoin(ingredients, eq(ingredients.id, dishes.storeBoughtIngredientId))

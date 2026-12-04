@@ -4,6 +4,7 @@ import type { Ref } from '@mangia/contracts/cookbook';
 import type { ChoiceSnapshot, Criterion, UpdateCookLogCommand, Winner } from '@mangia/contracts/lab';
 import { DB, type Db } from '../../shared/db/db.module.js';
 import { cookLogs, dishes, ingredients, matchups, variants } from '../../shared/db/schema.js';
+import { ingredientNameSql } from '../../shared/ingredient-names/ingredient-name-sql.js';
 
 export type NewCookLog = {
   userId: string;
@@ -86,7 +87,7 @@ export class LabRepository {
     const [ingredientRows, componentRows] = await Promise.all([
       ingredientIds.length > 0
         ? this.db
-            .select({ id: ingredients.id, name: ingredients.name })
+            .select({ id: ingredients.id, name: ingredientNameSql() })
             .from(ingredients)
             .where(and(eq(ingredients.userId, userId), inArray(ingredients.id, ingredientIds)))
         : [],

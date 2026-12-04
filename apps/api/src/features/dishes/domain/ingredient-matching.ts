@@ -1,7 +1,6 @@
 import type { NamedRef } from '@mangia/contracts/cookbook';
 import type { CookLanguage, DraftIngredient, DraftRecipeIngredient } from '@mangia/contracts/dishes';
-import { ingredientNames } from '@mangia/contracts/ingredients';
-import { byKey, catalogueKey, type CookbookCatalogue } from './catalogue.js';
+import { byKey, catalogueKey, namesOf, type CookbookCatalogue } from './catalogue.js';
 
 export const MAX_CANDIDATES = 3;
 const MAX_INGREDIENT_NAME = 100;
@@ -29,7 +28,7 @@ export const normalizeName = (name: string): string =>
 export function byName(name: string, catalogue: CookbookCatalogue): NamedRef | null {
   const wanted = normalizeName(name);
   if (wanted === '') return null;
-  const ingredient = catalogue.ingredients.find((entry) => ingredientNames(entry).some((known) => normalizeName(known) === wanted));
+  const ingredient = catalogue.ingredients.find((entry) => namesOf(entry).some((known) => normalizeName(known) === wanted));
   if (ingredient) return { type: 'ingredient', id: ingredient.id, name: ingredient.name };
   const component = catalogue.components.find((entry) => normalizeName(entry.name) === wanted);
   return component ? { type: 'component', ...component } : null;

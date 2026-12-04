@@ -1,8 +1,8 @@
+import { pickLang, type Lang } from '@mangia/contracts/common';
 import { en, type Messages } from './messages/en';
 import { hr } from './messages/hr';
 
-export const LANGS = ['hr', 'en'] as const;
-export type Lang = (typeof LANGS)[number];
+export { LANGS, type Lang } from '@mangia/contracts/common';
 
 const catalogs: Record<Lang, Messages> = { en, hr };
 
@@ -14,16 +14,7 @@ export type MessageKey = Leaves<Messages>;
 export type MessageParams = Record<string, string | number>;
 export type TFunction = (key: MessageKey, params?: MessageParams) => string;
 
-const CROATIAN_LIKE = new Set(['hr', 'bs', 'sr']);
-
-export function browserLang(): Lang {
-  for (const language of navigator.languages) {
-    const base = language.toLowerCase().split('-', 1)[0] ?? '';
-    if (CROATIAN_LIKE.has(base)) return 'hr';
-    if (base === 'en') return 'en';
-  }
-  return 'hr';
-}
+export const browserLang = (): Lang => pickLang(navigator.languages);
 
 const lookup = (lang: Lang, key: string): unknown =>
   key

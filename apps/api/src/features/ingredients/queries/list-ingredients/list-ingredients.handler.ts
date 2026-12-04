@@ -4,6 +4,7 @@ import { and, asc, count, eq, isNotNull, sql } from 'drizzle-orm';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
+import { ingredientNameSql } from '../../../../shared/ingredient-names/ingredient-name-sql.js';
 
 export class ListIngredients extends Query<IngredientListItem[]> {
   constructor(readonly userId: string) {
@@ -33,11 +34,13 @@ export class ListIngredientsHandler implements IQueryHandler<ListIngredients, In
     return rows.map((row) => ({ ...row, usageCount: usages.get(row.id) ?? 0 }));
   }
 
+  /** The cook's ingredients, named and ordered in the request's language. */
   private ingredients(userId: string) {
+    const name = ingredientNameSql();
     return this.db
       .select({
         id: ingredients.id,
-        name: ingredients.name,
+        name,
         nameHr: ingredients.nameHr,
         nameEn: ingredients.nameEn,
         isStaple: ingredients.isStaple,
@@ -46,7 +49,7 @@ export class ListIngredientsHandler implements IQueryHandler<ListIngredients, In
       })
       .from(ingredients)
       .where(eq(ingredients.userId, userId))
-      .orderBy(asc(sql`lower(${ingredients.name})`));
+      .orderBy(asc(sql`lower(${name})`));
   }
 
   private lineUsages(userId: string): Promise<UsageRow[]> {

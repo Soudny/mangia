@@ -16,8 +16,8 @@ export abstract class PriceSource {
   abstract getProduct(ean: string, chains?: readonly string[]): Promise<Product | null>;
 
   /**
-   * Products found by any of the names, such as an ingredient's own, Croatian and English ones: stores label the same
-   * thing either way ("Kikiriki maslac", "Peanut butter"). Each name's best matches come first.
+   * Products found by any of the names, such as an ingredient's Croatian and English ones: stores label the same thing
+   * either way ("Kikiriki maslac", "Peanut butter"). The first name's matches come first.
    */
   async searchAnyName(names: readonly string[], search: Omit<ProductSearch, 'q'>): Promise<Product[]> {
     const queries = [...new Set(names.map((name) => name.trim()).filter((name) => name.length >= MIN_QUERY))];

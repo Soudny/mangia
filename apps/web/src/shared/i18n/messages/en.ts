@@ -101,7 +101,7 @@ export const en = {
     name: 'Name',
     nameHr: 'In Croatian',
     nameEn: 'In English',
-    namesHelp: 'Recipes and store products are matched by all three names. Change the name alone and the other two are translated again.',
+    namesHelp: 'Recipes and store products are matched by both names, Croatian first. Leave one empty to have it translated again.',
     notTranslated: 'Not translated yet',
     staple: 'Staple',
     stapleHelp: 'Salt, oil and the like: cooking plans start it as at home.',

@@ -7,6 +7,7 @@ import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookb
 import { dishLead } from '../../../../shared/cookbook-graph/lead-time.js';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
+import { ingredientNameSql } from '../../../../shared/ingredient-names/ingredient-name-sql.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import { toVersionListItem } from '../../version-list-item.js';
 
@@ -58,7 +59,7 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
   private async storeBought(ingredientId: number | null): Promise<StoreBoughtIngredient | null> {
     if (ingredientId === null) return null;
     const [row] = await this.db
-      .select({ id: ingredients.id, name: ingredients.name })
+      .select({ id: ingredients.id, name: ingredientNameSql() })
       .from(ingredients)
       .where(eq(ingredients.id, ingredientId));
     return row ?? null;

@@ -3,24 +3,29 @@ import { and, eq, sql } from 'drizzle-orm';
 import type { DishKind } from '@mangia/contracts/cookbook';
 import type { DbExecutor } from '../../shared/db/db.module.js';
 import { dishes, ingredients } from '../../shared/db/schema.js';
+import { ingredientNamedSql, nameInLang } from '../../shared/ingredient-names/ingredient-name-sql.js';
 
-const sameName = (column: typeof ingredients.name | typeof dishes.name, name: string) => sql`lower(${column}) = lower(${name})`;
+const sameName = (column: typeof dishes.name, name: string) => sql`lower(${column}) = lower(${name})`;
 
-/** Finds or adds the ingredients a new dish names, and finds dishes by name. Names are unique per cook, ignoring case. */
+/**
+ * Finds or adds the ingredients a new dish names, and finds dishes by name. Names are unique per cook, ignoring case;
+ * an ingredient goes by its Croatian and its English name.
+ */
 @Injectable()
 export class RecipeRefsRepository {
-  /** The cook's ingredient of this name, added when they have none; `isStaple` applies only to one added here. */
+  /**
+   * The cook's ingredient going by this name in either language, added when they have none (named in the request's
+   * language); `isStaple` applies only to one added here.
+   */
   async ingredientNamed(executor: DbExecutor, userId: string, name: string, isStaple = false): Promise<number> {
     const existing = await this.findIngredient(executor, userId, name);
     if (existing !== null) return existing;
     const [inserted] = await executor
       .insert(ingredients)
-      .values({ userId, name, isStaple })
-      .onConflictDoNothing()
+      .values({ userId, ...nameInLang(name), isStaple })
       .returning({ id: ingredients.id });
-    const id = inserted?.id ?? (await this.findIngredient(executor, userId, name));
-    if (id === null) throw new Error('Adding an ingredient returned no row');
-    return id;
+    if (!inserted) throw new Error('Adding an ingredient returned no row');
+    return inserted.id;
   }
 
   async dishNamed(
@@ -39,7 +44,8 @@ export class RecipeRefsRepository {
     const [row] = await executor
       .select({ id: ingredients.id })
       .from(ingredients)
-      .where(and(eq(ingredients.userId, userId), sameName(ingredients.name, name)));
+      .where(and(eq(ingredients.userId, userId), ingredientNamedSql(name)))
+      .limit(1);
     return row?.id ?? null;
   }
 }

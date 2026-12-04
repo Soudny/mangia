@@ -35,7 +35,7 @@ export class GetItemOptionsHandler implements IQueryHandler<GetItemOptions, Item
     try {
       const [linked, found] = await Promise.all([
         item.productEan ? this.prices.getProduct(item.productEan, plan.chains) : null,
-        this.prices.searchAnyName([item.name, ...item.otherNames], { chains: plan.chains, limit: SEARCH_LIMIT }),
+        this.prices.searchAnyName(item.searchNames, { chains: plan.chains, limit: SEARCH_LIMIT }),
       ]);
       return {
         product: linked ? atChains(linked, plan.chains) : null,

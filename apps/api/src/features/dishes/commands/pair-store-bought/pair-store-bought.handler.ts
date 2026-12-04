@@ -2,7 +2,9 @@ import { Inject } from '@nestjs/common';
 import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { CreatedId } from '@mangia/contracts/common';
 import type { PairStoreBoughtCommand } from '@mangia/contracts/dishes';
+import { ingredientName } from '@mangia/contracts/ingredients';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
+import { requestLang } from '../../../../shared/http/request-lang.js';
 import { IngredientNames } from '../../../../shared/ingredient-names/ingredient-names.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import { assertCanBeBought } from '../../domain/store-bought.js';
@@ -40,7 +42,8 @@ export class PairStoreBoughtHandler implements ICommandHandler<PairStoreBought, 
       void this.names.fillMissingQuietly(userId);
       return { id };
     }
-    const ingredient = await this.ownership.ingredient(userId, ref.id);
+    const row = await this.ownership.ingredient(userId, ref.id);
+    const ingredient = { id: row.id, name: ingredientName(row, requestLang()) };
     return { id: await this.db.transaction((tx) => this.storeBought.makeIngredient(tx, userId, ingredient, versionName)) };
   }
 }

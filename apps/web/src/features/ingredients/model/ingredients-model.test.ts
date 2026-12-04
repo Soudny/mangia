@@ -6,7 +6,7 @@ import { findDuplicateIngredient } from './find-duplicate-ingredient';
 const ingredient = (id: number, name: string, productLabel: string | null = null, nameEn: string | null = null): IngredientListItem => ({
   id,
   name,
-  nameHr: null,
+  nameHr: name,
   nameEn,
   isStaple: false,
   productEan: productLabel ? '123' : null,

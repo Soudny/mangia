@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { renameChanges } from './use-rename-ingredient-form';
 
-const values = { name: 'Kikiriki maslac', nameHr: 'Kikiriki maslac', nameEn: 'Peanut butter' };
+const values = { nameHr: 'Kikiriki maslac', nameEn: 'Peanut butter' };
 
 describe('renameChanges', () => {
-  it('sends only what changed', () => {
+  it('sends only the names that changed', () => {
     expect(renameChanges(values, { nameEn: true })).toEqual({ nameEn: 'Peanut butter' });
-    expect(renameChanges(values, { name: true })).toEqual({ name: 'Kikiriki maslac' });
+    expect(renameChanges(values, {})).toEqual({});
   });
 
-  it('leaves out a translation emptied by the cook', () => {
-    expect(renameChanges({ ...values, nameHr: '' }, { name: true, nameHr: true })).toEqual({ name: 'Kikiriki maslac' });
+  it('sends a name emptied by the cook as null, to be translated again', () => {
+    expect(renameChanges({ ...values, nameEn: '' }, { nameHr: true, nameEn: true })).toEqual({ nameHr: 'Kikiriki maslac', nameEn: null });
   });
 });

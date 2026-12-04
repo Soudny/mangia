@@ -6,13 +6,13 @@ const product = (ean: string): Product => ({ ean, name: ean, brand: null, quanti
 const eans = (products: Product[]) => products.map((found) => found.ean);
 
 describe('mergeSearches', () => {
-  it('takes turns between the searches and keeps each product once', () => {
+  it('puts the first search’s products first and keeps each product once', () => {
     const croatian = [product('1'), product('2'), product('3')];
     const english = [product('9'), product('2'), product('8')];
-    expect(eans(mergeSearches([croatian, english], 10))).toEqual(['1', '9', '2', '3', '8']);
+    expect(eans(mergeSearches([croatian, english], 10))).toEqual(['1', '2', '3', '9', '8']);
   });
 
   it('stops at the limit', () => {
-    expect(eans(mergeSearches([[product('1'), product('2')], [product('3')]], 2))).toEqual(['1', '3']);
+    expect(eans(mergeSearches([[product('1'), product('2')], [product('3')]], 2))).toEqual(['1', '2']);
   });
 });

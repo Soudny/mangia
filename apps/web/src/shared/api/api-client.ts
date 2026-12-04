@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { ApiErrorBody, type ErrorCode, type ValidationIssue } from '@mangia/contracts/common';
+import { requestLang } from './request-lang';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -35,7 +36,7 @@ async function send(method: Method, path: string, body?: unknown): Promise<unkno
   const response = await fetch(`/api${path}`, {
     method,
     credentials: 'same-origin',
-    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+    headers: { 'Accept-Language': requestLang(), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (response.status === NO_CONTENT) return undefined;
@@ -49,7 +50,7 @@ async function sendFile(path: string, file: Blob): Promise<unknown> {
   const response = await fetch(`/api${path}`, {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    headers: { 'Accept-Language': requestLang(), 'Content-Type': file.type || 'application/octet-stream' },
     body: file,
   });
   const data = await readJson(response);

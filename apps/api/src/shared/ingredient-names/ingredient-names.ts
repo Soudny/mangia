@@ -2,11 +2,15 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, asc, eq, isNull, or } from 'drizzle-orm';
 import { DB, type Db } from '../db/db.module.js';
 import { ingredients } from '../db/schema.js';
-import { IngredientTranslator } from './ingredient-translator.js';
+import { IngredientTranslator, type KnownName } from './ingredient-translator.js';
 
 const BATCH = 100;
 
-/** Fills in the Croatian and English names of ingredients that do not have them yet. */
+/** The name an ingredient is known by: the database makes sure it has at least one. */
+const knownName = ({ nameHr, nameEn }: { nameHr: string | null; nameEn: string | null }): KnownName =>
+  nameHr === null ? { name: nameEn ?? '', lang: 'en' } : { name: nameHr, lang: 'hr' };
+
+/** Fills in the Croatian or English name of ingredients known by only one of them. */
 @Injectable()
 export class IngredientNames {
   private readonly logger = new Logger(IngredientNames.name);
@@ -20,18 +24,18 @@ export class IngredientNames {
   async fillMissing(userId?: string): Promise<number> {
     if (!this.translator.isConfigured) return 0;
     const missing = await this.db
-      .select({ id: ingredients.id, name: ingredients.name, nameHr: ingredients.nameHr, nameEn: ingredients.nameEn })
+      .select({ id: ingredients.id, nameHr: ingredients.nameHr, nameEn: ingredients.nameEn })
       .from(ingredients)
       .where(and(or(isNull(ingredients.nameHr), isNull(ingredients.nameEn)), userId ? eq(ingredients.userId, userId) : undefined))
       .orderBy(asc(ingredients.id))
       .limit(BATCH);
     if (missing.length === 0) return 0;
-    const translated = await this.translator.translate(missing.map((row) => row.name));
+    const translated = await this.translator.translate(missing.map(knownName));
     await this.db.transaction(async (tx) => {
       for (const [index, row] of missing.entries()) {
         const names = translated[index];
         if (!names) continue;
-        // A name the cook gave stays; only the missing one is filled in.
+        // The known name stays; only the missing one is filled in.
         await tx
           .update(ingredients)
           .set({ nameHr: row.nameHr ?? names.hr, nameEn: row.nameEn ?? names.en })

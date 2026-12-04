@@ -26,7 +26,7 @@ export function toShoppingList(
         {
           ingredientId: ingredient.id,
           name: ingredient.name,
-          otherNames: ingredientNames(ingredient).slice(1),
+          searchNames: ingredientNames(ingredient),
           isStaple: ingredient.isStaple,
           hasAtHome: hasAtHome(ingredient.isStaple, atHome.get(ingredient.id)),
           amounts: toAmounts(need.amounts),

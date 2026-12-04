@@ -3,18 +3,20 @@ import { asc, eq } from 'drizzle-orm';
 import { methodWaitMinutes } from '@mangia/contracts/dishes';
 import { DB, type Db } from '../db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../db/schema.js';
+import { ingredientNameSql } from '../ingredient-names/ingredient-name-sql.js';
 import { type CookbookGraph, emptyGraph, type GraphSlotOption, toRef } from './graph.js';
 
 @Injectable()
 export class CookbookGraphRepository {
   constructor(@Inject(DB) private readonly db: Db) {}
 
+  /** The cook's cookbook, with ingredients named in the request's language. */
   async load(userId: string): Promise<CookbookGraph> {
     const [ingredientRows, dishRows, versionRows, lineRows, optionRows] = await Promise.all([
       this.db
         .select({
           id: ingredients.id,
-          name: ingredients.name,
+          name: ingredientNameSql(),
           nameHr: ingredients.nameHr,
           nameEn: ingredients.nameEn,
           isStaple: ingredients.isStaple,

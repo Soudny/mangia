@@ -110,8 +110,11 @@ export const ingredients = pgTable(
   {
     id: id(),
     userId: ownerId(),
-    name: text('name').notNull(),
-    /** Its name in Croatian and in English, for matching recipes and searching stores in either; null until translated. */
+    /**
+     * Its name in Croatian and in English: shown in the cook's language, and used to match recipes and search stores
+     * in either. The cook names it in one; the other is null until translated. Names are unique per cook in either
+     * language, ignoring case, which the app checks (a translation may clash, and is kept anyway).
+     */
     nameHr: text('name_hr'),
     nameEn: text('name_en'),
     isStaple: boolean('is_staple').notNull().default(false),
@@ -120,7 +123,7 @@ export const ingredients = pgTable(
     ...timestamps,
   },
   (t) => [
-    uniqueIndex('ingredients_user_name_uq').on(t.userId, sql`lower(${t.name})`),
+    check('ingredients_named_ck', sql`${t.nameHr} is not null or ${t.nameEn} is not null`),
     index('ingredients_untranslated_idx')
       .on(t.id)
       .where(sql`${t.nameHr} is null or ${t.nameEn} is null`),

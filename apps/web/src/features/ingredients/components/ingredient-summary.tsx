@@ -1,19 +1,20 @@
-import { useT } from '@/shared/i18n/use-i18n';
+import { useI18n } from '@/shared/i18n/use-i18n';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
 
 type Props = { ingredient: IngredientListItem; onEdit: () => void };
 
+/** The ingredient by its name in the UI's language, with its name in the other language below. */
 export function IngredientSummary({ ingredient, onEdit }: Props) {
-  const t = useT();
-  const { nameHr, nameEn } = ingredient;
+  const { lang, t } = useI18n();
+  const other = lang === 'hr' ? { lang: 'en', label: 'EN', name: ingredient.nameEn } : { lang: 'hr', label: 'HR', name: ingredient.nameHr };
   return (
     <div className="min-w-40 flex-1">
       <button type="button" className="text-left font-semibold hover:text-basil" onClick={onEdit}>
         {ingredient.name}
       </button>
-      {nameHr && nameEn ? (
-        <p className="text-xs text-muted">
-          <span lang="hr">HR {nameHr}</span> · <span lang="en">EN {nameEn}</span>
+      {other.name ? (
+        <p className="text-xs text-muted" lang={other.lang}>
+          {other.label} {other.name}
         </p>
       ) : (
         <p className="text-xs text-muted">{t('ingredients.notTranslated')}</p>

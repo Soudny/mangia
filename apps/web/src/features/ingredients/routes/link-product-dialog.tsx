@@ -13,6 +13,8 @@ const MAX_LABEL_LENGTH = 200;
 export function LinkProductDialog({ ingredient, onClose }: Props) {
   const t = useT();
   const linkProduct = useLinkIngredientProduct();
+  // Stores are searched by its Croatian name first, the likelier label, then by its English one.
+  const searchNames = ingredientNames(ingredient);
   return (
     <Modal title={t('ingredients.linkTitle', { name: ingredient.name })} onClose={onClose} isWide>
       {linkProduct.error ? (
@@ -22,8 +24,8 @@ export function LinkProductDialog({ ingredient, onClose }: Props) {
       ) : null}
       <ProductSearch
         isCompact
-        initialQuery={ingredient.name}
-        initialAlso={ingredientNames(ingredient).slice(1)}
+        initialQuery={searchNames[0] ?? ingredient.name}
+        initialAlso={searchNames.slice(1)}
         pickLabel={t('ingredients.pick')}
         onPick={(product) => {
           linkProduct.mutate(

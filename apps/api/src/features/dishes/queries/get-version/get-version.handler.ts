@@ -8,6 +8,7 @@ import { toRef } from '../../../../shared/cookbook-graph/graph.js';
 import { versionTiming } from '../../../../shared/cookbook-graph/lead-time.js';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
+import { ingredientNameSql } from '../../../../shared/ingredient-names/ingredient-name-sql.js';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import { toVersionListItem } from '../../version-list-item.js';
 
@@ -91,7 +92,7 @@ export class GetVersionHandler implements IQueryHandler<GetVersion, VersionDetai
     const [ingredientRows, componentRows] = await Promise.all([
       ingredientIds.length > 0
         ? this.db
-            .select({ id: ingredients.id, name: ingredients.name })
+            .select({ id: ingredients.id, name: ingredientNameSql() })
             .from(ingredients)
             .where(and(eq(ingredients.userId, userId), inArray(ingredients.id, ingredientIds)))
         : [],

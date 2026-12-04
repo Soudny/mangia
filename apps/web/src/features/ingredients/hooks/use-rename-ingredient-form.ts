@@ -2,24 +2,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { IngredientName, type IngredientListItem, type UpdateIngredientCommand } from '@mangia/contracts/ingredients';
+import type { IngredientListItem, UpdateIngredientCommand } from '@mangia/contracts/ingredients';
 import { useUpdateIngredient } from '../api/use-update-ingredient';
 
-const Translation = z.string().trim().max(100);
-const RenameIngredientForm = z.object({ name: IngredientName, nameHr: Translation, nameEn: Translation });
+const Name = z.string().trim().max(100);
+const RenameIngredientForm = z
+  .object({ nameHr: Name, nameEn: Name })
+  .refine((values) => values.nameHr !== '' || values.nameEn !== '', { error: 'Keep one of its names', path: ['nameHr'] });
 export type RenameValues = z.infer<typeof RenameIngredientForm>;
 
 type Dirty = Partial<Record<keyof RenameValues, boolean | undefined>>;
 
-/**
- * Only what the cook changed is sent: a new name without new translations has them worked out again, while a
- * translation left empty is not saved.
- */
+/** Only the names the cook changed are sent; one emptied is sent as null, to be translated again from the other. */
 export function renameChanges(values: RenameValues, dirty: Dirty): UpdateIngredientCommand {
   const changes: UpdateIngredientCommand = {};
-  if (dirty.name) changes.name = values.name;
-  if (dirty.nameHr && values.nameHr !== '') changes.nameHr = values.nameHr;
-  if (dirty.nameEn && values.nameEn !== '') changes.nameEn = values.nameEn;
+  if (dirty.nameHr) changes.nameHr = values.nameHr === '' ? null : values.nameHr;
+  if (dirty.nameEn) changes.nameEn = values.nameEn === '' ? null : values.nameEn;
   return changes;
 }
 
@@ -28,7 +26,7 @@ export function useRenameIngredientForm(ingredient: IngredientListItem) {
   const [isEditing, setIsEditing] = useState(false);
   const form = useForm<RenameValues>({
     resolver: zodResolver(RenameIngredientForm),
-    values: { name: ingredient.name, nameHr: ingredient.nameHr ?? '', nameEn: ingredient.nameEn ?? '' },
+    values: { nameHr: ingredient.nameHr ?? '', nameEn: ingredient.nameEn ?? '' },
   });
 
   const submit = form.handleSubmit((values) => {

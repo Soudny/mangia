@@ -1,8 +1,19 @@
 import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
 import { ingredientNames } from '@mangia/contracts/ingredients';
 
-/** Something the cook has: its name, and for an ingredient its Croatian and English names when they differ. */
+/** Something the cook has: its name, and for an ingredient its Croatian and English names. */
 type Named = { id: number; name: string; nameHr?: string | null; nameEn?: string | null };
+
+/** Every different name an ingredient goes by: the one it is shown by first, then its Croatian and English ones. */
+export const namesOf = (item: Named): string[] => {
+  const seen = new Set<string>();
+  return [item.name, ...ingredientNames(item)].filter((name) => {
+    const key = name.toLocaleLowerCase('hr');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
 /** The cook's ingredients and components, which read ingredients are matched against. */
 export type CookbookCatalogue = { ingredients: Named[]; components: Named[] };
@@ -12,7 +23,7 @@ export const catalogueKey = (ref: Ref): string => `${ref.type === 'ingredient' ?
 export function catalogueLines(catalogue: CookbookCatalogue): string[] {
   return [
     ...catalogue.ingredients.map((item) => {
-      const [name, ...also] = ingredientNames(item);
+      const [name, ...also] = namesOf(item);
       return `${catalogueKey({ type: 'ingredient', id: item.id })}: ${name ?? item.name}${also.length > 0 ? ` (also: ${also.join(', ')})` : ''}`;
     }),
     ...catalogue.components.map((item) => `${catalogueKey({ type: 'component', id: item.id })}: ${item.name} (component)`),

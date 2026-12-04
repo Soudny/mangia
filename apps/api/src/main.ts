@@ -9,6 +9,7 @@ import { AUTH, type Auth } from './shared/auth/create-auth.js';
 import { AppConfig } from './shared/config/app-config.js';
 import { runMigrations } from './shared/db/migrate.js';
 import { clientIpMiddleware } from './shared/http/client-ip.js';
+import { requestLangMiddleware } from './shared/http/request-lang.js';
 
 const logger = new Logger('Mangia');
 
@@ -20,6 +21,7 @@ async function bootstrap(): Promise<void> {
   }
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config), { bodyParser: false });
   app.use(clientIpMiddleware(config.clientIpHeader));
+  app.use(requestLangMiddleware());
   app
     .getHttpAdapter()
     .getInstance()

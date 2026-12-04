@@ -69,8 +69,8 @@ export type ShoppingAmount = z.infer<typeof ShoppingAmount>;
 export const ShoppingListItem = z.object({
   ingredientId: Id,
   name: z.string(),
-  /** Its Croatian or English name where that differs from `name`: stores may label it either way. */
-  otherNames: z.array(z.string()),
+  /** The names to look for it by in stores, Croatian first: stores may label it either way. */
+  searchNames: z.array(z.string()),
   isStaple: z.boolean(),
   /** Staples start at home and everything else to buy; the cook can flip either. */
   hasAtHome: z.boolean(),

@@ -10,16 +10,12 @@ type Props = {
   onCancel: () => void;
 };
 
-/** The ingredient's name and its Croatian and English names. */
+/** The ingredient's Croatian and English names. */
 export function IngredientNameForm({ register, isSaving, onSubmit, onCancel }: Props) {
   const t = useT();
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-2">
-      <div className="grid gap-2 sm:grid-cols-3">
-        <label className="text-xs text-muted">
-          {t('ingredients.name')}
-          <input className="input mt-1" {...register('name')} />
-        </label>
+      <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-xs text-muted">
           {t('ingredients.nameHr')}
           <input className="input mt-1" lang="hr" {...register('nameHr')} />
