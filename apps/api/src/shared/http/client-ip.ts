@@ -5,7 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 export type ClientIpRequest = Request & { clientIp?: string };
 
 /**
- * The client's address from a header the platform's edge sets and clients cannot forge (on Render, Cloudflare's
+ * The client's address from a header the platform's edge sets and clients cannot forge (behind Cloudflare,
  * `cf-connecting-ip`). Null when the header is missing or not one address, so the caller falls back to Express.
  */
 export function ipFromHeader(value: string | string[] | undefined): string | null {

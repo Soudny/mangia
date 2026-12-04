@@ -97,7 +97,7 @@ export class AppConfig {
     return this.env.PRICE_IMPORT_INTERVAL_HOURS ?? (this.isProduction ? DEFAULT_PRODUCTION_IMPORT_INTERVAL_HOURS : 0);
   }
 
-  /** The header a trusted edge sets to the client's address (on Render, `cf-connecting-ip`), lower case; null when not set. */
+  /** The header a trusted edge sets to the client's address (behind Cloudflare, `cf-connecting-ip`), lower case; null when not set. */
   get clientIpHeader(): string | null {
     return this.env.CLIENT_IP_HEADER?.toLowerCase() ?? null;
   }
@@ -110,8 +110,7 @@ export class AppConfig {
   }
 
   static load(source: NodeJS.ProcessEnv = process.env): AppConfig {
-    const withDefaults = { ...source, BETTER_AUTH_URL: source.BETTER_AUTH_URL ?? source.RENDER_EXTERNAL_URL };
-    const parsed = EnvSchema.safeParse(withDefaults);
+    const parsed = EnvSchema.safeParse(source);
     if (!parsed.success) {
       const lines = parsed.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`);
       throw new Error(`Invalid configuration:\n${lines.join('\n')}`);
