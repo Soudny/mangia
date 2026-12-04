@@ -35,6 +35,14 @@ export const en = {
     plans: 'Cooking plans',
     signOut: 'Sign out',
     language: 'Language',
+    darkMode: 'Dark mode',
+    useDark: 'Switch to dark mode',
+    useLight: 'Switch to light mode',
+    groups: {
+      recipes: 'Recipes',
+      guests: 'Guests',
+      shopping: 'Shopping',
+    },
   },
   languages: {
     hr: 'Hrvatski',

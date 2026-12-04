@@ -3,8 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f3f5f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141a17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f5f2" />
+    <script>
+      // Light unless the cook picked dark (see theme-store.ts): applied before the first paint, so it does not flash.
+      try {
+        if (localStorage.getItem('mangia.theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141a17');
+        }
+      } catch {}
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/app-icon.svg" />
     <title>Mangia</title>

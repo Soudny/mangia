@@ -37,6 +37,14 @@ export const hr: Messages = {
     plans: 'Planovi kuhanja',
     signOut: 'Odjava',
     language: 'Jezik',
+    darkMode: 'Tamni način',
+    useDark: 'Prebaci na tamni način',
+    useLight: 'Prebaci na svijetli način',
+    groups: {
+      recipes: 'Recepti',
+      guests: 'Gosti',
+      shopping: 'Kupnja',
+    },
   },
   languages: {
     hr: 'Hrvatski',

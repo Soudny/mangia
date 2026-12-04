@@ -40,24 +40,7 @@
   --danger: #a33a2c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --paper: #141a17;
-    --surface: #1c2420;
-    --ink: #e7ece8;
-    --muted: #a3aea7;
-    --line: #2e3a34;
-    --line-strong: #66766d;
-    --basil: #7fb394;
-    --on-basil: #141a17;
-    --basil-soft: #24352b;
-    --tag: #f5c518;
-    --on-tag: #22302a;
-    --danger: #e98a7c;
-  }
-}
-
+/* Dark only when the cook picks it (see theme-store.ts); light is the default, whatever the system prefers. */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --paper: #141a17;
