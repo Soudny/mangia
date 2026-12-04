@@ -12,6 +12,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  uuid,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
@@ -118,6 +119,23 @@ export const ingredients = pgTable(
   (t) => [uniqueIndex('ingredients_user_name_uq').on(t.userId, sql`lower(${t.name})`)],
 );
 
+/**
+ * A photo the cook uploaded or a recipe page showed, kept in the image store under `images/<id>.webp`. Its id is
+ * random, so it is served to anyone who has it (guests see dish photos on menus).
+ */
+export const images = pgTable(
+  'images',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: ownerId(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('images_user_idx').on(t.userId)],
+);
+
 export const dishes = pgTable(
   'dishes',
   {
@@ -133,9 +151,11 @@ export const dishes = pgTable(
     }),
     /** A component's store-bought stand-in: the ingredient you can buy instead of making it. */
     storeBoughtIngredientId: integer('store_bought_ingredient_id').references(() => ingredients.id, { onDelete: 'set null' }),
+    imageId: uuid('image_id').references(() => images.id, { onDelete: 'set null' }),
     ...timestamps,
   },
   (t) => [
+    index('dishes_image_idx').on(t.imageId),
     uniqueIndex('dishes_user_name_uq').on(t.userId, sql`lower(${t.name})`),
     uniqueIndex('dishes_store_bought_uq').on(t.storeBoughtIngredientId),
     check('dishes_kind_ck', sql`${t.kind} in ('dish', 'component')`),

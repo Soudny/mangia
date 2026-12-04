@@ -25,6 +25,9 @@ const MESSAGES: Record<ErrorCode, MessageKey> = {
   recipe_not_found: 'serverErrors.recipeNotFound',
   only_components_store_bought: 'serverErrors.onlyComponentsStoreBought',
   no_store_bought: 'serverErrors.noStoreBought',
+  images_not_set_up: 'serverErrors.imagesNotSetUp',
+  images_unavailable: 'serverErrors.imagesUnavailable',
+  image_unreadable: 'serverErrors.imageUnreadable',
   internal: 'common.somethingWrong',
 };
 

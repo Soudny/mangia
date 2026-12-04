@@ -9,6 +9,7 @@ import { SaveVersionLinesHandler } from './commands/save-version-lines/save-vers
 import { SetMainVersionHandler } from './commands/set-main-version/set-main-version.handler.js';
 import { UpdateDishHandler } from './commands/update-dish/update-dish.handler.js';
 import { UpdateVersionHandler } from './commands/update-version/update-version.handler.js';
+import { DishPhotos } from './dish-photos.js';
 import { DishesController } from './dishes.controller.js';
 import { DishesRepository } from './dishes.repository.js';
 import { NewDishWriter } from './new-dish.writer.js';
@@ -20,7 +21,9 @@ import { RecipeRefsRepository } from './recipe-refs.repository.js';
 import { ClaudeIngredientMatcher } from './recipe-source/claude-ingredient-matcher.js';
 import { ClaudeRecipeReader } from './recipe-source/claude-recipe-reader.js';
 import { IngredientMatcher } from './recipe-source/ingredient-matcher.js';
+import { RecipePages, WebRecipePages } from './recipe-source/recipe-pages.js';
 import { RecipeReader } from './recipe-source/recipe-reader.js';
+import { SourceMaterials } from './recipe-source/source-material.js';
 import { SupadataTranscripts } from './recipe-source/supadata-transcripts.js';
 import { VideoTranscripts } from './recipe-source/video-transcripts.js';
 import { StoreBoughtWriter } from './store-bought.writer.js';
@@ -30,6 +33,8 @@ import { VersionsRepository } from './versions.repository.js';
 @Module({
   controllers: [DishesController, VersionsController],
   providers: [
+    DishPhotos,
+    SourceMaterials,
     DishesRepository,
     VersionsRepository,
     RecipeRefsRepository,
@@ -37,6 +42,7 @@ import { VersionsRepository } from './versions.repository.js';
     StoreBoughtWriter,
     { provide: RecipeReader, useClass: ClaudeRecipeReader },
     { provide: IngredientMatcher, useClass: ClaudeIngredientMatcher },
+    { provide: RecipePages, useClass: WebRecipePages },
     {
       provide: VideoTranscripts,
       useFactory: (config: AppConfig) => new SupadataTranscripts({ apiKey: config.env.SUPADATA_API_KEY }),

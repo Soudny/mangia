@@ -13,10 +13,12 @@ type Props = {
   onCancel: () => void;
   /** The read recipe's ingredients, shown under the instructions. */
   ingredientList?: ReactNode;
+  /** The dish's photo, shown under its description. */
+  photo?: ReactNode;
   children: ReactNode;
 };
 
-export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, onCancel, ingredientList, children }: Props) {
+export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, onCancel, ingredientList, photo, children }: Props) {
   const t = useT();
   return (
     <form onSubmit={onSubmit} className="space-y-3">
@@ -44,6 +46,7 @@ export function NewDishFields({ register, hasDescription, canSubmit, onSubmit, o
         </div>
       ) : null}
       {hasDescription ? <CourseSelect id="dish-course" registration={register('course', { setValueAs: toCourse })} /> : null}
+      {photo}
       <div>
         <label className="label" htmlFor="dish-instructions">
           {t('versions.instructions')}

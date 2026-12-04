@@ -28,6 +28,7 @@ const dish = {
   mainVersionName: 'Classic',
   versionCount: 2,
   storeBought: null,
+  imageId: null,
   versions: [version(6, 'Old', false), version(7, 'Classic', true)],
   usedBy: [],
 };

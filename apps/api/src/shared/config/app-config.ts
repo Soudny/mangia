@@ -20,6 +20,12 @@ const EnvSchema = z.object({
   ANTHROPIC_API_KEY: optionalString,
   SUPADATA_API_KEY: optionalString,
   RECIPE_IMPORT_MODEL: z.preprocess(emptyToUndefined, z.enum(['sonnet', 'opus']).default('sonnet')),
+  S3_ENDPOINT: z.preprocess(emptyToUndefined, z.url().optional()),
+  S3_REGION: z.preprocess(emptyToUndefined, z.string().default('eu-central-1')),
+  S3_BUCKET: optionalString,
+  S3_ACCESS_KEY_ID: optionalString,
+  S3_SECRET_ACCESS_KEY: optionalString,
+  IMAGE_DIR: optionalString,
   MIGRATE_ON_START: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
 });
 
@@ -43,6 +49,27 @@ export class AppConfig {
   /** The Claude model that reads recipes: Sonnet by default, Opus when RECIPE_IMPORT_MODEL=opus. */
   get recipeImportModel(): (typeof RECIPE_IMPORT_MODELS)[keyof typeof RECIPE_IMPORT_MODELS] {
     return RECIPE_IMPORT_MODELS[this.env.RECIPE_IMPORT_MODEL];
+  }
+
+  /**
+   * Where images are kept: an S3 bucket when it is set up. The endpoint is only for S3-compatible stores
+   * (Cloudflare R2, MinIO); AWS S3 needs just the region.
+   */
+  get imageBucket(): { endpoint: string | null; region: string; bucket: string; accessKeyId: string; secretAccessKey: string } | null {
+    const { S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = this.env;
+    if (!S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) return null;
+    return {
+      endpoint: S3_ENDPOINT ?? null,
+      region: S3_REGION,
+      bucket: S3_BUCKET,
+      accessKeyId: S3_ACCESS_KEY_ID,
+      secretAccessKey: S3_SECRET_ACCESS_KEY,
+    };
+  }
+
+  /** Without a bucket, development keeps images in a folder; production has none, since its disk does not last. */
+  get imageDir(): string | null {
+    return this.env.IMAGE_DIR ?? (this.isProduction ? null : '.data/images');
   }
 
   get isProduction(): boolean {

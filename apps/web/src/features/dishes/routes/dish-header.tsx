@@ -4,8 +4,10 @@ import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishDetails } from '@mangia/contracts/dishes';
 import { useDeleteDish } from '../api/use-delete-dish';
 import { DishDetailsForm } from '../components/dish-details-form';
+import { DishPhoto } from '../components/dish-photo';
 import { DishSummary } from '../components/dish-summary';
 import { useDishDetailsForm } from '../hooks/use-dish-details-form';
+import { useDishPhoto } from '../hooks/use-dish-photo';
 import { useStoreBoughtPairs } from '../hooks/use-store-bought-pairs';
 import { dishesPath } from '../model/dishes-path';
 import { storeBoughtChoices } from '../model/store-bought-pairs';
@@ -16,10 +18,11 @@ export function DishHeader({ dish }: Props) {
   const navigate = useNavigate();
   const details = useDishDetailsForm(dish);
   const deleteDish = useDeleteDish();
+  const photo = useDishPhoto(dish.id);
   const ingredients = useIngredients();
   const pairs = useStoreBoughtPairs();
   const choices = dish.kind === 'component' ? storeBoughtChoices(ingredients.data ?? [], pairs, dish.id) : null;
-  const error = details.error ?? deleteDish.error;
+  const error = details.error ?? deleteDish.error ?? photo.error;
   return (
     <div className="mt-3">
       {error ? (
@@ -27,6 +30,7 @@ export function DishHeader({ dish }: Props) {
           <ErrorAlert error={error} />
         </div>
       ) : null}
+      <DishPhoto imageId={dish.imageId} name={dish.name} isBusy={photo.isBusy} onFile={photo.choose} onRemove={photo.remove} />
       {details.isEditing ? (
         <DishDetailsForm
           register={details.register}

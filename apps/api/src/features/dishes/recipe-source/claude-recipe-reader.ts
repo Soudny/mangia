@@ -6,6 +6,7 @@ import { COURSES, RECIPE_UNITS } from '@mangia/contracts/cookbook';
 import type { ReadRecipeSourceQuery } from '@mangia/contracts/dishes';
 import { AppConfig } from '../../../shared/config/app-config.js';
 import { RecipeImportNotSetUpError, RecipeImportUnavailableError } from '../../../shared/errors/app-error.js';
+import type { PagePhotos } from '../domain/page-photos.js';
 import type { RecipeExtraction } from '../domain/recipe-draft.js';
 import { RecipeReader } from './recipe-reader.js';
 
@@ -38,7 +39,15 @@ const Extraction = z.object({
       }),
     )
     .describe('Every ingredient, in the order used.'),
-  steps: z.array(z.string()).describe('The method, one step per item, without numbering.'),
+  imageUrl: z.string().nullable().describe('Web address of the photo of the finished dish the source shows, or null.'),
+  steps: z
+    .array(
+      z.object({
+        text: z.string().describe('One step of the method, without numbering.'),
+        imageUrl: z.string().nullable().describe('Web address of the photo the source shows for this step, or null.'),
+      }),
+    )
+    .describe('The method, one step per item.'),
 });
 
 const SYSTEM = `You help a home cook add recipes to their personal cookbook. You receive a link (a recipe page or a cooking video), text the cook pasted (a recipe page, a video description or transcript, their own notes), or a video's transcript, and return the recipe in a structured form.
@@ -63,6 +72,9 @@ Classifying:
 - Set isStaple for basics most kitchens always have: salt, pepper, cooking oil, olive oil, sugar, flour, vinegar, dried herbs and common spices, water. Not fresh produce, meat or dairy.
 - Set isComponent for a prepared item the recipe uses that is a recipe of its own (stock, pesto, pizza dough, curry paste, a sauce bought or made beforehand). When the recipe itself shows how to make a part (e.g. a gravy section), list that part's ingredients as ordinary ingredients with a note such as "for the gravy" instead.
 
+Photos:
+- Set imageUrl to the full web address of the photo of the finished dish the source shows, and a step's imageUrl to the photo the source shows for that step (most steps have none). Take them from the page's photos listed with the request, or from images in the pages you fetched. Use only addresses you actually saw, never make one up, and leave out logos, ads, avatars and photos of other recipes. Use null when there is none, and always for pasted text.
+
 - If you end up with no recipe you can cook from (for example a video page with no transcript and no linked recipe), set isRecipe to false and say in "problem" what was missing and what the cook could paste instead.`;
 
 const LINK_FETCHES = 6;
@@ -74,6 +86,14 @@ const videoPrompt = (url: string, transcript: string) =>
   `The link ${url} is a cooking video. Work out its recipe from the transcript below. Also fetch the video page with web_fetch, look in its description for a link to the written recipe of this dish, and fetch that too if there is one.\n\n<transcript>\n${transcript}\n</transcript>`;
 
 const textPrompt = (text: string) => `Here is the text the cook pasted:\n\n<source>\n${text}\n</source>`;
+
+const photosPrompt = (photos: PagePhotos) => {
+  const lines = [
+    ...(photos.dish ? [`Photo of the dish: ${photos.dish}`] : []),
+    ...photos.steps.map((step) => `Step photo: ${step.imageUrl} (for the step "${step.text}")`),
+  ];
+  return lines.length > 0 ? `\n\nPhotos the page shows:\n<photos>\n${lines.join('\n')}\n</photos>` : '';
+};
 
 const sourcePrompt = (source: ReadRecipeSourceQuery, transcript: string | null) => {
   if (source.kind === 'text') return textPrompt(source.text);
@@ -93,10 +113,10 @@ export class ClaudeRecipeReader extends RecipeReader {
     this.client = apiKey ? new Anthropic({ apiKey, timeout: TIMEOUT_MS }) : null;
   }
 
-  async read(source: ReadRecipeSourceQuery, transcript: string | null): Promise<RecipeExtraction> {
+  async read(source: ReadRecipeSourceQuery, transcript: string | null, photos: PagePhotos): Promise<RecipeExtraction> {
     if (!this.client) throw new RecipeImportNotSetUpError();
     try {
-      return await this.extract(this.client, sourcePrompt(source, transcript), source.kind === 'url');
+      return await this.extract(this.client, sourcePrompt(source, transcript) + photosPrompt(photos), source.kind === 'url');
     } catch (error) {
       if (error instanceof Anthropic.APIError) throw new RecipeImportUnavailableError(error);
       throw error;
@@ -139,5 +159,6 @@ const unreadable = (problem: string): RecipeExtraction => ({
   servings: null,
   course: null,
   ingredients: [],
+  imageUrl: null,
   steps: [],
 });

@@ -15,8 +15,8 @@ const menu: MenuDetails = {
   dishCount: 1,
   newOrderCount: 0,
   dishes: [
-    { id: 1, name: 'Soup', description: null, course: 'soup' },
-    { id: 2, name: 'Stew', description: null, course: 'main' },
+    { id: 1, name: 'Soup', description: null, course: 'soup', imageId: null },
+    { id: 2, name: 'Stew', description: null, course: 'main', imageId: null },
   ],
 };
 

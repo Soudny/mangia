@@ -5,7 +5,14 @@ import type { UpdateDishCommand } from '@mangia/contracts/dishes';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
 import { dishes } from '../../shared/db/schema.js';
 
-export type NewDish = { userId: string; name: string; description: string | null; kind: DishKind; course?: Course | null };
+export type NewDish = {
+  userId: string;
+  name: string;
+  description: string | null;
+  kind: DishKind;
+  course?: Course | null;
+  imageId?: string | null;
+};
 
 @Injectable()
 export class DishesRepository {

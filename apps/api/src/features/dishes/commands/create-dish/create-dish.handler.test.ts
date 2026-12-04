@@ -3,6 +3,7 @@ import type { NewDishLine } from '@mangia/contracts/dishes';
 import type { Db } from '../../../../shared/db/db.module.js';
 import { ConflictError } from '../../../../shared/errors/app-error.js';
 import type { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
+import type { DishPhotos } from '../../dish-photos.js';
 import type { DishesRepository } from '../../dishes.repository.js';
 import { NewDishWriter } from '../../new-dish.writer.js';
 import type { RecipeRefsRepository } from '../../recipe-refs.repository.js';
@@ -37,13 +38,17 @@ const setup = (dishNamed: { id: number; kind: 'dish' | 'component'; storeBoughtI
     versions as unknown as VersionsRepository,
     refs as unknown as RecipeRefsRepository,
   );
+  const photos = {
+    photo: vi.fn((_user: string, source: { kind: string } | null) => Promise.resolve(source ? PHOTO : null)),
+    method: vi.fn((_user: string, instructions: string) => Promise.resolve(instructions)),
+  };
   const handler = new CreateDishHandler(
     db as unknown as Db,
     ownership as unknown as CookbookOwnership,
     writer,
-    versions as unknown as VersionsRepository,
+    photos as unknown as DishPhotos,
   );
-  return { handler, tx, ownership, dishes, versions, refs };
+  return { handler, tx, ownership, dishes, versions, refs, photos };
 };
 
 const command = (lines: NewDishLine[]) =>
@@ -55,9 +60,24 @@ const command = (lines: NewDishLine[]) =>
     versionName: 'Original',
     instructions: '1. Fry.',
     lines,
+    image: null,
   });
 
+const PHOTO = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
 describe('CreateDishHandler', () => {
+  it("saves the dish's photo and the method's linked photos before creating it", async () => {
+    const { handler, photos, dishes, versions } = setup();
+    const image = { kind: 'url', url: 'https://example.com/dish.jpg' } as const;
+
+    await handler.execute(new CreateDish(USER, { ...command([]).input, image }));
+
+    expect(photos.photo).toHaveBeenCalledWith(USER, image);
+    expect(photos.method).toHaveBeenCalledWith(USER, '1. Fry.');
+    expect(dishes.insert).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ imageId: PHOTO }));
+    expect(versions.insert).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ instructions: '1. Fry.' }));
+  });
+
   it('creates the dish with its first version as the main one', async () => {
     const { handler, tx, dishes, versions } = setup();
 
@@ -70,6 +90,7 @@ describe('CreateDishHandler', () => {
       description: null,
       kind: 'dish',
       course: 'main',
+      imageId: null,
     });
     expect(versions.insert).toHaveBeenCalledWith(tx, {
       dishId: 1,
@@ -126,6 +147,7 @@ describe('CreateDishHandler', () => {
       description: null,
       kind: 'component',
       course: null,
+      imageId: null,
     });
     expect(versions.insert).toHaveBeenNthCalledWith(2, tx, {
       dishId: 2,

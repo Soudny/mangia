@@ -106,3 +106,27 @@ export class RecipeNotFoundError extends AppError {
     super('recipe_not_found', 'No recipe found in that source', { params: { reason } });
   }
 }
+
+export class ImagesNotSetUpError extends AppError {
+  readonly status = 503;
+
+  constructor() {
+    super('images_not_set_up', 'Photo storage is not set up');
+  }
+}
+
+export class ImagesUnavailableError extends AppError {
+  readonly status = 502;
+
+  constructor(cause?: unknown) {
+    super('images_unavailable', 'Photo storage is unavailable right now', { cause });
+  }
+}
+
+export class ImageUnreadableError extends AppError {
+  readonly status = 422;
+
+  constructor(cause?: unknown) {
+    super('image_unreadable', 'That is not a photo that can be read', { cause });
+  }
+}

@@ -11,7 +11,7 @@ export class MenuDishesReader {
 
   read(menuId: number): Promise<MenuDish[]> {
     return this.db
-      .select({ id: dishes.id, name: dishes.name, description: dishes.description, course: dishes.course })
+      .select({ id: dishes.id, name: dishes.name, description: dishes.description, course: dishes.course, imageId: dishes.imageId })
       .from(menuItems)
       .innerJoin(dishes, eq(dishes.id, menuItems.dishId))
       .where(eq(menuItems.menuId, menuId))

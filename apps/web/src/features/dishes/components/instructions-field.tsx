@@ -17,6 +17,7 @@ export function InstructionsField({ register }: Props) {
         placeholder={t('versions.instructionsPlaceholder')}
         {...register('instructions')}
       />
+      <p className="mt-1 text-xs text-muted">{t('photos.inMethodHelp')}</p>
     </div>
   );
 }

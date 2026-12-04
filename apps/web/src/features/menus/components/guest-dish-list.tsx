@@ -1,3 +1,4 @@
+import { Photo } from '@/shared/ui/photo';
 import type { MenuDish } from '@mangia/contracts/menus';
 
 type Props = { dishes: MenuDish[]; picked: readonly number[]; onToggle: (dishId: number) => void };
@@ -17,6 +18,7 @@ export function GuestDishList({ dishes, picked, onToggle }: Props) {
               }}
               className={`flex w-full items-start gap-4 rounded-lg px-3 py-4 text-left transition-colors ${isPicked ? 'bg-basil-soft' : 'active:bg-paper'}`}
             >
+              {dish.imageId ? <Photo image={{ id: dish.imageId }} alt="" className="size-20 shrink-0 rounded-md" /> : null}
               <span className="min-w-0 flex-1">
                 <span className="block text-lg font-semibold">{dish.name}</span>
                 {dish.description ? <span className="mt-0.5 block text-sm leading-relaxed text-muted">{dish.description}</span> : null}

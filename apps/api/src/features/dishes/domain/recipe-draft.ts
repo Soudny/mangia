@@ -1,5 +1,6 @@
 import { COURSES, isRecipeUnit, type Course } from '@mangia/contracts/cookbook';
 import type { DraftIngredient, RecipeDraft } from '@mangia/contracts/dishes';
+import { imageToken, splitImages } from '@mangia/contracts/images';
 import type { CookbookCatalogue } from './catalogue.js';
 import { byName } from './ingredient-matching.js';
 
@@ -25,8 +26,13 @@ export type RecipeExtraction = {
   servings: number | null;
   course: string | null;
   ingredients: ExtractedIngredient[];
-  steps: string[];
+  /** The photo of the finished dish the source shows, or null. */
+  imageUrl: string | null;
+  /** The method, each step with the photo the source shows for it, or null. */
+  steps: ExtractedStep[];
 };
+
+export type ExtractedStep = { text: string; imageUrl: string | null };
 
 const MAX_NAME = 120;
 const MAX_INGREDIENT_NAME = 100;
@@ -46,9 +52,23 @@ const textOrNull = (text: string | null, max: number) => {
   return trimmed === '' ? null : trimmed;
 };
 
-export function formatSteps(steps: readonly string[]): string {
-  return clean(steps.map(stripNumbering))
-    .map((step, index) => `${index + 1}. ${step}`)
+/** A web address the source gave for a photo, or null when it is not one. */
+export function photoUrl(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.href.length <= 2000 ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Numbered steps, each with its photo at the end of its line. Text that looks like a photo is not taken for one. */
+export function formatSteps(steps: readonly ExtractedStep[]): string {
+  return steps
+    .map((step) => ({ text: splitImages(stripNumbering(step.text)).text.replaceAll(/\s+/g, ' ').trim(), url: photoUrl(step.imageUrl) }))
+    .filter((step) => step.text !== '')
+    .map(({ text, url }, index) => `${String(index + 1)}. ${text}${url ? ` ${imageToken({ kind: 'url', url })}` : ''}`)
     .join('\n')
     .slice(0, MAX_INSTRUCTIONS);
 }
@@ -78,12 +98,18 @@ const validServings = (servings: number | null) =>
 
 const validCourse = (course: string | null): Course | null => COURSES.find((known) => known === course) ?? null;
 
-export function toRecipeDraft(extraction: RecipeExtraction, catalogue: CookbookCatalogue): RecipeDraft {
+/** The draft of a read recipe; `fallbackImageUrl` is the dish's photo when the reader found none (the page's own, a video's thumbnail). */
+export function toRecipeDraft(
+  extraction: RecipeExtraction,
+  catalogue: CookbookCatalogue,
+  fallbackImageUrl: string | null = null,
+): RecipeDraft {
   return {
     name: extraction.name.trim().slice(0, MAX_NAME),
     description: textOrNull(extraction.description, MAX_DESCRIPTION),
     servings: validServings(extraction.servings),
     course: validCourse(extraction.course),
+    imageUrl: photoUrl(extraction.imageUrl) ?? photoUrl(fallbackImageUrl),
     instructions: formatSteps(extraction.steps),
     ingredients: extraction.ingredients
       .filter((ingredient) => ingredient.name.trim() !== '')
@@ -93,4 +119,5 @@ export function toRecipeDraft(extraction: RecipeExtraction, catalogue: CookbookC
 }
 
 export const hasRecipe = (extraction: RecipeExtraction): boolean =>
-  extraction.isRecipe && clean(extraction.steps).length + clean(extraction.ingredients.map((item) => item.name)).length > 0;
+  extraction.isRecipe &&
+  clean(extraction.steps.map((step) => step.text)).length + clean(extraction.ingredients.map((item) => item.name)).length > 0;

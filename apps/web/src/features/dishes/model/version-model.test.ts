@@ -23,6 +23,7 @@ const dish = (mainVersionId: number | null, ids: number[]): DishDetails => ({
   mainVersionName: null,
   versionCount: ids.length,
   storeBought: null,
+  imageId: null,
   versions: ids.map(version),
   usedBy: [],
 });

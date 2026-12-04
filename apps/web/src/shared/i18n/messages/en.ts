@@ -214,6 +214,18 @@ export const en = {
     readingHelp: 'This can take up to a minute.',
     filled: 'Filled in. Check it before you create the dish.',
   },
+  photos: {
+    title: 'Photo',
+    dishPhoto: 'Photo of the dish',
+    addToDish: 'Add a photo',
+    addToStep: 'Add a photo to this step',
+    change: 'Change photo',
+    remove: 'Remove photo',
+    uploading: 'Uploading…',
+    step: 'Step {step}',
+    stepPhotosFromRecipe: '{count} step photos from the recipe come with it.',
+    inMethodHelp: 'A step’s photo is the ![](…) at the end of its line: keep it there, or delete it to drop the photo.',
+  },
   versions: {
     title: 'Versions',
     main: 'Main',
@@ -521,6 +533,9 @@ export const en = {
     recipeNotFoundBecause: 'No recipe found there: {reason}',
     onlyComponentsStoreBought: 'Only components can have a store-bought alternative',
     noStoreBought: 'That component has no store-bought alternative',
+    imagesNotSetUp: 'Photo storage is not set up on this server.',
+    imagesUnavailable: 'Photos cannot be saved right now. Try again in a moment.',
+    imageUnreadable: 'That file is not a photo that can be read (JPEG, PNG, WebP, GIF or AVIF, up to 15 MB).',
     userExists: 'An account with this email already exists.',
   },
   things: {

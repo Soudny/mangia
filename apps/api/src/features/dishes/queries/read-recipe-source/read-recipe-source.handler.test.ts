@@ -4,7 +4,9 @@ import { GraphBuilder } from '../../../../shared/cookbook-graph/testing/test-gra
 import { RecipeNotFoundError } from '../../../../shared/errors/app-error.js';
 import type { RecipeExtraction } from '../../domain/recipe-draft.js';
 import type { IngredientMatcher } from '../../recipe-source/ingredient-matcher.js';
+import type { RecipePages } from '../../recipe-source/recipe-pages.js';
 import type { RecipeReader } from '../../recipe-source/recipe-reader.js';
+import { SourceMaterials } from '../../recipe-source/source-material.js';
 import type { VideoTranscripts } from '../../recipe-source/video-transcripts.js';
 import { ReadRecipeSource, ReadRecipeSourceHandler } from './read-recipe-source.handler.js';
 
@@ -39,10 +41,16 @@ const extraction: RecipeExtraction = {
       isStaple: false,
     },
   ],
-  steps: ['Whisk.', 'Fry.'],
+  imageUrl: null,
+  steps: [
+    { text: 'Whisk.', imageUrl: 'https://example.com/whisk.jpg' },
+    { text: 'Fry.', imageUrl: null },
+  ],
 };
 
 const cookbook = new GraphBuilder().ingredient(1, 'Jaja').component(20, 'Pesto', []).dish(30, 'Lasagne', []).graph;
+
+const PAGE_PHOTOS = { dish: 'https://example.com/pancakes.jpg', steps: [{ text: 'Whisk', imageUrl: 'https://example.com/whisk.jpg' }] };
 
 const milkVerdict = { index: 1, existing: null, possible: ['i1'], name: 'Mlijeko' };
 
@@ -55,7 +63,15 @@ const handlerReading = (
   const matcher: IngredientMatcher = { match: vi.fn().mockReturnValue(matching) };
   const transcripts: VideoTranscripts = { get: vi.fn().mockResolvedValue(transcript) };
   const graphs = { load: vi.fn().mockResolvedValue(cookbook) } as unknown as CookbookGraphRepository;
-  return { reader, matcher, transcripts, graphs, handler: new ReadRecipeSourceHandler(reader, matcher, transcripts, graphs) };
+  const pages: RecipePages = { photos: vi.fn().mockResolvedValue(PAGE_PHOTOS) };
+  return {
+    reader,
+    matcher,
+    transcripts,
+    graphs,
+    pages,
+    handler: new ReadRecipeSourceHandler(reader, matcher, new SourceMaterials(transcripts, pages), graphs),
+  };
 };
 
 describe('ReadRecipeSourceHandler', () => {
@@ -67,7 +83,7 @@ describe('ReadRecipeSourceHandler', () => {
 
     expect(transcripts.get).not.toHaveBeenCalled();
     expect(graphs.load).toHaveBeenCalledWith(USER);
-    expect(reader.read).toHaveBeenCalledWith(source, null);
+    expect(reader.read).toHaveBeenCalledWith(source, null, PAGE_PHOTOS);
     expect(matcher.match).toHaveBeenCalledWith([{ index: 1, name: 'milk', note: null, isComponent: false }], {
       catalogue: { ingredients: [{ id: 1, name: 'Jaja' }], components: [{ id: 20, name: 'Pesto' }] },
       language: 'hr',
@@ -77,7 +93,8 @@ describe('ReadRecipeSourceHandler', () => {
       description: null,
       servings: 4,
       course: 'breakfast',
-      instructions: '1. Whisk.\n2. Fry.',
+      imageUrl: 'https://example.com/pancakes.jpg',
+      instructions: '1. Whisk. ![](https://example.com/whisk.jpg)\n2. Fry.',
       ingredients: [
         {
           name: 'jaja',
@@ -125,7 +142,10 @@ describe('ReadRecipeSourceHandler', () => {
     await handler.execute(new ReadRecipeSource(USER, source));
 
     expect(transcripts.get).toHaveBeenCalledWith('https://youtu.be/abc123');
-    expect(reader.read).toHaveBeenCalledWith(source, 'Crack two eggs into the bowl.');
+    expect(reader.read).toHaveBeenCalledWith(source, 'Crack two eggs into the bowl.', {
+      dish: 'https://i.ytimg.com/vi/abc123/sddefault.jpg',
+      steps: [],
+    });
   });
 
   it('says why when the source holds no recipe', async () => {

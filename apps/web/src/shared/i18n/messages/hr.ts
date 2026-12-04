@@ -216,6 +216,18 @@ export const hr: Messages = {
     readingHelp: 'Ovo može potrajati do minute.',
     filled: 'Ispunjeno. Provjeri prije nego što stvoriš jelo.',
   },
+  photos: {
+    title: 'Fotografija',
+    dishPhoto: 'Fotografija jela',
+    addToDish: 'Dodaj fotografiju',
+    addToStep: 'Dodaj fotografiju ovom koraku',
+    change: 'Promijeni fotografiju',
+    remove: 'Ukloni fotografiju',
+    uploading: 'Učitavanje…',
+    step: 'Korak {step}',
+    stepPhotosFromRecipe: 'Uz recept dolaze i fotografije koraka: {count}.',
+    inMethodHelp: 'Fotografija koraka je ![](…) na kraju njegova retka: ostavi je ondje ili je obriši da makneš fotografiju.',
+  },
   versions: {
     title: 'Verzije',
     main: 'Glavna',
@@ -523,6 +535,9 @@ export const hr: Messages = {
     recipeNotFoundBecause: 'Tamo nema recepta: {reason}',
     onlyComponentsStoreBought: 'Samo sastavnice mogu imati kupovnu zamjenu',
     noStoreBought: 'Ta sastavnica nema kupovnu zamjenu',
+    imagesNotSetUp: 'Spremanje fotografija nije postavljeno na ovom poslužitelju.',
+    imagesUnavailable: 'Fotografije se trenutno ne mogu spremiti. Pokušaj ponovno za trenutak.',
+    imageUnreadable: 'Ta datoteka nije fotografija koja se može pročitati (JPEG, PNG, WebP, GIF ili AVIF, do 15 MB).',
     userExists: 'Račun s tom e-poštom već postoji.',
   },
   things: {

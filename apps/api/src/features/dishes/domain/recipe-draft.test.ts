@@ -30,7 +30,11 @@ const extraction = (overrides: Partial<RecipeExtraction> = {}): RecipeExtraction
   servings: 2,
   course: 'firstCourse',
   ingredients: [ingredient()],
-  steps: ['1. Boil the pasta.', 'Step 2) Toss with pesto.'],
+  imageUrl: null,
+  steps: [
+    { text: '1. Boil the pasta.', imageUrl: null },
+    { text: 'Step 2) Toss with pesto.', imageUrl: null },
+  ],
   ...overrides,
 });
 
@@ -43,9 +47,17 @@ describe('catalogueLines', () => {
   });
 });
 
+const step = (text: string, imageUrl: string | null = null) => ({ text, imageUrl });
+
 describe('formatSteps', () => {
   it('numbers the steps afresh and drops empty ones', () => {
-    expect(formatSteps(['3. Boil.', '  ', 'Step 4) Toss.'])).toBe('1. Boil.\n2. Toss.');
+    expect(formatSteps([step('3. Boil.'), step('  '), step('Step 4) Toss.')])).toBe('1. Boil.\n2. Toss.');
+  });
+
+  it("puts a step's photo at the end of its line, and only a web address", () => {
+    expect(formatSteps([step('Boil.', 'https://cdn.example.com/boil.jpg'), step('Toss. ![](image:nope)', 'javascript:alert(1)')])).toBe(
+      '1. Boil. ![](https://cdn.example.com/boil.jpg)\n2. Toss. ![](image:nope)',
+    );
   });
 });
 
@@ -58,6 +70,7 @@ describe('toRecipeDraft', () => {
       description: 'Quick weeknight pasta.',
       servings: 2,
       course: 'firstCourse',
+      imageUrl: null,
       instructions: '1. Boil the pasta.\n2. Toss with pesto.',
     });
   });
@@ -85,6 +98,15 @@ describe('toRecipeDraft', () => {
 
   it('marks what is new as an ingredient or a component', () => {
     expect(firstIngredient({ name: 'miso gravy', isComponent: true })).toMatchObject({ match: null, newType: 'component' });
+  });
+
+  it("takes the reader's dish photo, else the page's", () => {
+    expect(toRecipeDraft(extraction({ imageUrl: 'https://a.example/x.jpg' }), CATALOGUE, 'https://b.example/y.jpg').imageUrl).toBe(
+      'https://a.example/x.jpg',
+    );
+    expect(toRecipeDraft(extraction({ imageUrl: 'not a url' }), CATALOGUE, 'https://b.example/y.jpg').imageUrl).toBe(
+      'https://b.example/y.jpg',
+    );
   });
 
   it('keeps only courses from the list', () => {
@@ -132,6 +154,6 @@ describe('hasRecipe', () => {
 
   it('needs at least one ingredient or step', () => {
     expect(hasRecipe(extraction({ ingredients: [ingredient({ name: ' ' })], steps: [] }))).toBe(false);
-    expect(hasRecipe(extraction({ ingredients: [], steps: ['Boil.'] }))).toBe(true);
+    expect(hasRecipe(extraction({ ingredients: [], steps: [{ text: 'Boil.', imageUrl: null }] }))).toBe(true);
   });
 });

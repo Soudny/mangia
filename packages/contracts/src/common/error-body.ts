@@ -23,6 +23,9 @@ export const ERROR_CODES = [
   'recipe_not_found',
   'only_components_store_bought',
   'no_store_bought',
+  'images_not_set_up',
+  'images_unavailable',
+  'image_unreadable',
   'internal',
 ] as const;
 export const ErrorCode = z.enum(ERROR_CODES);

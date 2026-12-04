@@ -44,6 +44,7 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
       mainVersionName: main?.name ?? null,
       versionCount: versionRows.length,
       storeBought,
+      imageId: dish.imageId,
       versions: versionRows.map((version) => toVersionListItem(version, dish.championVariantId)),
       usedBy: dish.kind === 'component' ? await this.usedBy(userId, id) : [],
     };

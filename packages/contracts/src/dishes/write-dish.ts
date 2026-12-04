@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Id, optionalText } from '../common/index.js';
 import { Course, DishKind } from '../cookbook/index.js';
+import { ImageId, ImageSource } from '../images/index.js';
 import { NewDishLine } from './line.js';
 
 const DishTitle = z.string().trim().min(1).max(120);
@@ -14,6 +15,8 @@ export const CreateDishCommand = z.object({
   instructions: z.string().max(20_000).optional(),
   servings: z.coerce.number().int().positive().max(1000).nullish(),
   lines: z.array(NewDishLine).max(100).default([]),
+  /** The dish's photo. A linked one, like those in the instructions, is saved when the dish is created. */
+  image: ImageSource.nullish().transform((image) => image ?? null),
 });
 export type CreateDishCommand = z.infer<typeof CreateDishCommand>;
 
@@ -23,6 +26,8 @@ export const UpdateDishCommand = z.object({
   course: Course.nullable().optional(),
   /** Components only: the ingredient to buy instead of making it, or null for none. */
   storeBoughtIngredientId: Id.nullable().optional(),
+  /** The dish's photo, or null for none. */
+  imageId: ImageId.nullable().optional(),
 });
 export type UpdateDishCommand = z.infer<typeof UpdateDishCommand>;
 

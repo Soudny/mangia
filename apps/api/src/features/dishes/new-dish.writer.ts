@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Course, DishKind, Ref } from '@mangia/contracts/cookbook';
-import type { DishLineTarget } from '@mangia/contracts/dishes';
+import type { DishLineTarget, LineInput } from '@mangia/contracts/dishes';
 import type { DbExecutor } from '../../shared/db/db.module.js';
 import { ConflictError } from '../../shared/errors/app-error.js';
 import { DishesRepository } from './dishes.repository.js';
@@ -15,6 +15,7 @@ export type DishToCreate = {
   description: string | null;
   kind: DishKind;
   course?: Course | null;
+  imageId?: string | null;
   versionName: string;
   instructions?: string;
   servings?: number | null;
@@ -41,6 +42,7 @@ export class NewDishWriter {
       description: dish.description,
       kind: dish.kind,
       course: dish.course ?? null,
+      imageId: dish.imageId ?? null,
     });
     const versionId = await this.versions.insert(tx, {
       dishId: id,
@@ -54,6 +56,11 @@ export class NewDishWriter {
   }
 
   /** The ingredient or component a line names, created once per dish when the cook has none of that name. */
+  /** Adds the first version's ingredient lines. */
+  async insertLines(tx: DbExecutor, versionId: number, lines: readonly LineInput[]): Promise<void> {
+    if (lines.length > 0) await this.versions.insertLines(tx, versionId, lines);
+  }
+
   async refFor(tx: DbExecutor, context: NewDishContext, target: NewTarget): Promise<Ref> {
     const key = targetKey(target);
     const known = context.created.get(key);

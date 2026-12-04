@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DishListItem, LineView } from '@mangia/contracts/dishes';
-import { instructionSteps } from './instruction-steps';
+import { freeMethod, instructionSteps } from './instruction-steps';
 import { keyed } from './keyed';
 import { prerequisitesOf } from './prerequisites';
 import { counterpartOf, storeBoughtChoices, toStoreBoughtPairs } from './store-bought-pairs';
@@ -15,6 +15,7 @@ const component = (id: number, name: string, storeBought: { id: number; name: st
   mainVersionName: null,
   versionCount: 1,
   storeBought,
+  imageId: null,
 });
 
 const pairs = toStoreBoughtPairs([component(7, 'Bread', { id: 40, name: 'Bread' }), component(8, 'Smoked brisket', null)]);
@@ -72,7 +73,19 @@ describe('prerequisitesOf', () => {
 
 describe('instructionSteps', () => {
   it('reads numbered lines as steps', () => {
-    expect(instructionSteps('1. Fry the onion.\n\n2) Add the rice.')).toEqual(['Fry the onion.', 'Add the rice.']);
+    expect(instructionSteps('1. Fry the onion.\n\n2) Add the rice.')).toEqual([
+      { text: 'Fry the onion.', images: [] },
+      { text: 'Add the rice.', images: [] },
+    ]);
+  });
+
+  it("takes a step's photos off its line", () => {
+    const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    expect(instructionSteps(`1. Fry. ![](image:${id})`)).toEqual([{ text: 'Fry.', images: [{ kind: 'stored', id }] }]);
+    expect(freeMethod(`Fry the onion. ![](image:${id})\nThen the rice.`)).toEqual({
+      text: 'Fry the onion.\nThen the rice.',
+      images: [{ kind: 'stored', id }],
+    });
   });
 
   it('leaves free text as written', () => {

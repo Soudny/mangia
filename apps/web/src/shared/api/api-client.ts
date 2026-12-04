@@ -44,10 +44,25 @@ async function send(method: Method, path: string, body?: unknown): Promise<unkno
   return data;
 }
 
+/** Sends a file as the bare request body, typed as itself (photo uploads). */
+async function sendFile(path: string, file: Blob): Promise<unknown> {
+  const response = await fetch(`/api${path}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    body: file,
+  });
+  const data = await readJson(response);
+  if (!response.ok) throw toApiError(response, data);
+  return data;
+}
+
 export const api = {
   get: async <Schema extends z.ZodType>(path: string, schema: Schema): Promise<z.output<Schema>> => schema.parse(await send('GET', path)),
   post: async <Schema extends z.ZodType>(path: string, body: unknown, schema: Schema): Promise<z.output<Schema>> =>
     schema.parse(await send('POST', path, body)),
+  upload: async <Schema extends z.ZodType>(path: string, file: Blob, schema: Schema): Promise<z.output<Schema>> =>
+    schema.parse(await sendFile(path, file)),
   command: async (method: Exclude<Method, 'GET'>, path: string, body?: unknown): Promise<void> => {
     await send(method, path, body ?? (method === 'DELETE' ? undefined : {}));
   },

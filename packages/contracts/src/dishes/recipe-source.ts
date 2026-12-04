@@ -44,6 +44,9 @@ export const RecipeDraft = z.object({
   description: z.string().nullable(),
   servings: z.number().int().positive().nullable(),
   course: Course.nullable(),
+  /** The photo of the finished dish the source shows, saved when the dish is created. */
+  imageUrl: z.string().nullable(),
+  /** Numbered steps; a step's photo is at the end of its line (see `splitImages`). */
   instructions: z.string(),
   ingredients: z.array(DraftIngredient),
 });

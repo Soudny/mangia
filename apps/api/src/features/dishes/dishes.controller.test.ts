@@ -42,7 +42,15 @@ describe('DishesController', () => {
     expect(response.status).toBe(201);
     expect(response.body).toEqual({ id: 4 });
     expect(test.execute.command).toHaveBeenCalledWith(
-      new CreateDish(TEST_USER.id, { name: 'Lasagne', description: null, kind: 'dish', course: null, versionName: 'Original', lines: [] }),
+      new CreateDish(TEST_USER.id, {
+        name: 'Lasagne',
+        description: null,
+        kind: 'dish',
+        course: null,
+        versionName: 'Original',
+        lines: [],
+        image: null,
+      }),
     );
   });
 

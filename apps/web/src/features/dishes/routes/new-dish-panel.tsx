@@ -3,6 +3,7 @@ import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishKind } from '@mangia/contracts/cookbook';
 import { DraftIngredientList } from '../components/draft-ingredient-list';
 import { NewDishFields } from '../components/new-dish-fields';
+import { NewDishPhoto } from '../components/new-dish-photo';
 import { RecipeSourceFields } from '../components/recipe-source-fields';
 import { useNewDishForm } from '../hooks/use-new-dish-form';
 import { useRecipeSource } from '../hooks/use-recipe-source';
@@ -45,6 +46,15 @@ export function NewDishPanel({ kind }: Props) {
           void form.submit(event);
         }}
         onCancel={form.close}
+        photo={
+          <NewDishPhoto
+            image={form.photo.image}
+            stepImages={form.photo.stepImages}
+            isBusy={form.photo.isBusy}
+            onFile={form.photo.choose}
+            onRemove={form.photo.remove}
+          />
+        }
         ingredientList={
           form.ingredients.length > 0 ? (
             <DraftIngredientList
@@ -57,7 +67,7 @@ export function NewDishPanel({ kind }: Props) {
           ) : null
         }
       >
-        <ErrorAlert error={form.error} />
+        <ErrorAlert error={form.error ?? form.photo.error} />
       </NewDishFields>
     </div>
   );

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Id } from '../common/index.js';
 import { Course, DishKind } from '../cookbook/index.js';
+import { ImageId } from '../images/index.js';
 
 /** The ingredient a component can be bought as instead of made. */
 export const StoreBoughtIngredient = z.object({ id: Id, name: z.string() });
@@ -17,5 +18,7 @@ export const DishListItem = z.object({
   mainVersionName: z.string().nullable(),
   versionCount: z.number().int(),
   storeBought: StoreBoughtIngredient.nullable(),
+  /** The dish's photo, or null. */
+  imageId: ImageId.nullable(),
 });
 export type DishListItem = z.infer<typeof DishListItem>;

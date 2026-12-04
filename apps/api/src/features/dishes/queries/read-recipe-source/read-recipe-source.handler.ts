@@ -7,10 +7,9 @@ import { RecipeNotFoundError } from '../../../../shared/errors/app-error.js';
 import type { CookbookCatalogue } from '../../domain/catalogue.js';
 import { applyMatches, ingredientsToMatch, type MatchContext } from '../../domain/ingredient-matching.js';
 import { hasRecipe, toRecipeDraft } from '../../domain/recipe-draft.js';
-import { isVideoUrl } from '../../domain/video-url.js';
 import { IngredientMatcher } from '../../recipe-source/ingredient-matcher.js';
 import { RecipeReader } from '../../recipe-source/recipe-reader.js';
-import { VideoTranscripts } from '../../recipe-source/video-transcripts.js';
+import { SourceMaterials } from '../../recipe-source/source-material.js';
 
 export class ReadRecipeSource extends Query<RecipeDraft> {
   constructor(
@@ -33,19 +32,16 @@ export class ReadRecipeSourceHandler implements IQueryHandler<ReadRecipeSource, 
   constructor(
     private readonly reader: RecipeReader,
     private readonly matcher: IngredientMatcher,
-    private readonly transcripts: VideoTranscripts,
+    private readonly materials: SourceMaterials,
     private readonly graphs: CookbookGraphRepository,
   ) {}
 
   async execute({ userId, source }: ReadRecipeSource): Promise<RecipeDraft> {
-    const [transcript, graph] = await Promise.all([
-      source.kind === 'url' && isVideoUrl(source.url) ? this.transcripts.get(source.url) : null,
-      this.graphs.load(userId),
-    ]);
+    const [{ transcript, photos }, graph] = await Promise.all([this.materials.gather(source), this.graphs.load(userId)]);
     const catalogue = toCatalogue(graph);
-    const extraction = await this.reader.read(source, transcript);
+    const extraction = await this.reader.read(source, transcript, photos);
     if (!hasRecipe(extraction)) throw new RecipeNotFoundError(extraction.problem?.trim() ?? '');
-    const draft = toRecipeDraft(extraction, catalogue);
+    const draft = toRecipeDraft(extraction, catalogue, photos.dish);
     return { ...draft, ingredients: await this.matched(draft.ingredients, { catalogue, language: source.language ?? null }) };
   }
 

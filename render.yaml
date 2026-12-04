@@ -52,6 +52,15 @@ services:
       # Video transcripts, so a recipe can be worked out from a cooking video.
       - key: SUPADATA_API_KEY
         sync: false
+      # Dish and step photos, kept in a private S3 bucket (the API serves them).
+      - key: S3_BUCKET
+        value: mangia-storage
+      - key: S3_REGION
+        value: eu-central-1
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
 
   # Imports the newest Cijene daily archive (about 2 minutes) and exits; when it
   # is already imported, a run takes seconds. Archives appear in the afternoon

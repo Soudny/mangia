@@ -17,6 +17,9 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   records per choice option.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
   mobile-first guest menu, and an orders inbox.
+- **Photos**: a photo per dish and per step, uploaded from a phone or taken
+  from the recipe page or video a dish is read from. They show on the dish,
+  in the cookbook and on guest menus.
 - **Let's cook**: dishes by course, with or without a menu, and a menu
   suggester. Pick dishes and portions to make a shopping plan.
 - **Shopping plans**: amounts scaled to the portions, staples ticked as at
@@ -189,6 +192,14 @@ to the service's `onrender.com` URL (`RENDER_EXTERNAL_URL`).
 Free-plan limits: the service sleeps after about 15 minutes without traffic
 and takes up to a minute to wake, and the free database expires after 30
 days unless upgraded. Fine for a preview, not for real guests.
+
+Photos: they are kept in a private S3 bucket and served by the API (the
+service's own disk does not survive a deploy). The Blueprint sets `S3_BUCKET`
+and `S3_REGION`; add `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in the
+service's **Environment**, from an IAM user allowed `s3:PutObject`,
+`s3:GetObject` and `s3:DeleteObject` on the bucket's objects and
+`s3:ListBucket` on the bucket. Until they are set, adding a photo answers that
+photo storage is not set up. In development, photos go to `.data/images`.
 
 Store prices: the Blueprint also creates `mangia-prices`, a Render Cron Job
 that runs `pnpm prices:import` at 15:00 and 21:00 UTC, and turns the web

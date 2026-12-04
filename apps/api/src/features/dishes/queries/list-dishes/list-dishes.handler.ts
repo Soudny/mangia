@@ -50,6 +50,7 @@ export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem
         dish.storeBoughtIngredientId !== null && storeBoughtName !== null
           ? { id: dish.storeBoughtIngredientId, name: storeBoughtName }
           : null,
+      imageId: dish.imageId,
     }));
   }
 }

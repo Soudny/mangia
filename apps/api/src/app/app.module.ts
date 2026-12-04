@@ -7,6 +7,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { AuthModule } from '../features/auth/auth.module.js';
 import { DishesModule } from '../features/dishes/dishes.module.js';
 import { HealthModule } from '../features/health/health.module.js';
+import { ImagesModule } from '../features/images/images.module.js';
 import { IngredientsModule } from '../features/ingredients/ingredients.module.js';
 import { LabModule } from '../features/lab/lab.module.js';
 import { MenusModule } from '../features/menus/menus.module.js';
@@ -39,6 +40,7 @@ export class AppModule {
         PriceSourceModule.forRoot(config),
         AuthModule,
         HealthModule,
+        ImagesModule,
         IngredientsModule,
         DishesModule,
         LabModule,
