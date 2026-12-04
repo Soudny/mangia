@@ -1,7 +1,7 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import type { AppConfig } from '../../shared/config/app-config.js';
 import { SetPreferredChainsHandler } from './commands/set-preferred-chains/set-preferred-chains.handler.js';
-import { OpenFoodFactsImages } from './images/open-food-facts-images.js';
+import { OpenFactsImages } from './images/open-facts-images.js';
 import { ProductImageSource } from './images/product-image-source.js';
 import { ArchiveImportReminder } from './import/archive-import-reminder.js';
 import { ArchiveImportWorker } from './import/archive-import.worker.js';
@@ -33,7 +33,7 @@ export class PricesModule {
         SearchProductsHandler,
         GetProductHandler,
         GetProductImagesHandler,
-        { provide: ProductImageSource, useFactory: () => new OpenFoodFactsImages() },
+        { provide: ProductImageSource, useFactory: () => new OpenFactsImages() },
         ...archiveImportProviders(config),
       ],
     };
