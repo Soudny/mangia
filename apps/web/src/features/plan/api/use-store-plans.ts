@@ -9,7 +9,7 @@ export const useStorePlans = (planId: number, request: GetStorePlansQuery | null
   const query = request ?? NO_REQUEST;
   return useQuery({
     queryKey: planKeys.storePlans(planId, query),
-    queryFn: () => api.get(`/shopping-plans/${String(planId)}/store-plans${toQueryString(query)}`, StorePlansResult),
+    queryFn: () => api.get(`/cooking-plans/${String(planId)}/store-plans${toQueryString(query)}`, StorePlansResult),
     enabled: request !== null,
   });
 };

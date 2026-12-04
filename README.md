@@ -17,7 +17,8 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   version can say how long before it is eaten or used it has to be ready
   (make ahead). From those and its components', every dish knows how far
   ahead to start ("Start the day before"), shown on the recipe, in the
-  cookbook and on Let's cook; shopping plans mark what to buy the day before.
+  cookbook and on Let's cook; cooking plans turn it into a timeline. Cook day
+  is the 8 hours before serving: anything earlier is the day before, and so on.
   Recipe import reads waits, and a part the recipe makes separately (a pizza's
   dough) becomes a component with its own ingredients and steps.
 - **New dishes**: start from a link, from a recipe you paste, or write it
@@ -33,11 +34,19 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   from the recipe page or video a dish is read from. They show on the dish,
   in the cookbook and on guest menus.
 - **Let's cook**: dishes by course, with or without a menu, and a menu
-  suggester. Pick dishes and portions to make a shopping plan.
-- **Shopping plans**: amounts scaled to the portions, staples ticked as at
-  home (untick what ran out), everything else to buy (tick what you have),
-  product options per item, and prices compared live across the plan's
-  stores.
+  suggester. Pick dishes and portions to make a cooking plan.
+- **Cooking plans**: everything between picking dishes and the meal, in two
+  tabs.
+  - **Timeline**: what to do and when, counted back from serving and grouped
+    by day (days before, cook day). Each recipe's method is split where it
+    waits ("mix and knead, then leave it for 1 day"); components come before
+    the dishes that use them, a component two dishes share is made once, and
+    the shopping goes before the first recipe that needs something bought.
+    Tick off what's done; the ticks are saved with the plan.
+  - **Shopping**: amounts scaled to the portions, staples ticked as at home
+    (untick what ran out), everything else to buy (tick what you have),
+    product options per item, and prices compared live across the plan's
+    stores.
 - Croatian and English UI.
 
 One Node 22 process serves the NestJS API under `/api` and the built React

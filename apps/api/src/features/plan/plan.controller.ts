@@ -2,25 +2,28 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { IdParams } from '@mangia/contracts/common';
 import {
-  CreateShoppingPlanCommand,
+  CreateCookingPlanCommand,
   GetStorePlansQuery,
   GetSuggestionsQuery,
   PlanItemParams,
+  PlanTaskParams,
   SetItemAtHomeCommand,
+  SetTaskDoneCommand,
   SuggestMenuQuery,
-  UpdateShoppingPlanCommand,
+  UpdateCookingPlanCommand,
 } from '@mangia/contracts/plan';
 import { UserId } from '../../shared/http/current-user.decorator.js';
 import { parse } from '../../shared/http/zod-validation.pipe.js';
-import { CreateShoppingPlan } from './commands/create-shopping-plan/create-shopping-plan.handler.js';
-import { DeleteShoppingPlan } from './commands/delete-shopping-plan/delete-shopping-plan.handler.js';
+import { CreateCookingPlan } from './commands/create-cooking-plan/create-cooking-plan.handler.js';
+import { DeleteCookingPlan } from './commands/delete-cooking-plan/delete-cooking-plan.handler.js';
 import { SetItemAtHome } from './commands/set-item-at-home/set-item-at-home.handler.js';
-import { UpdateShoppingPlan } from './commands/update-shopping-plan/update-shopping-plan.handler.js';
+import { SetTaskDone } from './commands/set-task-done/set-task-done.handler.js';
+import { UpdateCookingPlan } from './commands/update-cooking-plan/update-cooking-plan.handler.js';
+import { GetCookingPlan } from './queries/get-cooking-plan/get-cooking-plan.handler.js';
 import { GetItemOptions } from './queries/get-item-options/get-item-options.handler.js';
-import { GetShoppingPlan } from './queries/get-shopping-plan/get-shopping-plan.handler.js';
 import { GetStorePlans } from './queries/get-store-plans/get-store-plans.handler.js';
 import { GetSuggestions } from './queries/get-suggestions/get-suggestions.handler.js';
-import { ListShoppingPlans } from './queries/list-shopping-plans/list-shopping-plans.handler.js';
+import { ListCookingPlans } from './queries/list-cooking-plans/list-cooking-plans.handler.js';
 import { SuggestMenu } from './queries/suggest-menu/suggest-menu.handler.js';
 
 @Controller()
@@ -40,38 +43,38 @@ export class PlanController {
     return this.queryBus.execute(new SuggestMenu(userId, query));
   }
 
-  @Get('shopping-plans')
-  listShoppingPlans(@UserId() userId: string) {
-    return this.queryBus.execute(new ListShoppingPlans(userId));
+  @Get('cooking-plans')
+  listCookingPlans(@UserId() userId: string) {
+    return this.queryBus.execute(new ListCookingPlans(userId));
   }
 
-  @Post('shopping-plans')
-  createShoppingPlan(@UserId() userId: string, @Body(parse(CreateShoppingPlanCommand)) body: CreateShoppingPlanCommand) {
-    return this.commandBus.execute(new CreateShoppingPlan(userId, body));
+  @Post('cooking-plans')
+  createCookingPlan(@UserId() userId: string, @Body(parse(CreateCookingPlanCommand)) body: CreateCookingPlanCommand) {
+    return this.commandBus.execute(new CreateCookingPlan(userId, body));
   }
 
-  @Get('shopping-plans/:id')
-  shoppingPlan(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams) {
-    return this.queryBus.execute(new GetShoppingPlan(userId, id));
+  @Get('cooking-plans/:id')
+  cookingPlan(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams) {
+    return this.queryBus.execute(new GetCookingPlan(userId, id));
   }
 
-  @Patch('shopping-plans/:id')
+  @Patch('cooking-plans/:id')
   @HttpCode(204)
-  updateShoppingPlan(
+  updateCookingPlan(
     @UserId() userId: string,
     @Param(parse(IdParams)) { id }: IdParams,
-    @Body(parse(UpdateShoppingPlanCommand)) body: UpdateShoppingPlanCommand,
+    @Body(parse(UpdateCookingPlanCommand)) body: UpdateCookingPlanCommand,
   ) {
-    return this.commandBus.execute(new UpdateShoppingPlan(userId, id, body));
+    return this.commandBus.execute(new UpdateCookingPlan(userId, id, body));
   }
 
-  @Delete('shopping-plans/:id')
+  @Delete('cooking-plans/:id')
   @HttpCode(204)
-  deleteShoppingPlan(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams) {
-    return this.commandBus.execute(new DeleteShoppingPlan(userId, id));
+  deleteCookingPlan(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams) {
+    return this.commandBus.execute(new DeleteCookingPlan(userId, id));
   }
 
-  @Put('shopping-plans/:id/items/:ingredientId')
+  @Put('cooking-plans/:id/items/:ingredientId')
   @HttpCode(204)
   setItemAtHome(
     @UserId() userId: string,
@@ -81,13 +84,23 @@ export class PlanController {
     return this.commandBus.execute(new SetItemAtHome(userId, id, ingredientId, hasAtHome));
   }
 
-  @Get('shopping-plans/:id/items/:ingredientId/options')
+  @Put('cooking-plans/:id/tasks/:key')
+  @HttpCode(204)
+  setTaskDone(
+    @UserId() userId: string,
+    @Param(parse(PlanTaskParams)) { id, key }: PlanTaskParams,
+    @Body(parse(SetTaskDoneCommand)) { isDone }: SetTaskDoneCommand,
+  ) {
+    return this.commandBus.execute(new SetTaskDone(userId, id, key, isDone));
+  }
+
+  @Get('cooking-plans/:id/items/:ingredientId/options')
   itemOptions(@UserId() userId: string, @Param(parse(PlanItemParams)) { id, ingredientId }: PlanItemParams) {
     return this.queryBus.execute(new GetItemOptions(userId, id, ingredientId));
   }
 
   /** Prices the plan at its stores; a read, but slow, as it asks the price source. */
-  @Get('shopping-plans/:id/store-plans')
+  @Get('cooking-plans/:id/store-plans')
   storePlans(
     @UserId() userId: string,
     @Param(parse(IdParams)) { id }: IdParams,

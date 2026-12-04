@@ -20,6 +20,8 @@ export type GraphVersion = {
   id: number;
   dishId: number;
   servings?: number | null;
+  /** Its method as written, waits (`[wait 12h]`) included. */
+  instructions?: string;
   /** How long its method waits in all (see `methodWaitMinutes`). */
   waitMinutes?: number;
   makeAheadMinutes?: number | null;

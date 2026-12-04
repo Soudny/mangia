@@ -40,6 +40,7 @@ describe('startAhead', () => {
     expect(startAhead(0)).toBeNull();
     expect(startAhead(180)).toEqual({ kind: 'sameDay', minutes: 180 });
     expect(startAhead(720)).toEqual({ kind: 'days', days: 1 });
-    expect(startAhead(26 * 60)).toEqual({ kind: 'days', days: 2 });
+    expect(startAhead(26 * 60)).toEqual({ kind: 'days', days: 1 });
+    expect(startAhead(33 * 60)).toEqual({ kind: 'days', days: 2 });
   });
 });

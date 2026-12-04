@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, redirect } from 'react-router';
 import { NotFoundPage } from './routes/not-found-page';
 
 const auth = () => import('@/features/auth');
@@ -28,8 +28,11 @@ export const router = createBrowserRouter([
       { path: 'menus/:id', lazy: () => menus().then((feature) => ({ Component: feature.MenuPage })) },
       { path: 'orders', lazy: () => menus().then((feature) => ({ Component: feature.OrdersPage })) },
       { path: 'cook', lazy: () => plan().then((feature) => ({ Component: feature.CookPage })) },
-      { path: 'shopping', lazy: () => plan().then((feature) => ({ Component: feature.ShoppingPlansPage })) },
-      { path: 'shopping/:id', lazy: () => plan().then((feature) => ({ Component: feature.ShoppingPlanPage })) },
+      { path: 'plans', lazy: () => plan().then((feature) => ({ Component: feature.CookingPlansPage })) },
+      { path: 'plans/:id', lazy: () => plan().then((feature) => ({ Component: feature.CookingPlanPage })) },
+      // Cooking plans were shopping plans: keep old links working.
+      { path: 'shopping', loader: () => redirect('/plans') },
+      { path: 'shopping/:id', loader: ({ params }) => redirect(`/plans/${params.id ?? ''}`) },
       { path: 'prices', lazy: () => prices().then((feature) => ({ Component: feature.PricesPage })) },
       { path: 'stores', lazy: () => prices().then((feature) => ({ Component: feature.StoresPage })) },
     ],

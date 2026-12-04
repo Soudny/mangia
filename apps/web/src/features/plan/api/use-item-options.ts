@@ -8,6 +8,6 @@ const FIVE_MINUTES = 5 * 60_000;
 export const useItemOptions = (planId: number, ingredientId: number) =>
   useQuery({
     queryKey: planKeys.itemOptions(planId, ingredientId),
-    queryFn: () => api.get(`/shopping-plans/${String(planId)}/items/${String(ingredientId)}/options`, ItemOptions),
+    queryFn: () => api.get(`/cooking-plans/${String(planId)}/items/${String(ingredientId)}/options`, ItemOptions),
     staleTime: FIVE_MINUTES,
   });

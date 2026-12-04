@@ -3,12 +3,12 @@ import { useT } from '@/shared/i18n/use-i18n';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { PageHeader } from '@/shared/ui/page-header';
 import { QueryState } from '@/shared/ui/query-state';
-import { useShoppingPlans } from '../api/use-shopping-plans';
-import { ShoppingPlanCard } from '../components/shopping-plan-card';
+import { useCookingPlans } from '../api/use-cooking-plans';
+import { CookingPlanCard } from '../components/cooking-plan-card';
 
-export function ShoppingPlansPage() {
+export function CookingPlansPage() {
   const t = useT();
-  const plans = useShoppingPlans();
+  const plans = useCookingPlans();
   return (
     <div>
       <PageHeader title={t('shop.plansTitle')}>
@@ -24,7 +24,7 @@ export function ShoppingPlansPage() {
             <ul className="grid gap-3 sm:grid-cols-2">
               {list.map((plan) => (
                 <li key={plan.id}>
-                  <ShoppingPlanCard plan={plan} />
+                  <CookingPlanCard plan={plan} />
                 </li>
               ))}
             </ul>

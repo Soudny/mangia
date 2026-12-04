@@ -12,8 +12,8 @@ const PlanName = z.string().trim().min(1).max(120);
 export const PlannedDishInput = z.object({ dishId: Id, portions: z.coerce.number().int().min(1).max(MAX_PORTIONS) });
 export type PlannedDishInput = z.infer<typeof PlannedDishInput>;
 
-/** Starts a shopping plan for the dishes the cook picked, each for so many portions. Its stores start as the cook's. */
-export const CreateShoppingPlanCommand = z.object({
+/** Starts a cooking plan for the dishes the cook picked, each for so many portions. Its stores start as the cook's. */
+export const CreateCookingPlanCommand = z.object({
   name: PlanName.optional(),
   dishes: z
     .array(PlannedDishInput)
@@ -21,9 +21,9 @@ export const CreateShoppingPlanCommand = z.object({
     .max(30)
     .refine((dishes) => new Set(dishes.map((dish) => dish.dishId)).size === dishes.length, { error: 'Each dish once' }),
 });
-export type CreateShoppingPlanCommand = z.infer<typeof CreateShoppingPlanCommand>;
+export type CreateCookingPlanCommand = z.infer<typeof CreateCookingPlanCommand>;
 
-export const UpdateShoppingPlanCommand = z.object({
+export const UpdateCookingPlanCommand = z.object({
   name: PlanName.optional(),
   chains: z
     .array(ChainCode)
@@ -32,22 +32,35 @@ export const UpdateShoppingPlanCommand = z.object({
     .transform((chains) => [...new Set(chains)])
     .optional(),
 });
-export type UpdateShoppingPlanCommand = z.infer<typeof UpdateShoppingPlanCommand>;
+export type UpdateCookingPlanCommand = z.infer<typeof UpdateCookingPlanCommand>;
 
 /** Says whether the cook already has an item at home, so the plan does not buy it. */
 export const SetItemAtHomeCommand = z.object({ hasAtHome: z.boolean() });
 export type SetItemAtHomeCommand = z.infer<typeof SetItemAtHomeCommand>;
 
+/** Ticks a timeline task off as done, or back to do. */
+export const SetTaskDoneCommand = z.object({ isDone: z.boolean() });
+export type SetTaskDoneCommand = z.infer<typeof SetTaskDoneCommand>;
+
+export const PlanTaskParams = z.object({
+  id: Id,
+  key: z
+    .string()
+    .max(40)
+    .regex(/^[a-z0-9:-]+$/),
+});
+export type PlanTaskParams = z.infer<typeof PlanTaskParams>;
+
 export const PlanItemParams = z.object({ id: Id, ingredientId: Id });
 export type PlanItemParams = z.infer<typeof PlanItemParams>;
 
-export const ShoppingPlanListItem = z.object({
+export const CookingPlanListItem = z.object({
   id: Id,
   name: z.string(),
   createdAt: IsoDateTime,
   dishNames: z.array(z.string()),
 });
-export type ShoppingPlanListItem = z.infer<typeof ShoppingPlanListItem>;
+export type CookingPlanListItem = z.infer<typeof CookingPlanListItem>;
 
 /** An amount the recipes call for; a null unit is a plain count. */
 export const ShoppingAmount = z.object({ quantity: z.number(), unit: z.string().nullable() });
@@ -85,14 +98,43 @@ export const PlannedDish = z.object({
 });
 export type PlannedDish = z.infer<typeof PlannedDish>;
 
-export const ShoppingPlanDetails = z.object({
+export const PLAN_TASK_KINDS = ['shop', 'cook'] as const;
+export const PlanTaskKind = z.enum(PLAN_TASK_KINDS);
+export type PlanTaskKind = z.infer<typeof PlanTaskKind>;
+
+/**
+ * One thing to do on the way to the meal, at so many minutes before serving: the shopping, or one session of a
+ * recipe's method (its steps up to a wait, then the wait before the next session).
+ */
+export const PlanTask = z.object({
+  /** Stable while the recipe's method keeps its waits: `shop`, or `<recipe id>:<session index>`. */
+  key: z.string(),
+  kind: PlanTaskKind,
+  minutesBefore: z.number().int(),
+  /** The dish or component it makes; null for the shopping. */
+  recipe: z.object({ id: Id, name: z.string(), isComponent: z.boolean() }).nullable(),
+  /** The planned dishes a component goes into; empty for a planned dish itself and for the shopping. */
+  forDishes: z.array(z.string()),
+  /** Which session of the method it is, from 1, and how many the method has. */
+  session: z.number().int(),
+  sessionCount: z.number().int(),
+  steps: z.array(z.string()),
+  /** How long to leave it before the next session, or before it is used. */
+  waitAfterMinutes: z.number().int(),
+  isDone: z.boolean(),
+});
+export type PlanTask = z.infer<typeof PlanTask>;
+
+export const CookingPlanDetails = z.object({
   id: Id,
   name: z.string(),
   createdAt: IsoDateTime,
   chains: z.array(z.string()),
   dishes: z.array(PlannedDish),
   items: z.array(ShoppingListItem),
+  /** What to do and when, earliest first. */
+  timeline: z.array(PlanTask),
   choices: z.array(ChoiceMade),
   problems: z.array(ResolveProblem),
 });
-export type ShoppingPlanDetails = z.infer<typeof ShoppingPlanDetails>;
+export type CookingPlanDetails = z.infer<typeof CookingPlanDetails>;

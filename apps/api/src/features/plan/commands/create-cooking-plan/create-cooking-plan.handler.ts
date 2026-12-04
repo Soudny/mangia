@@ -1,31 +1,31 @@
 import { Inject } from '@nestjs/common';
 import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { CreatedId } from '@mangia/contracts/common';
-import type { CreateShoppingPlanCommand } from '@mangia/contracts/plan';
+import type { CreateCookingPlanCommand } from '@mangia/contracts/plan';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { PreferredChainsRepository } from '../../../../shared/price-source/preferred-chains.repository.js';
+import { CookingPlansRepository } from '../../cooking-plans.repository.js';
 import { defaultPlanName } from '../../domain/plan-name.js';
-import { ShoppingPlansRepository } from '../../shopping-plans.repository.js';
 
-export class CreateShoppingPlan extends Command<CreatedId> {
+export class CreateCookingPlan extends Command<CreatedId> {
   constructor(
     readonly userId: string,
-    readonly input: CreateShoppingPlanCommand,
+    readonly input: CreateCookingPlanCommand,
   ) {
     super();
   }
 }
 
-/** Starts a shopping plan for the picked dishes and portions, shopping at the cook's preferred chains. */
-@CommandHandler(CreateShoppingPlan)
-export class CreateShoppingPlanHandler implements ICommandHandler<CreateShoppingPlan, CreatedId> {
+/** Starts a cooking plan for the picked dishes and portions, shopping at the cook's preferred chains. */
+@CommandHandler(CreateCookingPlan)
+export class CreateCookingPlanHandler implements ICommandHandler<CreateCookingPlan, CreatedId> {
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly plans: ShoppingPlansRepository,
+    private readonly plans: CookingPlansRepository,
     private readonly chains: PreferredChainsRepository,
   ) {}
 
-  async execute({ userId, input }: CreateShoppingPlan): Promise<CreatedId> {
+  async execute({ userId, input }: CreateCookingPlan): Promise<CreatedId> {
     const [names, preferred] = await Promise.all([
       this.plans.ownedDishNames(
         userId,

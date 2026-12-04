@@ -83,7 +83,7 @@ export class CookbookGraphRepository {
     return graph;
   }
 
-  /** The cook's versions, with how long each one's method waits. */
+  /** The cook's versions, with their methods and how long each one waits. */
   private async versions(userId: string) {
     const rows = await this.db
       .select({
@@ -97,6 +97,6 @@ export class CookbookGraphRepository {
       .innerJoin(dishes, eq(dishes.id, variants.dishId))
       .where(eq(dishes.userId, userId))
       .orderBy(asc(variants.id));
-    return rows.map(({ instructions, ...version }) => ({ ...version, waitMinutes: methodWaitMinutes(instructions) }));
+    return rows.map((version) => ({ ...version, waitMinutes: methodWaitMinutes(version.instructions) }));
   }
 }

@@ -1,6 +1,6 @@
 import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
-import { ShoppingPlansRepository } from '../../shopping-plans.repository.js';
+import { CookingPlansRepository } from '../../cooking-plans.repository.js';
 
 export class SetItemAtHome extends Command<void> {
   constructor(
@@ -17,7 +17,7 @@ export class SetItemAtHome extends Command<void> {
 @CommandHandler(SetItemAtHome)
 export class SetItemAtHomeHandler implements ICommandHandler<SetItemAtHome, void> {
   constructor(
-    private readonly plans: ShoppingPlansRepository,
+    private readonly plans: CookingPlansRepository,
     private readonly ownership: CookbookOwnership,
   ) {}
 

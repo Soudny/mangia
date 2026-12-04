@@ -1,4 +1,5 @@
 import type { Course, Ref, Tier } from '@mangia/contracts/cookbook';
+import { methodWaitMinutes } from '@mangia/contracts/dishes';
 import { emptyGraph, type CookbookGraph, type GraphLine } from '../graph.js';
 
 export const ing = (id: number): Ref => ({ type: 'ingredient', id });
@@ -22,6 +23,7 @@ type DishOptions = {
   course?: Course;
   waitMinutes?: number;
   makeAheadMinutes?: number;
+  instructions?: string;
 };
 
 export class GraphBuilder {
@@ -39,7 +41,8 @@ export class GraphBuilder {
       id: versionId,
       dishId: id,
       servings: opts.servings ?? null,
-      waitMinutes: opts.waitMinutes ?? 0,
+      instructions: opts.instructions ?? '',
+      waitMinutes: opts.waitMinutes ?? methodWaitMinutes(opts.instructions ?? ''),
       makeAheadMinutes: opts.makeAheadMinutes ?? null,
       lines,
     });

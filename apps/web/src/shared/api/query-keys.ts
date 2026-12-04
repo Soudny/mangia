@@ -41,10 +41,10 @@ export const planKeys = {
   all: ['plan'] as const,
   suggestions: (menuId?: number) => [...planKeys.all, 'suggestions', menuId ?? 'all'] as const,
   menuSuggestion: (n: number, menuId?: number) => [...planKeys.all, 'menu-suggestion', n, menuId ?? 'all'] as const,
-  shoppingPlans: () => [...planKeys.all, 'shopping-plans'] as const,
-  shoppingPlan: (id: number) => [...planKeys.shoppingPlans(), id] as const,
-  storePlans: (id: number, query: GetStorePlansQuery) => [...planKeys.shoppingPlan(id), 'store-plans', query] as const,
-  itemOptions: (id: number, ingredientId: number) => [...planKeys.shoppingPlan(id), 'item', ingredientId] as const,
+  cookingPlans: () => [...planKeys.all, 'cooking-plans'] as const,
+  cookingPlan: (id: number) => [...planKeys.cookingPlans(), id] as const,
+  storePlans: (id: number, query: GetStorePlansQuery) => [...planKeys.cookingPlan(id), 'store-plans', query] as const,
+  itemOptions: (id: number, ingredientId: number) => [...planKeys.cookingPlan(id), 'item', ingredientId] as const,
 };
 
 export const priceKeys = {

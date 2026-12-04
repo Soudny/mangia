@@ -358,8 +358,8 @@ export const guestOrderItems = pgTable(
   (t) => [index('guest_order_items_order_idx').on(t.orderId)],
 );
 
-export const shoppingPlans = pgTable(
-  'shopping_plans',
+export const cookingPlans = pgTable(
+  'cooking_plans',
   {
     id: id(),
     userId: ownerId(),
@@ -368,15 +368,15 @@ export const shoppingPlans = pgTable(
     chains: text('chains').array().notNull(),
     ...timestamps,
   },
-  (t) => [index('shopping_plans_user_idx').on(t.userId, t.createdAt)],
+  (t) => [index('cooking_plans_user_idx').on(t.userId, t.createdAt)],
 );
 
-export const shoppingPlanDishes = pgTable(
-  'shopping_plan_dishes',
+export const cookingPlanDishes = pgTable(
+  'cooking_plan_dishes',
   {
     planId: integer('plan_id')
       .notNull()
-      .references(() => shoppingPlans.id, { onDelete: 'cascade' }),
+      .references(() => cookingPlans.id, { onDelete: 'cascade' }),
     dishId: integer('dish_id')
       .notNull()
       .references(() => dishes.id, { onDelete: 'cascade' }),
@@ -385,24 +385,36 @@ export const shoppingPlanDishes = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.planId, t.dishId] }),
-    index('shopping_plan_dishes_dish_idx').on(t.dishId),
-    check('shopping_plan_dishes_portions_ck', sql`${t.portions} > 0`),
+    index('cooking_plan_dishes_dish_idx').on(t.dishId),
+    check('cooking_plan_dishes_portions_ck', sql`${t.portions} > 0`),
   ],
 );
 
 /** Where the cook overrode the default: staples start at home, everything else to buy. */
-export const shoppingPlanAtHome = pgTable(
-  'shopping_plan_at_home',
+export const cookingPlanAtHome = pgTable(
+  'cooking_plan_at_home',
   {
     planId: integer('plan_id')
       .notNull()
-      .references(() => shoppingPlans.id, { onDelete: 'cascade' }),
+      .references(() => cookingPlans.id, { onDelete: 'cascade' }),
     ingredientId: integer('ingredient_id')
       .notNull()
       .references(() => ingredients.id, { onDelete: 'cascade' }),
     hasAtHome: boolean('has_at_home').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.planId, t.ingredientId] }), index('shopping_plan_at_home_ingredient_idx').on(t.ingredientId)],
+  (t) => [primaryKey({ columns: [t.planId, t.ingredientId] }), index('cooking_plan_at_home_ingredient_idx').on(t.ingredientId)],
+);
+
+/** The timeline tasks the cook ticked off, by task key (see `PlanTask.key`). */
+export const cookingPlanTasksDone = pgTable(
+  'cooking_plan_tasks_done',
+  {
+    planId: integer('plan_id')
+      .notNull()
+      .references(() => cookingPlans.id, { onDelete: 'cascade' }),
+    taskKey: text('task_key').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.planId, t.taskKey] })],
 );
 
 export const priceChainProducts = pgTable(

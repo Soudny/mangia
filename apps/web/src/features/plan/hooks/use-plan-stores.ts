@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useUpdateShoppingPlan } from '../api/use-update-shopping-plan';
+import { useUpdateCookingPlan } from '../api/use-update-cooking-plan';
 
 /** The plan's stores; each change is saved at once, keeping at least one store. */
 export function usePlanStores(planId: number, saved: readonly string[]) {
-  const update = useUpdateShoppingPlan(planId);
+  const update = useUpdateCookingPlan(planId);
   const [chains, setChains] = useState<string[]>([...saved]);
   const [isEditing, setIsEditing] = useState(false);
   return {

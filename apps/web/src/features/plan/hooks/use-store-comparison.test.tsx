@@ -12,7 +12,7 @@ describe('useStoreComparison', () => {
   it('compares only when asked, with the chosen options', async () => {
     const requests: string[] = [];
     server.use(
-      http.get('/api/shopping-plans/4/store-plans', ({ request }) => {
+      http.get('/api/cooking-plans/4/store-plans', ({ request }) => {
         requests.push(new URL(request.url).search);
         return HttpResponse.json(RESULT);
       }),
@@ -38,7 +38,7 @@ describe('useStoreComparison', () => {
   it('compares again when asked twice with the same options', async () => {
     let calls = 0;
     server.use(
-      http.get('/api/shopping-plans/4/store-plans', () => {
+      http.get('/api/cooking-plans/4/store-plans', () => {
         calls += 1;
         return HttpResponse.json(RESULT);
       }),

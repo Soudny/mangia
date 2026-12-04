@@ -4,8 +4,8 @@ import type { ItemOptions } from '@mangia/contracts/plan';
 import type { Product } from '@mangia/contracts/prices';
 import { NotFoundError, PricesNotSetUpError, PricesUnavailableError } from '../../../../shared/errors/app-error.js';
 import { PriceSource } from '../../../../shared/price-source/price-source.js';
+import { CookingPlanReader } from '../../cooking-plan.reader.js';
 import { alternativesAt, atChains } from '../../domain/item-options.js';
-import { ShoppingPlanReader } from '../../shopping-plan.reader.js';
 
 export class GetItemOptions extends Query<ItemOptions> {
   constructor(
@@ -19,13 +19,13 @@ export class GetItemOptions extends Query<ItemOptions> {
 
 const SEARCH_LIMIT = 20;
 
-/** What one item of a shopping plan could be bought as at the plan's stores. */
+/** What one item of a cooking plan could be bought as at the plan's stores. */
 @QueryHandler(GetItemOptions)
 export class GetItemOptionsHandler implements IQueryHandler<GetItemOptions, ItemOptions> {
   private readonly logger = new Logger(GetItemOptionsHandler.name);
 
   constructor(
-    private readonly reader: ShoppingPlanReader,
+    private readonly reader: CookingPlanReader,
     private readonly prices: PriceSource,
   ) {}
 

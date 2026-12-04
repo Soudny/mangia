@@ -1,15 +1,15 @@
 import { useNavigate } from 'react-router';
 import { ErrorAlert } from '@/shared/ui/error-alert';
-import { useCreateShoppingPlan } from '../api/use-create-shopping-plan';
+import { useCreateCookingPlan } from '../api/use-create-cooking-plan';
 import { PickedDishes } from '../components/picked-dishes';
 import type { useDishPicks } from '../hooks/use-dish-picks';
 
 type Props = { selection: ReturnType<typeof useDishPicks>; nameOf: (dishId: number) => string };
 
-/** The picked dishes and their portions; planning makes a shopping plan and opens it. */
+/** The picked dishes and their portions; planning makes a cooking plan and opens it. */
 export function PickedDishesPanel({ selection, nameOf }: Props) {
   const navigate = useNavigate();
-  const createPlan = useCreateShoppingPlan();
+  const createPlan = useCreateCookingPlan();
   return (
     <>
       <PickedDishes
@@ -24,7 +24,7 @@ export function PickedDishesPanel({ selection, nameOf }: Props) {
             { dishes: selection.picks },
             {
               onSuccess: ({ id }) => {
-                void navigate(`/shopping/${String(id)}`);
+                void navigate(`/plans/${String(id)}`);
               },
             },
           );

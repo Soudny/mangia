@@ -75,10 +75,14 @@ export const methodWaitMinutes = (instructions: string): number =>
 /** How far ahead to start: on an earlier day (`days` before), or on the day, so many minutes before. */
 export type StartAhead = { kind: 'days'; days: number } | { kind: 'sameDay'; minutes: number };
 
+/**
+ * Cook day is taken as the `DAY_AHEAD_FROM_MINUTES` before serving: anything earlier is on the day before, and each
+ * 24 hours further back a day earlier. A dough started 26 hours before dinner is started the day before.
+ */
 export function startAhead(minutes: number): StartAhead | null {
   if (minutes <= 0) return null;
   if (minutes < DAY_AHEAD_FROM_MINUTES) return { kind: 'sameDay', minutes };
-  return { kind: 'days', days: Math.max(1, Math.ceil(minutes / MINUTES_PER_DAY)) };
+  return { kind: 'days', days: Math.max(1, Math.ceil((minutes - DAY_AHEAD_FROM_MINUTES) / MINUTES_PER_DAY)) };
 }
 
 /** A component that has to be started ahead, and how long before it is used. */

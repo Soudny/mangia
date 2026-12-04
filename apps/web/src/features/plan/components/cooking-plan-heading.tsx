@@ -2,16 +2,16 @@ import { Link } from 'react-router';
 import { formatDate } from '@/shared/format/format-date';
 import { useT } from '@/shared/i18n/use-i18n';
 import { ConfirmButton } from '@/shared/ui/confirm-button';
-import type { ShoppingPlanDetails } from '@mangia/contracts/plan';
+import type { CookingPlanDetails } from '@mangia/contracts/plan';
 import { planDishesText } from '../model/shopping-list';
 
-type Props = { plan: ShoppingPlanDetails; onDelete: () => void };
+type Props = { plan: CookingPlanDetails; onDelete: () => void };
 
-export function ShoppingPlanHeading({ plan, onDelete }: Props) {
+export function CookingPlanHeading({ plan, onDelete }: Props) {
   const t = useT();
   return (
     <div>
-      <Link to="/shopping" className="text-sm text-muted hover:text-ink">
+      <Link to="/plans" className="text-sm text-muted hover:text-ink">
         ← {t('shop.plansTitle')}
       </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">

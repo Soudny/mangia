@@ -18,8 +18,8 @@ export function CookPage() {
   return (
     <div>
       <PageHeader title={t('cook.title')}>
-        <Link to="/shopping" className="btn-secondary">
-          {t('cook.shoppingPlans')}
+        <Link to="/plans" className="btn-secondary">
+          {t('cook.cookingPlans')}
         </Link>
       </PageHeader>
       <p className="mb-4 text-muted">{t('cook.intro')}</p>

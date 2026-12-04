@@ -1,8 +1,8 @@
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import type { GetStorePlansQuery, StorePlansResult } from '@mangia/contracts/plan';
+import { CookingPlanReader } from '../../cooking-plan.reader.js';
 import { itemsToBuy } from '../../domain/shopping-list.js';
 import { planShopping, unpricedItems, type PricedItem } from '../../domain/shopping.js';
-import { ShoppingPlanReader } from '../../shopping-plan.reader.js';
 import { ShoppingPrices } from '../../shopping-prices.js';
 
 export class GetStorePlans extends Query<StorePlansResult> {
@@ -17,11 +17,11 @@ export class GetStorePlans extends Query<StorePlansResult> {
 
 const linkedEans = (items: readonly PricedItem[]) => [...new Set(items.flatMap((item) => (item.ean ? [item.ean] : [])))];
 
-/** Prices what a shopping plan buys at its stores and finds the cheapest ways to shop. */
+/** Prices what a cooking plan buys at its stores and finds the cheapest ways to shop. */
 @QueryHandler(GetStorePlans)
 export class GetStorePlansHandler implements IQueryHandler<GetStorePlans, StorePlansResult> {
   constructor(
-    private readonly reader: ShoppingPlanReader,
+    private readonly reader: CookingPlanReader,
     private readonly prices: ShoppingPrices,
   ) {}
 

@@ -4,7 +4,7 @@ import { Product } from '../prices/index.js';
 
 export const DEFAULT_VISIT_COST_CENTS = 200;
 
-/** How to compare a shopping plan's stores: at most how many to visit, and what an extra stop must save. */
+/** How to compare a cooking plan's stores: at most how many to visit, and what an extra stop must save. */
 export const GetStorePlansQuery = z.object({
   maxStores: z.coerce.number().int().min(1).max(3).default(2),
   visitCostCents: z.coerce.number().int().min(0).max(10_000).default(DEFAULT_VISIT_COST_CENTS),
@@ -42,7 +42,7 @@ export const StorePlansResult = z.object({
 });
 export type StorePlansResult = z.infer<typeof StorePlansResult>;
 
-/** What a shopping plan's item could be bought as at the plan's stores: its linked product and similar ones. */
+/** What a cooking plan's item could be bought as at the plan's stores: its linked product and similar ones. */
 export const ItemOptions = z.object({
   product: Product.nullable(),
   alternatives: z.array(Product),
