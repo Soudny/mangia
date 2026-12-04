@@ -1,13 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftIngredient } from '@mangia/contracts/dishes';
-import { canBeStaple, choicesFor, countNew, toIngredientRows, toNewDishLines, undecidedCount } from './draft-ingredients';
+import {
+  canBeStaple,
+  choiceChange,
+  choiceOptions,
+  choiceValue,
+  countNew,
+  needsDecision,
+  toIngredientRows,
+  toNewDishLines,
+  undecidedCount,
+} from './draft-ingredients';
 
 const ingredient = (overrides: Partial<DraftIngredient> = {}): DraftIngredient => ({
   name: 'garlic',
+  sourceName: null,
   quantity: 2,
   unit: 'clove',
   note: 'minced',
   match: null,
+  candidates: [],
   newType: 'ingredient',
   isEitherWay: false,
   isStaple: false,
@@ -66,10 +78,53 @@ describe('buy or make', () => {
   });
 });
 
-describe('choicesFor', () => {
-  it('offers the match only when there is one', () => {
-    expect(choicesFor(GARLIC)).toEqual(['match', 'newIngredient', 'newComponent', 'eitherWay', 'skip']);
-    expect(choicesFor(MISO)).toEqual(['newIngredient', 'newComponent', 'eitherWay', 'skip']);
+describe('what it may already be', () => {
+  const CREAM = ingredient({
+    name: 'Vrhnje',
+    sourceName: 'cream',
+    candidates: [
+      { type: 'ingredient', id: 4, name: 'Vrhnje za kuhanje' },
+      { type: 'ingredient', id: 5, name: 'Slatko vrhnje' },
+    ],
+  });
+
+  it('offers the match and what it may be first, then another of theirs, then new', () => {
+    expect(choiceOptions(toIngredientRows([GARLIC])[0]!).map((option) => option.value)).toEqual([
+      'use:ingredient:3',
+      'other',
+      'newIngredient',
+      'newComponent',
+      'eitherWay',
+      'skip',
+    ]);
+    expect(
+      choiceOptions(toIngredientRows([CREAM])[0]!)
+        .slice(0, 2)
+        .map((option) => option.value),
+    ).toEqual(['use:ingredient:4', 'use:ingredient:5']);
+  });
+
+  it('asks the cook to confirm what it may be', () => {
+    const [cream] = toIngredientRows([CREAM]);
+    expect(cream?.choice).toBeNull();
+    expect(needsDecision(cream!)).toBe(true);
+
+    const [use] = choiceOptions(cream!);
+    const confirmed = { ...cream!, ...choiceChange(use!) };
+    expect(choiceValue(confirmed)).toBe('use:ingredient:4');
+    expect(toNewDishLines([confirmed])[0]?.target).toEqual({ kind: 'existing', ref: { type: 'ingredient', id: 4 } });
+  });
+
+  it('waits while the cook picks another of theirs, and lists the one they pick', () => {
+    const [cream] = toIngredientRows([CREAM]);
+    const picking = { ...cream!, ...choiceChange({ value: 'other', kind: 'other' }) };
+    expect(choiceValue(picking)).toBe('other');
+    expect(needsDecision(picking)).toBe(true);
+    expect(toNewDishLines([picking])).toEqual([]);
+
+    const picked = { ...picking, match: { type: 'ingredient' as const, id: 9, name: 'Mlijeko' } };
+    expect(needsDecision(picked)).toBe(false);
+    expect(choiceOptions(picked).map((option) => option.value)).toContain('use:ingredient:9');
   });
 });
 

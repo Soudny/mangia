@@ -1,7 +1,9 @@
-import { COURSES, isRecipeUnit, type Course, type NamedRef, type Ref } from '@mangia/contracts/cookbook';
+import { COURSES, isRecipeUnit, type Course } from '@mangia/contracts/cookbook';
 import type { DraftIngredient, RecipeDraft } from '@mangia/contracts/dishes';
+import type { CookbookCatalogue } from './catalogue.js';
+import { byName } from './ingredient-matching.js';
 
-/** One ingredient as the recipe reader found it. `existing` is a catalogue key (see `catalogueKey`) or null. */
+/** One ingredient as the recipe reader found it, named as the source names it. */
 export type ExtractedIngredient = {
   name: string;
   quantity: number | null;
@@ -12,7 +14,6 @@ export type ExtractedIngredient = {
   /** Commonly both bought ready-made and made at home (bread, stock, pesto). */
   isEitherWay: boolean;
   isStaple: boolean;
-  existing: string | null;
 };
 
 /** What the recipe reader pulls out of a page, a video or a pasted text, before it becomes a draft. */
@@ -27,11 +28,6 @@ export type RecipeExtraction = {
   steps: string[];
 };
 
-type Named = { id: number; name: string };
-
-/** The cook's ingredients and components, which read ingredients are matched against. */
-export type CookbookCatalogue = { ingredients: Named[]; components: Named[] };
-
 const MAX_NAME = 120;
 const MAX_INGREDIENT_NAME = 100;
 const MAX_DESCRIPTION = 1000;
@@ -40,15 +36,6 @@ const MAX_SERVINGS = 1000;
 const MAX_QUANTITY = 1_000_000;
 const MAX_NOTE = 200;
 const MAX_LINES = 100;
-
-export const catalogueKey = (ref: Ref): string => `${ref.type === 'ingredient' ? 'i' : 'c'}${String(ref.id)}`;
-
-export function catalogueLines(catalogue: CookbookCatalogue): string[] {
-  return [
-    ...catalogue.ingredients.map((item) => `${catalogueKey({ type: 'ingredient', id: item.id })}: ${item.name}`),
-    ...catalogue.components.map((item) => `${catalogueKey({ type: 'component', id: item.id })}: ${item.name} (component)`),
-  ];
-}
 
 const clean = (items: readonly string[]) => items.map((item) => item.trim()).filter((item) => item.length > 0);
 
@@ -66,23 +53,6 @@ export function formatSteps(steps: readonly string[]): string {
     .slice(0, MAX_INSTRUCTIONS);
 }
 
-function byKey(key: string | null, catalogue: CookbookCatalogue): NamedRef | null {
-  const found = key?.trim().match(/^([ic])(\d+)$/);
-  if (!found) return null;
-  const type = found[1] === 'i' ? 'ingredient' : 'component';
-  const id = Number(found[2]);
-  const item = (type === 'ingredient' ? catalogue.ingredients : catalogue.components).find((entry) => entry.id === id);
-  return item ? { type, id, name: item.name } : null;
-}
-
-function byName(name: string, catalogue: CookbookCatalogue): NamedRef | null {
-  const wanted = name.trim().toLowerCase();
-  const ingredient = catalogue.ingredients.find((entry) => entry.name.toLowerCase() === wanted);
-  if (ingredient) return { type: 'ingredient', ...ingredient };
-  const component = catalogue.components.find((entry) => entry.name.toLowerCase() === wanted);
-  return component ? { type: 'component', ...component } : null;
-}
-
 const validQuantity = (quantity: number | null) =>
   quantity !== null && Number.isFinite(quantity) && quantity > 0 && quantity <= MAX_QUANTITY ? quantity : null;
 
@@ -94,7 +64,9 @@ function toDraftIngredient(ingredient: ExtractedIngredient, catalogue: CookbookC
     quantity: validQuantity(ingredient.quantity),
     unit: isRecipeUnit(ingredient.unit) ? ingredient.unit : null,
     note: textOrNull(note, MAX_NOTE),
-    match: byKey(ingredient.existing, catalogue) ?? byName(name, catalogue),
+    sourceName: null,
+    match: byName(name, catalogue),
+    candidates: [],
     newType: ingredient.isComponent ? 'component' : 'ingredient',
     isEitherWay: ingredient.isEitherWay,
     isStaple: ingredient.isStaple && !ingredient.isComponent,

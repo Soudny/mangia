@@ -6,6 +6,7 @@ import { NewDishFields } from '../components/new-dish-fields';
 import { RecipeSourceFields } from '../components/recipe-source-fields';
 import { useNewDishForm } from '../hooks/use-new-dish-form';
 import { useRecipeSource } from '../hooks/use-recipe-source';
+import { RefPicker } from './ref-picker';
 
 type Props = { kind: DishKind };
 
@@ -50,6 +51,7 @@ export function NewDishPanel({ kind }: Props) {
               rows={form.ingredients}
               newCount={form.newIngredientCount}
               undecided={form.undecided}
+              renderPicker={(onPick) => <RefPicker value={null} onChange={onPick} shouldAutoFocus />}
               onChange={form.changeIngredient}
             />
           ) : null

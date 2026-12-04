@@ -33,7 +33,7 @@ describe('useRecipeSource', () => {
     await waitFor(() => {
       expect(result.current.isFilled).toBe(true);
     });
-    expect(body).toEqual({ kind: 'url', url: 'https://example.com/pancakes' });
+    expect(body).toEqual({ kind: 'url', url: 'https://example.com/pancakes', language: 'en' });
     expect(onDraft.mock.calls[0]?.[0]).toEqual(DRAFT);
   });
 

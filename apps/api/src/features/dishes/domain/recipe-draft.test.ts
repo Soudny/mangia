@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  catalogueLines,
-  formatSteps,
-  hasRecipe,
-  toRecipeDraft,
-  type CookbookCatalogue,
-  type ExtractedIngredient,
-  type RecipeExtraction,
-} from './recipe-draft.js';
+import { catalogueLines, type CookbookCatalogue } from './catalogue.js';
+import { formatSteps, hasRecipe, toRecipeDraft, type ExtractedIngredient, type RecipeExtraction } from './recipe-draft.js';
 
 const CATALOGUE: CookbookCatalogue = {
   ingredients: [
@@ -26,7 +19,6 @@ const ingredient = (overrides: Partial<ExtractedIngredient> = {}): ExtractedIngr
   isComponent: false,
   isEitherWay: false,
   isStaple: false,
-  existing: null,
   ...overrides,
 });
 
@@ -70,32 +62,25 @@ describe('toRecipeDraft', () => {
     });
   });
 
-  it('matches what the reader recognised in the catalogue', () => {
-    expect(firstIngredient({ existing: 'i3' })).toEqual({
+  it('reads an ingredient as the source names it, matched by name alone', () => {
+    expect(firstIngredient({})).toEqual({
       name: 'garlic',
+      sourceName: null,
       quantity: 2,
       unit: 'clove',
       note: 'minced',
-      match: { type: 'ingredient', id: 3, name: 'Češnjak' },
+      match: null,
+      candidates: [],
       newType: 'ingredient',
       isEitherWay: false,
       isStaple: false,
     });
-    expect(firstIngredient({ name: 'pesto', isComponent: true, existing: 'c12' })?.match).toEqual({
-      type: 'component',
-      id: 12,
-      name: 'Pesto',
-    });
   });
 
-  it('ignores keys that are not in the catalogue', () => {
-    expect(firstIngredient({ existing: 'i99' })?.match).toBeNull();
-    expect(firstIngredient({ existing: 'c3' })?.match).toBeNull();
-    expect(firstIngredient({ existing: 'garlic' })?.match).toBeNull();
-  });
-
-  it('falls back to the same name, ignoring case', () => {
+  it('matches the same name, ignoring case and accents', () => {
     expect(firstIngredient({ name: 'SPAGHETTI' })?.match).toEqual({ type: 'ingredient', id: 7, name: 'Spaghetti' });
+    expect(firstIngredient({ name: 'cesnjak' })?.match).toEqual({ type: 'ingredient', id: 3, name: 'Češnjak' });
+    expect(firstIngredient({ name: 'pesto', isComponent: true })?.match).toEqual({ type: 'component', id: 12, name: 'Pesto' });
   });
 
   it('marks what is new as an ingredient or a component', () => {

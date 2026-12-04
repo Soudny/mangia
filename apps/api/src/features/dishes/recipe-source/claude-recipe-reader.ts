@@ -6,7 +6,7 @@ import { COURSES, RECIPE_UNITS } from '@mangia/contracts/cookbook';
 import type { ReadRecipeSourceQuery } from '@mangia/contracts/dishes';
 import { AppConfig } from '../../../shared/config/app-config.js';
 import { RecipeImportNotSetUpError, RecipeImportUnavailableError } from '../../../shared/errors/app-error.js';
-import { catalogueLines, type CookbookCatalogue, type RecipeExtraction } from '../domain/recipe-draft.js';
+import type { RecipeExtraction } from '../domain/recipe-draft.js';
 import { RecipeReader } from './recipe-reader.js';
 
 const MAX_CONTINUATIONS = 3;
@@ -35,7 +35,6 @@ const Extraction = z.object({
           .boolean()
           .describe('True when home cooks commonly both buy it ready-made and make it themselves (bread, stock, pesto, tortillas).'),
         isStaple: z.boolean().describe('True for a pantry staple most cooks always have at home (salt, pepper, oil, sugar, flour).'),
-        existing: z.string().nullable().describe('Key of the cook\'s matching ingredient or component (e.g. "i12"), or null.'),
       }),
     )
     .describe('Every ingredient, in the order used.'),
@@ -57,9 +56,8 @@ Videos:
 - When the presenter gives no amount but what they say makes it clear ("a couple of eggs", "a big knob of butter"), give a sensible estimate and set isEstimate. Otherwise leave the amount out rather than invent one.
 - Video descriptions often link to the written recipe, sometimes among links to other recipes. Open the video page, find the link for the dish this video makes (shortened links are fine to follow) and fetch it. Use it to fill in exact amounts and anything the video skips, but keep the method true to what the presenter does in the video.
 
-The cook's cookbook:
-- You get the cook's existing ingredients and components, each with a key such as "i12" or "c5". When a recipe ingredient is the same thing as one of them (also across languages, synonyms or singular and plural, e.g. "garlic" and "Češnjak"), set "existing" to its key. Match only when it is clearly the same thing to buy or make, not merely similar ("butter" is not "olive oil").
-- For an ingredient the cook does not have yet, set "existing" to null and write its name in the language of the cook's existing ingredient names (their store products are named that way), or in the source's language when they have none.
+Classifying:
+- Name each ingredient in the source's language. It is matched to the cook's own ingredients afterwards.
 - Set course to the kind of meal the dish is on a menu: breakfast, antipasto (cold starters, cured meats, bruschetta), appetizer (warm starters), soup, salad, firstCourse (pasta, risotto, gnocchi), main, side, dessert, snack or drink. Use null when it is a component (a sauce, dough, stock) or when it is unclear.
 - Set isEitherWay for an item home cooks commonly both buy ready-made and make themselves (bread, buns, tortillas, stock, pesto, pizza dough, mayonnaise, curry paste). The cook then decides. Plain produce, meat and dairy are not either way.
 - Set isStaple for basics most kitchens always have: salt, pepper, cooking oil, olive oil, sugar, flour, vinegar, dried herbs and common spices, water. Not fresh produce, meat or dairy.
@@ -82,16 +80,6 @@ const sourcePrompt = (source: ReadRecipeSourceQuery, transcript: string | null) 
   return transcript ? videoPrompt(source.url, transcript) : urlPrompt(source.url);
 };
 
-const cataloguePrompt = (catalogue: CookbookCatalogue) => {
-  const lines = catalogueLines(catalogue);
-  return lines.length > 0
-    ? `The cook's existing ingredients and components:\n<cookbook>\n${lines.join('\n')}\n</cookbook>`
-    : 'The cook has no ingredients or components yet.';
-};
-
-const promptFor = (source: ReadRecipeSourceQuery, transcript: string | null, catalogue: CookbookCatalogue) =>
-  `${sourcePrompt(source, transcript)}\n\n${cataloguePrompt(catalogue)}`;
-
 @Injectable()
 export class ClaudeRecipeReader extends RecipeReader {
   private readonly logger = new Logger(ClaudeRecipeReader.name);
@@ -105,10 +93,10 @@ export class ClaudeRecipeReader extends RecipeReader {
     this.client = apiKey ? new Anthropic({ apiKey, timeout: TIMEOUT_MS }) : null;
   }
 
-  async read(source: ReadRecipeSourceQuery, transcript: string | null, catalogue: CookbookCatalogue): Promise<RecipeExtraction> {
+  async read(source: ReadRecipeSourceQuery, transcript: string | null): Promise<RecipeExtraction> {
     if (!this.client) throw new RecipeImportNotSetUpError();
     try {
-      return await this.extract(this.client, promptFor(source, transcript, catalogue), source.kind === 'url');
+      return await this.extract(this.client, sourcePrompt(source, transcript), source.kind === 'url');
     } catch (error) {
       if (error instanceof Anthropic.APIError) throw new RecipeImportUnavailableError(error);
       throw error;

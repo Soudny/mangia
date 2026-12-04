@@ -3,6 +3,7 @@ import type { CookbookGraphRepository } from '../../../../shared/cookbook-graph/
 import { GraphBuilder } from '../../../../shared/cookbook-graph/testing/test-graph.js';
 import { RecipeNotFoundError } from '../../../../shared/errors/app-error.js';
 import type { RecipeExtraction } from '../../domain/recipe-draft.js';
+import type { IngredientMatcher } from '../../recipe-source/ingredient-matcher.js';
 import type { RecipeReader } from '../../recipe-source/recipe-reader.js';
 import type { VideoTranscripts } from '../../recipe-source/video-transcripts.js';
 import { ReadRecipeSource, ReadRecipeSourceHandler } from './read-recipe-source.handler.js';
@@ -18,7 +19,7 @@ const extraction: RecipeExtraction = {
   course: 'breakfast',
   ingredients: [
     {
-      name: 'eggs',
+      name: 'jaja',
       quantity: 2,
       unit: null,
       note: null,
@@ -26,7 +27,6 @@ const extraction: RecipeExtraction = {
       isComponent: false,
       isEitherWay: false,
       isStaple: false,
-      existing: 'i1',
     },
     {
       name: 'milk',
@@ -37,7 +37,6 @@ const extraction: RecipeExtraction = {
       isComponent: false,
       isEitherWay: false,
       isStaple: false,
-      existing: null,
     },
   ],
   steps: ['Whisk.', 'Fry.'],
@@ -45,25 +44,33 @@ const extraction: RecipeExtraction = {
 
 const cookbook = new GraphBuilder().ingredient(1, 'Jaja').component(20, 'Pesto', []).dish(30, 'Lasagne', []).graph;
 
-const handlerReading = (result: RecipeExtraction, transcript: string | null = null) => {
+const milkVerdict = { index: 1, existing: null, possible: ['i1'], name: 'Mlijeko' };
+
+const handlerReading = (
+  result: RecipeExtraction,
+  transcript: string | null = null,
+  matching: Promise<unknown> = Promise.resolve([milkVerdict]),
+) => {
   const reader: RecipeReader = { read: vi.fn().mockResolvedValue(result) };
+  const matcher: IngredientMatcher = { match: vi.fn().mockReturnValue(matching) };
   const transcripts: VideoTranscripts = { get: vi.fn().mockResolvedValue(transcript) };
   const graphs = { load: vi.fn().mockResolvedValue(cookbook) } as unknown as CookbookGraphRepository;
-  return { reader, transcripts, graphs, handler: new ReadRecipeSourceHandler(reader, transcripts, graphs) };
+  return { reader, matcher, transcripts, graphs, handler: new ReadRecipeSourceHandler(reader, matcher, transcripts, graphs) };
 };
 
 describe('ReadRecipeSourceHandler', () => {
-  it("reads a page against the cook's ingredients and components", async () => {
-    const { reader, transcripts, graphs, handler } = handlerReading(extraction);
-    const source = { kind: 'url', url: 'https://example.com/pancakes' } as const;
+  it("reads a page, then matches what its names did not to the cook's ingredients and components", async () => {
+    const { reader, matcher, transcripts, graphs, handler } = handlerReading(extraction);
+    const source = { kind: 'url', url: 'https://example.com/pancakes', language: 'hr' } as const;
 
     const draft = await handler.execute(new ReadRecipeSource(USER, source));
 
     expect(transcripts.get).not.toHaveBeenCalled();
     expect(graphs.load).toHaveBeenCalledWith(USER);
-    expect(reader.read).toHaveBeenCalledWith(source, null, {
-      ingredients: [{ id: 1, name: 'Jaja' }],
-      components: [{ id: 20, name: 'Pesto' }],
+    expect(reader.read).toHaveBeenCalledWith(source, null);
+    expect(matcher.match).toHaveBeenCalledWith([{ index: 1, name: 'milk', note: null, isComponent: false }], {
+      catalogue: { ingredients: [{ id: 1, name: 'Jaja' }], components: [{ id: 20, name: 'Pesto' }] },
+      language: 'hr',
     });
     expect(draft).toEqual({
       name: 'Pancakes',
@@ -73,18 +80,42 @@ describe('ReadRecipeSourceHandler', () => {
       instructions: '1. Whisk.\n2. Fry.',
       ingredients: [
         {
-          name: 'eggs',
+          name: 'jaja',
+          sourceName: null,
           quantity: 2,
           unit: null,
           note: null,
           match: { type: 'ingredient', id: 1, name: 'Jaja' },
+          candidates: [],
           newType: 'ingredient',
           isEitherWay: false,
           isStaple: false,
         },
-        { name: 'milk', quantity: 250, unit: 'ml', note: null, match: null, newType: 'ingredient', isEitherWay: false, isStaple: false },
+        {
+          name: 'Mlijeko',
+          sourceName: 'milk',
+          quantity: 250,
+          unit: 'ml',
+          note: null,
+          match: null,
+          candidates: [{ type: 'ingredient', id: 1, name: 'Jaja' }],
+          newType: 'ingredient',
+          isEitherWay: false,
+          isStaple: false,
+        },
       ],
     });
+  });
+
+  it('still gives the recipe, matched by name alone, when matching fails', async () => {
+    const { handler } = handlerReading(extraction, null, Promise.reject(new Error('overloaded')));
+
+    const draft = await handler.execute(new ReadRecipeSource(USER, { kind: 'text', text: 'Two eggs, milk; whisk and fry them.' }));
+
+    expect(draft.ingredients.map((ingredient) => [ingredient.name, ingredient.match?.id ?? null])).toEqual([
+      ['jaja', 1],
+      ['milk', null],
+    ]);
   });
 
   it('gives the reader the transcript of a video', async () => {
@@ -94,7 +125,7 @@ describe('ReadRecipeSourceHandler', () => {
     await handler.execute(new ReadRecipeSource(USER, source));
 
     expect(transcripts.get).toHaveBeenCalledWith('https://youtu.be/abc123');
-    expect(reader.read).toHaveBeenCalledWith(source, 'Crack two eggs into the bowl.', expect.anything());
+    expect(reader.read).toHaveBeenCalledWith(source, 'Crack two eggs into the bowl.');
   });
 
   it('says why when the source holds no recipe', async () => {

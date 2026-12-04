@@ -17,7 +17,9 @@ import { GetVersionHandler } from './queries/get-version/get-version.handler.js'
 import { ListDishesHandler } from './queries/list-dishes/list-dishes.handler.js';
 import { ReadRecipeSourceHandler } from './queries/read-recipe-source/read-recipe-source.handler.js';
 import { RecipeRefsRepository } from './recipe-refs.repository.js';
+import { ClaudeIngredientMatcher } from './recipe-source/claude-ingredient-matcher.js';
 import { ClaudeRecipeReader } from './recipe-source/claude-recipe-reader.js';
+import { IngredientMatcher } from './recipe-source/ingredient-matcher.js';
 import { RecipeReader } from './recipe-source/recipe-reader.js';
 import { SupadataTranscripts } from './recipe-source/supadata-transcripts.js';
 import { VideoTranscripts } from './recipe-source/video-transcripts.js';
@@ -34,6 +36,7 @@ import { VersionsRepository } from './versions.repository.js';
     NewDishWriter,
     StoreBoughtWriter,
     { provide: RecipeReader, useClass: ClaudeRecipeReader },
+    { provide: IngredientMatcher, useClass: ClaudeIngredientMatcher },
     {
       provide: VideoTranscripts,
       useFactory: (config: AppConfig) => new SupadataTranscripts({ apiKey: config.env.SUPADATA_API_KEY }),

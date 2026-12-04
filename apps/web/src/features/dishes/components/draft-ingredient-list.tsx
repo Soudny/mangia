@@ -1,12 +1,16 @@
+import type { ReactNode } from 'react';
 import type { MessageKey } from '@/shared/i18n/translate';
 import { useT } from '@/shared/i18n/use-i18n';
-import type { DraftIngredientChange, DraftIngredientRow as Row, IngredientChoice } from '../model/draft-ingredients';
+import type { NamedRef } from '@mangia/contracts/cookbook';
+import type { ChoiceOption, DraftIngredientChange, DraftIngredientRow as Row, IngredientChoice } from '../model/draft-ingredients';
 import { DraftIngredientRow } from './draft-ingredient-row';
 
 type Props = {
   rows: Row[];
   newCount: { ingredients: number; components: number };
   undecided: number;
+  /** A picker of the cook's own ingredients and components that calls `onPick` with the one they choose. */
+  renderPicker: (onPick: (ref: NamedRef) => void) => ReactNode;
   onChange: (index: number, change: DraftIngredientChange) => void;
 };
 
@@ -17,12 +21,21 @@ const CHOICE_LABELS: Record<Exclude<IngredientChoice, 'match'>, MessageKey> = {
   skip: 'draftIngredients.skip',
 };
 
-export function DraftIngredientList({ rows, newCount, undecided, onChange }: Props) {
+export function DraftIngredientList({ rows, newCount, undecided, renderPicker, onChange }: Props) {
   const t = useT();
-  const choiceLabel = (row: Row, choice: IngredientChoice) => {
-    if (choice !== 'match') return t(CHOICE_LABELS[choice]);
-    const name = row.match?.name ?? '';
-    return t(row.match?.type === 'component' ? 'draftIngredients.yourComponent' : 'draftIngredients.yourIngredient', { name });
+  const optionLabel = (option: ChoiceOption) => {
+    switch (option.kind) {
+      case 'use': {
+        const name = option.ref.name;
+        return t(option.ref.type === 'component' ? 'draftIngredients.yourComponent' : 'draftIngredients.yourIngredient', { name });
+      }
+      case 'other': {
+        return t('draftIngredients.otherOfYours');
+      }
+      case 'choice': {
+        return t(CHOICE_LABELS[option.value]);
+      }
+    }
   };
   return (
     <section aria-labelledby="draft-ingredients">
@@ -34,9 +47,12 @@ export function DraftIngredientList({ rows, newCount, undecided, onChange }: Pro
       <ul className="divide-y divide-line rounded-md border border-line">
         {rows.map((row, index) => (
           <DraftIngredientRow
-            key={`${row.name}-${String(index)}`}
+            key={`${row.sourceName ?? row.name}-${String(index)}`}
             row={row}
-            choiceLabel={choiceLabel}
+            optionLabel={optionLabel}
+            picker={renderPicker((ref) => {
+              onChange(index, { choice: 'match', match: ref });
+            })}
             onChange={(change) => {
               onChange(index, change);
             }}
