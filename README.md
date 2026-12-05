@@ -38,6 +38,10 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   it only if you choose "Read it anyway". Links count as the same without
   `www.`, tracking parameters or a trailing slash, and a YouTube video counts
   as the same however its link is written.
+- **Variations**: a version copied from another highlights what differs from
+  it: ingredients and steps added, changed (amount, note, options, wording or
+  wait) or taken out (struck through). Hovering one, or tapping its tag, shows
+  what the original has. Differences can be hidden.
 - **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
