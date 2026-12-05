@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Id } from '../common/index.js';
+import { LinkedProduct } from './linked-products.js';
 
 export const IngredientListItem = z.object({
   id: Id,
@@ -9,8 +10,8 @@ export const IngredientListItem = z.object({
   nameHr: z.string().nullable(),
   nameEn: z.string().nullable(),
   isStaple: z.boolean(),
-  productEan: z.string().nullable(),
-  productLabel: z.string().nullable(),
+  /** The store products it is bought as: the one the cook prefers first, then alternatives. */
+  products: z.array(LinkedProduct),
   usageCount: z.number().int(),
 });
 export type IngredientListItem = z.infer<typeof IngredientListItem>;

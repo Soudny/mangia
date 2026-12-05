@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { CreateIngredient } from './commands/create-ingredient/create-ingredient.handler.js';
+import { SetIngredientProducts } from './commands/set-ingredient-products/set-ingredient-products.handler.js';
 import { UpdateIngredient } from './commands/update-ingredient/update-ingredient.handler.js';
 import { IngredientsController } from './ingredients.controller.js';
 
@@ -49,5 +50,28 @@ describe('IngredientsController', () => {
 
     expect(response.status).toBe(204);
     expect(test.execute.command).toHaveBeenCalledWith(new UpdateIngredient(TEST_USER.id, 3, { isStaple: true }));
+  });
+
+  it('links products, the preferred one first', async () => {
+    const products = [
+      { ean: '3850102100015', label: 'Dukat Gouda 400 g' },
+      { ean: '4056489012345', label: 'Pilos Edam 400 g' },
+    ];
+
+    const response = await request(test.server).put('/ingredients/3/products').send({ products });
+
+    expect(response.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new SetIngredientProducts(TEST_USER.id, 3, products));
+  });
+
+  it('rejects the same product linked twice', async () => {
+    const product = { ean: '3850102100015', label: 'Dukat Gouda 400 g' };
+
+    const response = await request(test.server)
+      .put('/ingredients/3/products')
+      .send({ products: [product, product] });
+
+    expect(response.status).toBe(400);
+    expect(test.execute.command).not.toHaveBeenCalled();
   });
 });

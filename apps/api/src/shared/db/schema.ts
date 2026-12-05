@@ -118,8 +118,6 @@ export const ingredients = pgTable(
     nameHr: text('name_hr'),
     nameEn: text('name_en'),
     isStaple: boolean('is_staple').notNull().default(false),
-    productEan: text('product_ean'),
-    productLabel: text('product_label'),
     ...timestamps,
   },
   (t) => [
@@ -145,6 +143,23 @@ export const images = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('images_user_idx').on(t.userId)],
+);
+
+/**
+ * The store products, by barcode, an ingredient can be bought as, in the cook's order: the first is the one they
+ * prefer, the others are alternatives for a store that does not have it.
+ */
+export const ingredientProducts = pgTable(
+  'ingredient_products',
+  {
+    ingredientId: integer('ingredient_id')
+      .notNull()
+      .references(() => ingredients.id, { onDelete: 'cascade' }),
+    ean: text('ean').notNull(),
+    label: text('label').notNull(),
+    position: integer('position').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ingredientId, t.ean] })],
 );
 
 export const dishes = pgTable(

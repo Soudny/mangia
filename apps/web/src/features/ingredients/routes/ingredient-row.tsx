@@ -3,7 +3,6 @@ import { ConfirmButton } from '@/shared/ui/confirm-button';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
 import { useDeleteIngredient } from '../api/use-delete-ingredient';
-import { useUnlinkIngredientProduct } from '../api/use-unlink-ingredient-product';
 import { useUpdateIngredient } from '../api/use-update-ingredient';
 import { IngredientNameForm } from '../components/ingredient-name-form';
 import { IngredientSummary } from '../components/ingredient-summary';
@@ -18,8 +17,7 @@ export function IngredientRow({ ingredient, onLink }: Props) {
   const rename = useRenameIngredientForm(ingredient);
   const updateIngredient = useUpdateIngredient();
   const deleteIngredient = useDeleteIngredient();
-  const unlinkProduct = useUnlinkIngredientProduct();
-  const error = rename.error ?? updateIngredient.error ?? deleteIngredient.error ?? unlinkProduct.error;
+  const error = rename.error ?? updateIngredient.error ?? deleteIngredient.error;
 
   return (
     <li className="px-4 py-3">
@@ -42,13 +40,7 @@ export function IngredientRow({ ingredient, onLink }: Props) {
             updateIngredient.mutate({ id: ingredient.id, changes: { isStaple } });
           }}
         />
-        <ProductLinkActions
-          ingredient={ingredient}
-          onLink={onLink}
-          onUnlink={() => {
-            unlinkProduct.mutate(ingredient.id);
-          }}
-        />
+        <ProductLinkActions ingredient={ingredient} onManage={onLink} />
         <ConfirmButton
           className="btn-ghost px-2 py-1 text-danger"
           onConfirm={() => {

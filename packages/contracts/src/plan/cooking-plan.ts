@@ -3,6 +3,7 @@ import { ChainCode } from '../chains/index.js';
 import { Id, IsoDateTime } from '../common/index.js';
 import { Course } from '../cookbook/index.js';
 import { AheadComponent } from '../dishes/index.js';
+import { LinkedProduct } from '../ingredients/index.js';
 import { ChoiceMade, ResolveProblem } from './suggestions.js';
 
 export const MAX_PORTIONS = 100;
@@ -81,8 +82,8 @@ export const ShoppingListItem = z.object({
   usedBy: z.array(z.string()),
   /** How long before serving the earliest recipe that uses it is started: it has to be bought by then. */
   neededAheadMinutes: z.number().int(),
-  productEan: z.string().nullable(),
-  productLabel: z.string().nullable(),
+  /** The store products it is bought as: the one the cook prefers first, then alternatives. */
+  products: z.array(LinkedProduct),
 });
 export type ShoppingListItem = z.infer<typeof ShoppingListItem>;
 

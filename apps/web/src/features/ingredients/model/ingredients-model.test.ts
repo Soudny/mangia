@@ -9,8 +9,7 @@ const ingredient = (id: number, name: string, productLabel: string | null = null
   nameHr: name,
   nameEn,
   isStaple: false,
-  productEan: productLabel ? '123' : null,
-  productLabel,
+  products: productLabel ? [{ ean: '123', label: productLabel }] : [],
   usageCount: 0,
 });
 

@@ -15,7 +15,7 @@ export class GetStorePlans extends Query<StorePlansResult> {
   }
 }
 
-const linkedEans = (items: readonly PricedItem[]) => [...new Set(items.flatMap((item) => (item.ean ? [item.ean] : [])))];
+const linkedEans = (items: readonly PricedItem[]) => [...new Set(items.flatMap((item) => item.products.map((product) => product.ean)))];
 
 /** Prices what a cooking plan buys at its stores and finds the cheapest ways to shop. */
 @QueryHandler(GetStorePlans)

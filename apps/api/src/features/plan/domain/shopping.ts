@@ -1,10 +1,10 @@
 import type { PlanItem, StorePlan, UnpricedIngredient } from '@mangia/contracts/plan';
 
+/** An item to buy and the products it can be bought as, the cook's preferred one first. */
 export type PricedItem = {
   ingredientId: number;
   name: string;
-  ean: string | null;
-  productLabel?: string | null;
+  products: readonly { ean: string; label: string }[];
 };
 
 export type PriceTable = ReadonlyMap<string, ReadonlyMap<string, number>>;
@@ -22,8 +22,7 @@ export type PlanResult = {
   unpriced: UnpricedIngredient[];
 };
 
-type LinkedItem = PricedItem & { ean: string };
-type PriceAt = (item: LinkedItem, chain: string) => number | undefined;
+type PriceAt = (ean: string, chain: string) => number | undefined;
 
 const DEFAULT_TOP = 3;
 const MOST_STORES = 3;
@@ -46,24 +45,40 @@ const compare = (a: StorePlan, b: StorePlan) =>
 
 const sumCents = (amounts: readonly { cents: number }[]) => amounts.reduce((sum, amount) => sum + amount.cents, 0);
 
-function cheapestChain(item: LinkedItem, combo: readonly string[], priceAt: PriceAt): { chain: string; cents: number } | null {
+function cheapestChain(ean: string, combo: readonly string[], priceAt: PriceAt): { chain: string; cents: number } | null {
   let best: { chain: string; cents: number } | null = null;
   for (const chain of combo) {
-    const cents = priceAt(item, chain);
+    const cents = priceAt(ean, chain);
     if (cents !== undefined && (!best || cents < best.cents)) best = { chain, cents };
   }
   return best;
 }
 
-function planCombination(combo: string[], linked: readonly LinkedItem[], priceAt: PriceAt, visitCostCents: number): StorePlan | null {
+/**
+ * Where to buy an item at these stores: its preferred product where it is cheapest among them, or, when none of
+ * them has it, the first alternative one of them has, noting the preferred product it stands in for.
+ */
+function buyAt(item: PricedItem, combo: readonly string[], priceAt: PriceAt): { chain: string; planItem: PlanItem } | null {
+  const [preferred] = item.products;
+  for (const product of item.products) {
+    const cheapest = cheapestChain(product.ean, combo, priceAt);
+    if (!cheapest) continue;
+    const preferredLabel = product === preferred ? null : (preferred?.label ?? null);
+    return {
+      chain: cheapest.chain,
+      planItem: { ingredientId: item.ingredientId, name: item.name, cents: cheapest.cents, productLabel: product.label, preferredLabel },
+    };
+  }
+  return null;
+}
+
+function planCombination(combo: string[], linked: readonly PricedItem[], priceAt: PriceAt, visitCostCents: number): StorePlan | null {
   const byChain = new Map<string, PlanItem[]>(combo.map((chain) => [chain, []]));
   const uncovered: UnpricedIngredient[] = [];
   for (const item of linked) {
-    const cheapest = cheapestChain(item, combo, priceAt);
-    if (cheapest) {
-      byChain
-        .get(cheapest.chain)
-        ?.push({ ingredientId: item.ingredientId, name: item.name, cents: cheapest.cents, productLabel: item.productLabel ?? null });
+    const bought = buyAt(item, combo, priceAt);
+    if (bought) {
+      byChain.get(bought.chain)?.push(bought.planItem);
     } else {
       uncovered.push({ ingredientId: item.ingredientId, name: item.name });
     }
@@ -79,15 +94,17 @@ function planCombination(combo: string[], linked: readonly LinkedItem[], priceAt
 }
 
 export const unpricedItems = (items: readonly PricedItem[]): UnpricedIngredient[] =>
-  items.filter((item) => !item.ean).map(({ ingredientId, name }) => ({ ingredientId, name }));
+  items.filter((item) => item.products.length === 0).map(({ ingredientId, name }) => ({ ingredientId, name }));
 
 export function planShopping(items: readonly PricedItem[], options: PlanOptions): PlanResult {
   const unpriced = unpricedItems(items);
-  const linked = items.filter((item): item is LinkedItem => Boolean(item.ean));
+  const linked = items.filter((item) => item.products.length > 0);
   if (linked.length === 0) return { plans: [], unpriced };
 
-  const priceAt: PriceAt = (item, chain) => options.prices.get(item.ean)?.get(chain);
-  const chains = options.chains.filter((chain) => linked.some((item) => priceAt(item, chain) !== undefined));
+  const priceAt: PriceAt = (ean, chain) => options.prices.get(ean)?.get(chain);
+  const chains = options.chains.filter((chain) =>
+    linked.some((item) => item.products.some((product) => priceAt(product.ean, chain) !== undefined)),
+  );
   const maxStores = Math.max(1, Math.min(MOST_STORES, options.maxStores));
 
   const plans: StorePlan[] = [];

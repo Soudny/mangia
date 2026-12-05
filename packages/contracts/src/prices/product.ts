@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Ean } from '../ingredients/index.js';
+import { Ean } from '../ingredients/linked-products.js';
 
 export const ChainPrice = z.object({
   chain: z.string(),

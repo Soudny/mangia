@@ -5,6 +5,7 @@ import type { IngredientListItem } from '@mangia/contracts/ingredients';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../../../../shared/db/schema.js';
 import { ingredientNameSql } from '../../../../shared/ingredient-names/ingredient-name-sql.js';
+import { linkedProductsOf } from '../../../../shared/ingredient-products/linked-products.js';
 
 export class ListIngredients extends Query<IngredientListItem[]> {
   constructor(readonly userId: string) {
@@ -25,13 +26,14 @@ export class ListIngredientsHandler implements IQueryHandler<ListIngredients, In
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async execute({ userId }: ListIngredients): Promise<IngredientListItem[]> {
-    const [rows, lineUsages, optionUsages] = await Promise.all([
+    const [rows, products, lineUsages, optionUsages] = await Promise.all([
       this.ingredients(userId),
+      linkedProductsOf(this.db, userId),
       this.lineUsages(userId),
       this.optionUsages(userId),
     ]);
     const usages = sumUsages([...lineUsages, ...optionUsages]);
-    return rows.map((row) => ({ ...row, usageCount: usages.get(row.id) ?? 0 }));
+    return rows.map((row) => ({ ...row, products: products.get(row.id) ?? [], usageCount: usages.get(row.id) ?? 0 }));
   }
 
   /** The cook's ingredients, named and ordered in the request's language. */
@@ -44,8 +46,6 @@ export class ListIngredientsHandler implements IQueryHandler<ListIngredients, In
         nameHr: ingredients.nameHr,
         nameEn: ingredients.nameEn,
         isStaple: ingredients.isStaple,
-        productEan: ingredients.productEan,
-        productLabel: ingredients.productLabel,
       })
       .from(ingredients)
       .where(eq(ingredients.userId, userId))

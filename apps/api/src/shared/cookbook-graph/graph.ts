@@ -8,8 +8,8 @@ export type GraphIngredient = {
   nameHr?: string | null;
   nameEn?: string | null;
   isStaple: boolean;
-  productEan: string | null;
-  productLabel?: string | null;
+  /** The store products it is bought as: the preferred one first, then alternatives. */
+  products: { ean: string; label: string }[];
 };
 
 export type GraphSlotOption = { ref: Ref; tier: Tier };

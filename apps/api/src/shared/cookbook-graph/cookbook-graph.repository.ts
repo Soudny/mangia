@@ -4,7 +4,14 @@ import { methodWaitMinutes } from '@mangia/contracts/dishes';
 import { DB, type Db } from '../db/db.module.js';
 import { dishes, ingredients, slotOptions, variantLines, variants } from '../db/schema.js';
 import { ingredientNameSql } from '../ingredient-names/ingredient-name-sql.js';
+import { linkedProductsOf } from '../ingredient-products/linked-products.js';
 import { type CookbookGraph, emptyGraph, type GraphSlotOption, toRef } from './graph.js';
+
+/** An ingredient with the store products it is bought as (none when it is not linked). */
+const withProducts = <T extends { id: number }>(ingredient: T, products: ReadonlyMap<number, { ean: string; label: string }[]>) => ({
+  ...ingredient,
+  products: products.get(ingredient.id) ?? [],
+});
 
 @Injectable()
 export class CookbookGraphRepository {
@@ -12,7 +19,7 @@ export class CookbookGraphRepository {
 
   /** The cook's cookbook, with ingredients named in the request's language. */
   async load(userId: string): Promise<CookbookGraph> {
-    const [ingredientRows, dishRows, versionRows, lineRows, optionRows] = await Promise.all([
+    const [ingredientRows, products, dishRows, versionRows, lineRows, optionRows] = await Promise.all([
       this.db
         .select({
           id: ingredients.id,
@@ -20,11 +27,10 @@ export class CookbookGraphRepository {
           nameHr: ingredients.nameHr,
           nameEn: ingredients.nameEn,
           isStaple: ingredients.isStaple,
-          productEan: ingredients.productEan,
-          productLabel: ingredients.productLabel,
         })
         .from(ingredients)
         .where(eq(ingredients.userId, userId)),
+      linkedProductsOf(this.db, userId),
       this.db
         .select({ id: dishes.id, name: dishes.name, kind: dishes.kind, course: dishes.course, mainVersionId: dishes.championVariantId })
         .from(dishes)
@@ -62,7 +68,7 @@ export class CookbookGraphRepository {
     ]);
 
     const graph = emptyGraph();
-    for (const i of ingredientRows) graph.ingredients.set(i.id, i);
+    for (const i of ingredientRows) graph.ingredients.set(i.id, withProducts(i, products));
     for (const d of dishRows) graph.dishes.set(d.id, { ...d, versionIds: [] });
     for (const v of versionRows) {
       graph.versions.set(v.id, { ...v, lines: [] });

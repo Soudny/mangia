@@ -30,8 +30,10 @@ export class GraphBuilder {
   readonly graph: CookbookGraph = emptyGraph();
   private nextVersionId = 1000;
 
-  ingredient(id: number, name: string, opts: { staple?: boolean; ean?: string } = {}): this {
-    this.graph.ingredients.set(id, { id, name, isStaple: opts.staple ?? false, productEan: opts.ean ?? null });
+  /** An ingredient; `ean` links it to one product, `products` to several, the preferred one first. */
+  ingredient(id: number, name: string, opts: { staple?: boolean; ean?: string; products?: { ean: string; label: string }[] } = {}): this {
+    const products = opts.products ?? (opts.ean ? [{ ean: opts.ean, label: opts.ean }] : []);
+    this.graph.ingredients.set(id, { id, name, isStaple: opts.staple ?? false, products });
     return this;
   }
 

@@ -1,18 +1,23 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useT } from '@/shared/i18n/use-i18n';
 import { EmptyState } from '@/shared/ui/empty-state';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
 import { useIngredientFilter } from '../hooks/use-ingredient-filter';
 import { AddIngredientPanel } from './add-ingredient-panel';
+import { IngredientProductsDialog } from './ingredient-products-dialog';
 import { IngredientRow } from './ingredient-row';
-import { LinkProductDialog } from './link-product-dialog';
 
 type Props = { ingredients: IngredientListItem[] };
 
 export function IngredientList({ ingredients }: Props) {
   const t = useT();
   const { filter, setFilter, shown } = useIngredientFilter(ingredients);
-  const [linking, setLinking] = useState<IngredientListItem | null>(null);
+  // By id, so the dialog shows the ingredient's products as they are after each change.
+  const [linkingId, setLinkingId] = useState<number | null>(null);
+  const linking = ingredients.find((ingredient) => ingredient.id === linkingId) ?? null;
+  const closeDialog = useCallback(() => {
+    setLinkingId(null);
+  }, []);
   return (
     <>
       <AddIngredientPanel existing={ingredients} />
@@ -35,21 +40,14 @@ export function IngredientList({ ingredients }: Props) {
                 key={ingredient.id}
                 ingredient={ingredient}
                 onLink={() => {
-                  setLinking(ingredient);
+                  setLinkingId(ingredient.id);
                 }}
               />
             ))}
           </ul>
         </>
       )}
-      {linking ? (
-        <LinkProductDialog
-          ingredient={linking}
-          onClose={() => {
-            setLinking(null);
-          }}
-        />
-      ) : null}
+      {linking ? <IngredientProductsDialog ingredient={linking} onClose={closeDialog} /> : null}
     </>
   );
 }

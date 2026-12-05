@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
-import type { ItemOptions } from '@mangia/contracts/plan';
+import type { ItemOptions, LinkedOption } from '@mangia/contracts/plan';
 import { NotFoundError, PricesNotSetUpError, PricesUnavailableError } from '../../../../shared/errors/app-error.js';
 import { PriceSource } from '../../../../shared/price-source/price-source.js';
 import { CookingPlanReader } from '../../cooking-plan.reader.js';
@@ -34,19 +34,22 @@ export class GetItemOptionsHandler implements IQueryHandler<GetItemOptions, Item
     if (!item) throw new NotFoundError('Item');
     try {
       const [linked, found] = await Promise.all([
-        item.productEan ? this.prices.getProduct(item.productEan, plan.chains) : null,
+        Promise.all(
+          item.products.map(async ({ ean, label }): Promise<LinkedOption> => {
+            const product = await this.prices.getProduct(ean, plan.chains);
+            const sold = product ? atChains(product, plan.chains) : null;
+            return { ean, label, product: sold && sold.chains.length > 0 ? sold : null };
+          }),
+        ),
         this.prices.searchAnyName(item.searchNames, { chains: plan.chains, limit: SEARCH_LIMIT }),
       ]);
-      return {
-        product: linked ? atChains(linked, plan.chains) : null,
-        alternatives: alternativesAt(found, plan.chains, item.productEan),
-        note: null,
-      };
+      const linkedEans = new Set(item.products.map((product) => product.ean));
+      return { linked, alternatives: alternativesAt(found, plan.chains, linkedEans), note: null };
     } catch (error) {
-      if (error instanceof PricesNotSetUpError) return { product: null, alternatives: [], note: 'notConfigured' };
+      if (error instanceof PricesNotSetUpError) return { linked: [], alternatives: [], note: 'notConfigured' };
       if (!(error instanceof PricesUnavailableError)) throw error;
       this.logger.warn(`Item options failed: ${error.message}`);
-      return { product: null, alternatives: [], note: 'unavailable' };
+      return { linked: [], alternatives: [], note: 'unavailable' };
     }
   }
 }

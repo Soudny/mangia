@@ -13,10 +13,12 @@ type Props = {
   images: ProductImageMap;
   isCompact: boolean;
   pickLabel?: string;
+  /** Products that cannot be picked, as those already linked. */
+  pickedEans?: ReadonlySet<string>;
   onPick?: (product: Product) => void;
 };
 
-export function ProductSearchResults({ query, search, images, isCompact, pickLabel, onPick }: Props) {
+export function ProductSearchResults({ query, search, images, isCompact, pickLabel, pickedEans, onPick }: Props) {
   const t = useT();
   if (!isSearchable(query)) return isCompact ? null : <p className="text-sm text-muted">{t('prices.typeMore')}</p>;
   if (search.isPending) return <Spinner label={t('common.loading')} />;
@@ -31,6 +33,7 @@ export function ProductSearchResults({ query, search, images, isCompact, pickLab
           imageUrl={images[product.ean]}
           isCompact={isCompact}
           pickLabel={pickLabel}
+          isPickDisabled={pickedEans?.has(product.ean) ?? false}
           onPick={onPick}
         />
       ))}

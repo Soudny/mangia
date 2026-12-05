@@ -19,7 +19,11 @@ describe('toShoppingList', () => {
       ['Flour', false],
       ['Salt', true],
     ]);
-    expect(list[1]).toMatchObject({ amounts: [{ quantity: 333.33, unit: 'g' }], usedBy: ['Bread'], productEan: '123' });
+    expect(list[1]).toMatchObject({
+      amounts: [{ quantity: 333.33, unit: 'g' }],
+      usedBy: ['Bread'],
+      products: [{ ean: '123', label: '123' }],
+    });
     expect(list[0]).toMatchObject({ amounts: [], hasUnmeasured: true });
   });
 

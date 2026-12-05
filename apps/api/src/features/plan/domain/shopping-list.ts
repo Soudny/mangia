@@ -33,8 +33,7 @@ export function toShoppingList(
           hasUnmeasured: need.hasUnmeasured,
           usedBy: [...need.usedBy].map(dishName),
           neededAheadMinutes: need.neededAheadMinutes,
-          productEan: ingredient.productEan,
-          productLabel: ingredient.productLabel ?? null,
+          products: ingredient.products,
         },
       ];
     })
@@ -43,6 +42,4 @@ export function toShoppingList(
 
 /** The items the plan buys, ready to price. */
 export const itemsToBuy = (items: readonly ShoppingListItem[]): PricedItem[] =>
-  items
-    .filter((item) => !item.hasAtHome)
-    .map(({ ingredientId, name, productEan, productLabel }) => ({ ingredientId, name, ean: productEan, productLabel }));
+  items.filter((item) => !item.hasAtHome).map(({ ingredientId, name, products }) => ({ ingredientId, name, products }));

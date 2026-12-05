@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { planShopping, type PricedItem } from './shopping.js';
 
+const linked = (...eans: string[]) => eans.map((ean) => ({ ean, label: `Product ${ean}` }));
+
 const items: PricedItem[] = [
-  { ingredientId: 1, name: 'Pasta', ean: 'P' },
-  { ingredientId: 2, name: 'Tomatoes', ean: 'T' },
-  { ingredientId: 3, name: 'Cheese', ean: 'C' },
+  { ingredientId: 1, name: 'Pasta', products: linked('P') },
+  { ingredientId: 2, name: 'Tomatoes', products: linked('T') },
+  { ingredientId: 3, name: 'Cheese', products: linked('C') },
 ];
 
 const prices = (table: Record<string, Record<string, number>>) =>
@@ -104,7 +106,7 @@ describe('planShopping', () => {
   });
 
   it('lists ingredients without a linked product as unpriced', () => {
-    const result = planShopping([...items, { ingredientId: 4, name: 'Basil', ean: null }], {
+    const result = planShopping([...items, { ingredientId: 4, name: 'Basil', products: [] }], {
       prices: prices({ P: { a: 100 }, T: { a: 100 }, C: { a: 100 } }),
       chains: ['a'],
       maxStores: 1,
@@ -127,5 +129,46 @@ describe('planShopping', () => {
   it('handles no prices at all', () => {
     expect(planShopping(items, { prices: new Map(), chains: ['a'], maxStores: 2, visitCostCents: 0 }).plans).toEqual([]);
     expect(planShopping([], { prices: new Map(), chains: ['a'], maxStores: 2, visitCostCents: 0 })).toEqual({ plans: [], unpriced: [] });
+  });
+
+  describe('with alternatives', () => {
+    const cheese: PricedItem = { ingredientId: 3, name: 'Cheese', products: linked('GOUDA', 'EDAM') };
+
+    it('buys the preferred product where a store has it, even when an alternative is cheaper', () => {
+      const { plans } = planShopping([cheese], {
+        prices: prices({ GOUDA: { konzum: 500 }, EDAM: { konzum: 300 } }),
+        chains: ['konzum'],
+        maxStores: 1,
+        visitCostCents: 0,
+      });
+
+      expect(plans[0]!.stores[0]!.items).toEqual([
+        { ingredientId: 3, name: 'Cheese', cents: 500, productLabel: 'Product GOUDA', preferredLabel: null },
+      ]);
+    });
+
+    it('buys an alternative at a store without the preferred product, and says what it stands in for', () => {
+      const { plans } = planShopping([cheese], {
+        prices: prices({ GOUDA: { konzum: 500 }, EDAM: { lidl: 300 } }),
+        chains: ['konzum', 'lidl'],
+        maxStores: 1,
+        visitCostCents: 0,
+      });
+
+      const atLidl = plans.find((plan) => plan.chains.join(',') === 'lidl');
+      expect(atLidl?.uncovered).toEqual([]);
+      expect(atLidl?.stores[0]!.items[0]).toMatchObject({ productLabel: 'Product EDAM', preferredLabel: 'Product GOUDA', cents: 300 });
+    });
+
+    it('takes alternatives in the cook’s order', () => {
+      const { plans } = planShopping([{ ...cheese, products: linked('GOUDA', 'EDAM', 'BRIE') }], {
+        prices: prices({ EDAM: { lidl: 400 }, BRIE: { lidl: 200 } }),
+        chains: ['lidl'],
+        maxStores: 1,
+        visitCostCents: 0,
+      });
+
+      expect(plans[0]!.stores[0]!.items[0]).toMatchObject({ productLabel: 'Product EDAM', preferredLabel: 'Product GOUDA' });
+    });
   });
 });

@@ -14,7 +14,6 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: null,
     entries: [
-      { to: '/', label: 'nav.home', isEnd: true },
       { to: '/cook', label: 'nav.cook' },
       { to: '/plans', label: 'nav.plans' },
     ],
@@ -24,7 +23,6 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [
       { to: '/dishes', label: 'nav.dishes' },
       { to: '/ingredients', label: 'nav.ingredients' },
-      { to: '/lab', label: 'nav.lab' },
     ],
   },
   {

@@ -5,6 +5,6 @@ export function filterIngredients(ingredients: readonly IngredientListItem[], fi
   const needle = filter.trim().toLowerCase();
   if (!needle) return ingredients;
   return ingredients.filter((ingredient) =>
-    [...ingredientNames(ingredient), ingredient.productLabel ?? ''].join(' ').toLowerCase().includes(needle),
+    [...ingredientNames(ingredient), ...ingredient.products.map((product) => product.label)].join(' ').toLowerCase().includes(needle),
   );
 }

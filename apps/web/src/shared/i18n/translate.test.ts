@@ -22,7 +22,7 @@ describe('message catalogs', () => {
   });
 
   it('interpolates parameters', () => {
-    expect(translate('hr', 'home.greeting', { name: 'Ana' })).toBe('Bok, Ana');
+    expect(translate('hr', 'dishes.main', { name: 'Ana' })).toBe('Glavna: Ana');
     expect(translate('en', 'cook.toBuyList', { items: 'Eggs, Milk' })).toBe('To buy: Eggs, Milk');
   });
 });

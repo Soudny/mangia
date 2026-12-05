@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, ne, or } from 'drizzle-orm';
+import type { LinkedProduct } from '@mangia/contracts/ingredients';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
-import { ingredients } from '../../shared/db/schema.js';
+import { ingredientProducts, ingredients } from '../../shared/db/schema.js';
 import { ingredientNamedSql } from '../../shared/ingredient-names/ingredient-name-sql.js';
 
 export type NewIngredient = { userId: string; nameHr?: string | null; nameEn?: string | null; isStaple: boolean };
 export type IngredientChanges = { nameHr?: string | null; nameEn?: string | null; isStaple?: boolean };
-export type LinkedProduct = { ean: string; label: string } | null;
 
 @Injectable()
 export class IngredientsRepository {
@@ -39,11 +39,15 @@ export class IngredientsRepository {
     await this.db.update(ingredients).set(changes).where(eq(ingredients.id, id));
   }
 
-  async setProduct(id: number, product: LinkedProduct): Promise<void> {
-    await this.db
-      .update(ingredients)
-      .set({ productEan: product?.ean ?? null, productLabel: product?.label ?? null })
-      .where(eq(ingredients.id, id));
+  /** Replaces an ingredient's products with these, in this order. */
+  async setProducts(id: number, products: readonly LinkedProduct[]): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(ingredientProducts).where(eq(ingredientProducts.ingredientId, id));
+      if (products.length === 0) return;
+      await tx
+        .insert(ingredientProducts)
+        .values(products.map((product, position) => ({ ingredientId: id, ean: product.ean, label: product.label, position })));
+    });
   }
 
   async delete(executor: DbExecutor, id: number): Promise<void> {

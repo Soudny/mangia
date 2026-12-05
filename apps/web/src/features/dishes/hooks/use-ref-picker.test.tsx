@@ -12,8 +12,7 @@ const ingredient = (id: number, name: string) => ({
   nameHr: null,
   nameEn: null,
   isStaple: false,
-  productEan: null,
-  productLabel: null,
+  products: [],
   usageCount: 0,
 });
 

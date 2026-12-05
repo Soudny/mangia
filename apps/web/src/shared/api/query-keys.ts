@@ -20,7 +20,6 @@ export const versionKeys = {
 
 export const labKeys = {
   all: ['lab'] as const,
-  cookLogs: (limit: number) => [...labKeys.all, 'cook-logs', limit] as const,
   dish: (dishId: number) => [...labKeys.all, 'dish', dishId] as const,
 };
 
@@ -53,6 +52,7 @@ export const priceKeys = {
   search: (q: string, limit: number, also: readonly string[] = []) => [...priceKeys.all, 'search', q, limit, also] as const,
   chains: () => [...priceKeys.all, 'chains'] as const,
   images: (eans: readonly string[]) => [...priceKeys.all, 'images', eans] as const,
+  product: (ean: string) => [...priceKeys.all, 'product', ean] as const,
 };
 
 export const authKeys = {

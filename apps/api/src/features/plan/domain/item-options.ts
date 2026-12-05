@@ -13,10 +13,10 @@ export function atChains(product: Product, chains: readonly string[]): Product {
 
 const cheapest = (product: Product) => product.chains[0]?.minCents ?? Number.POSITIVE_INFINITY;
 
-/** Other products sold at the chains, cheapest first, without the one already linked. */
-export function alternativesAt(found: readonly Product[], chains: readonly string[], linkedEan: string | null): Product[] {
+/** Other products sold at the chains, cheapest first, without those already linked. */
+export function alternativesAt(found: readonly Product[], chains: readonly string[], linkedEans: ReadonlySet<string>): Product[] {
   return found
-    .filter((product) => product.ean !== linkedEan)
+    .filter((product) => !linkedEans.has(product.ean))
     .map((product) => atChains(product, chains))
     .filter((product) => product.chains.length > 0)
     .sort((a, b) => cheapest(a) - cheapest(b))

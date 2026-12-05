@@ -14,13 +14,15 @@ type Props = {
   /** Other names the starting query goes by, searched too until the cook changes it. */
   initialAlso?: readonly string[];
   pickLabel?: string;
+  /** Products that cannot be picked, as those already linked. */
+  pickedEans?: ReadonlySet<string>;
   isCompact?: boolean;
   onPick?: (product: Product) => void;
 };
 
 const DEBOUNCE_MS = 350;
 
-export function ProductSearch({ initialQuery = '', initialAlso = [], pickLabel, isCompact = false, onPick }: Props) {
+export function ProductSearch({ initialQuery = '', initialAlso = [], pickLabel, pickedEans, isCompact = false, onPick }: Props) {
   const t = useT();
   const [query, setQuery] = useState(initialQuery);
   const debounced = useDebounced(query, DEBOUNCE_MS);
@@ -50,7 +52,15 @@ export function ProductSearch({ initialQuery = '', initialAlso = [], pickLabel, 
         aria-label={t('common.search')}
       />
       <SearchScope />
-      <ProductSearchResults query={debounced} search={search} images={images} isCompact={isCompact} pickLabel={pickLabel} onPick={onPick} />
+      <ProductSearchResults
+        query={debounced}
+        search={search}
+        images={images}
+        isCompact={isCompact}
+        pickLabel={pickLabel}
+        pickedEans={pickedEans}
+        onPick={onPick}
+      />
     </div>
   );
 }

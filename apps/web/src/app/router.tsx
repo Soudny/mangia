@@ -17,12 +17,14 @@ export const router = createBrowserRouter([
   {
     lazy: () => import('./layout/app-shell').then((shell) => ({ Component: shell.AppShell })),
     children: [
-      { index: true, lazy: () => import('./routes/home-page').then((home) => ({ Component: home.HomePage })) },
+      // Let's cook is where the cook starts.
+      { index: true, loader: () => redirect('/cook') },
       { path: 'dishes', lazy: () => dishes().then((feature) => ({ Component: feature.DishesPage })) },
       { path: 'dishes/new', lazy: () => dishes().then((feature) => ({ Component: feature.NewDishPage })) },
       { path: 'dishes/:id', lazy: () => dishes().then((feature) => ({ Component: feature.DishPage })) },
       { path: 'ingredients', lazy: () => ingredients().then((feature) => ({ Component: feature.IngredientsPage })) },
-      { path: 'lab', lazy: () => lab().then((feature) => ({ Component: feature.LabPage })) },
+      // The lab lives on each dish now (its Lab button).
+      { path: 'lab', loader: () => redirect('/dishes') },
       { path: 'lab/:dishId', lazy: () => lab().then((feature) => ({ Component: feature.DishLabPage })) },
       { path: 'menus', lazy: () => menus().then((feature) => ({ Component: feature.MenusPage })) },
       { path: 'menus/:id', lazy: () => menus().then((feature) => ({ Component: feature.MenuPage })) },

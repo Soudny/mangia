@@ -31,6 +31,6 @@ describe('item options', () => {
       product('3', price('lidl', 400)),
       product('4', price('lidl', 90)),
     ];
-    expect(alternativesAt(found, ['lidl'], '1').map((p) => p.ean)).toEqual(['4', '3']);
+    expect(alternativesAt(found, ['lidl'], new Set(['1'])).map((p) => p.ean)).toEqual(['4', '3']);
   });
 });

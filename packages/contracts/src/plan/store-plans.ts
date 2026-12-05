@@ -11,7 +11,15 @@ export const GetStorePlansQuery = z.object({
 });
 export type GetStorePlansQuery = z.infer<typeof GetStorePlansQuery>;
 
-export const PlanItem = z.object({ ingredientId: Id, name: z.string(), cents: z.number().int(), productLabel: z.string().nullable() });
+export const PlanItem = z.object({
+  ingredientId: Id,
+  name: z.string(),
+  cents: z.number().int(),
+  /** The product bought. */
+  productLabel: z.string().nullable(),
+  /** When an alternative is bought because the plan's stores do not have the preferred product: that product. */
+  preferredLabel: z.string().nullable(),
+});
 export type PlanItem = z.infer<typeof PlanItem>;
 
 export const UnpricedIngredient = z.object({ ingredientId: Id, name: z.string() });
@@ -42,9 +50,16 @@ export const StorePlansResult = z.object({
 });
 export type StorePlansResult = z.infer<typeof StorePlansResult>;
 
-/** What a cooking plan's item could be bought as at the plan's stores: its linked product and similar ones. */
+/** A product linked to the item, with its prices at the plan's stores: null when they do not sell it. */
+export const LinkedOption = z.object({ ean: z.string(), label: z.string(), product: Product.nullable() });
+export type LinkedOption = z.infer<typeof LinkedOption>;
+
+/**
+ * What a cooking plan's item could be bought as at the plan's stores: the products linked to it, preferred first,
+ * and similar ones.
+ */
 export const ItemOptions = z.object({
-  product: Product.nullable(),
+  linked: z.array(LinkedOption),
   alternatives: z.array(Product),
   note: ShoppingNote.nullable(),
 });

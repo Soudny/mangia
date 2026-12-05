@@ -5,7 +5,7 @@ cook, share a menu with a QR code, and let your guests pick what they want.
 Cook variations of a dish, compare them head to head, pick what to cook,
 and plan the cheapest way to shop for it, using live Croatian store prices.
 
-- **Cookbook**: ingredients (optionally linked to a store product), dishes
+- **Cookbook**: ingredients (optionally linked to store products), dishes
   and components (pesto, dough, stock), each with versions. A version's
   ingredient list mixes plain items and tiered choices ("Cheese": Dukat
   Gouda _best_, store-brand Gouda _good_…). A component can have a
@@ -42,7 +42,12 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   it: ingredients and steps added, changed (amount, note, options, wording or
   wait) or taken out (struck through). Hovering one, or tapping its tag, shows
   what the original has. Differences can be hidden.
-- **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
+- **Store products**: an ingredient links to products by barcode, whichever
+  store sells them: the one you prefer, then alternatives. The link dialog
+  shows which of your stores have each one. When a cooking plan's stores
+  don't have the preferred product, the shopping plan buys the first
+  alternative they do have and says so.
+- **Lab** (from a dish's Lab button): log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
   mobile-first guest menu, and an orders inbox.
