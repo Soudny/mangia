@@ -32,7 +32,12 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   yourself; a read recipe fills in the same form for you to check. The method
   stays plain text, with tools for it: Enter continues the numbered steps, and
   buttons add a step, number the lines, put a pause or a photo on the step the
-  cursor is in, and preview it as the recipe page shows it.
+  cursor is in, and preview it as the recipe page shows it. A dish read from
+  a link keeps it as its starting point. Deleting a dish asks why (optional);
+  reading the same link again later shows what you deleted and why, and reads
+  it only if you choose "Read it anyway". Links count as the same without
+  `www.`, tracking parameters or a trailing slash, and a YouTube video counts
+  as the same however its link is written.
 - **Lab**: log cooks, run matchups between two cooks, and see win/loss/draw
   records per choice option.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a

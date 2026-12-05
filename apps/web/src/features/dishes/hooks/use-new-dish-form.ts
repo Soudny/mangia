@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
@@ -32,6 +33,8 @@ export function useNewDishForm(kind: DishKind) {
   });
   const name = useWatch({ control: form.control, name: 'name' });
   const photo = useNewDishPhoto();
+  /** The link the recipe was read from, kept with the dish as its starting point. */
+  const [sourceUrl, setSourceUrl] = useState<string | null>(null);
 
   const submit = form.handleSubmit(({ servings, makeAhead, ...values }) => {
     createDish.mutate(
@@ -43,6 +46,7 @@ export function useNewDishForm(kind: DishKind) {
         versionName: t('dishes.firstVersion'),
         lines: toNewDishLines(ingredients.rows),
         image: photo.image,
+        sourceUrl,
       },
       {
         onSuccess: ({ id }) => {
@@ -55,7 +59,8 @@ export function useNewDishForm(kind: DishKind) {
   return {
     register: form.register,
     control: form.control,
-    fillFromDraft: (draft: RecipeDraft) => {
+    fillFromDraft: (draft: RecipeDraft, readFrom: string | null) => {
+      setSourceUrl(readFrom);
       form.reset({
         name: draft.name,
         description: draft.description ?? '',

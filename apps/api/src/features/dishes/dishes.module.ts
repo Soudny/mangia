@@ -9,6 +9,7 @@ import { SaveVersionLinesHandler } from './commands/save-version-lines/save-vers
 import { SetMainVersionHandler } from './commands/set-main-version/set-main-version.handler.js';
 import { UpdateDishHandler } from './commands/update-dish/update-dish.handler.js';
 import { UpdateVersionHandler } from './commands/update-version/update-version.handler.js';
+import { DeletedDishesRepository } from './deleted-dishes.repository.js';
 import { DishPhotos } from './dish-photos.js';
 import { DishesController } from './dishes.controller.js';
 import { DishesRepository } from './dishes.repository.js';
@@ -16,6 +17,7 @@ import { NewDishWriter } from './new-dish.writer.js';
 import { GetDishHandler } from './queries/get-dish/get-dish.handler.js';
 import { GetVersionHandler } from './queries/get-version/get-version.handler.js';
 import { ListDishesHandler } from './queries/list-dishes/list-dishes.handler.js';
+import { ListSourceDeletionsHandler } from './queries/list-source-deletions/list-source-deletions.handler.js';
 import { ReadRecipeSourceHandler } from './queries/read-recipe-source/read-recipe-source.handler.js';
 import { RecipeRefsRepository } from './recipe-refs.repository.js';
 import { ClaudeIngredientMatcher } from './recipe-source/claude-ingredient-matcher.js';
@@ -36,6 +38,7 @@ import { VersionsRepository } from './versions.repository.js';
     DishPhotos,
     SourceMaterials,
     DishesRepository,
+    DeletedDishesRepository,
     VersionsRepository,
     RecipeRefsRepository,
     NewDishWriter,
@@ -49,6 +52,7 @@ import { VersionsRepository } from './versions.repository.js';
       inject: [AppConfig],
     },
     ListDishesHandler,
+    ListSourceDeletionsHandler,
     ReadRecipeSourceHandler,
     GetDishHandler,
     GetVersionHandler,

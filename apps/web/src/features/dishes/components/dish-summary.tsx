@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useT } from '@/shared/i18n/use-i18n';
-import { ConfirmButton } from '@/shared/ui/confirm-button';
 import type { DishDetails } from '@mangia/contracts/dishes';
+import { shortLink } from '../model/source-link';
 import { UsedByLinks } from './used-by-links';
 
 type Props = { dish: DishDetails; onEdit: () => void; onDelete: () => void };
@@ -18,6 +18,14 @@ export function DishSummary({ dish, onEdit, onDelete }: Props) {
         </div>
         {dish.description ? <p className="mt-1 max-w-prose text-muted">{dish.description}</p> : null}
         {dish.storeBought ? <p className="mt-1 text-sm text-muted">{t('dishes.canBeBought', { name: dish.storeBought.name })}</p> : null}
+        {dish.sourceUrl ? (
+          <p className="mt-1 text-sm text-muted">
+            {t('dishes.startingPoint')}:{' '}
+            <a href={dish.sourceUrl} target="_blank" rel="noreferrer" className="break-all underline hover:text-ink">
+              {shortLink(dish.sourceUrl)}
+            </a>
+          </p>
+        ) : null}
         <UsedByLinks dishes={dish.usedBy} />
       </div>
       <div className="flex flex-wrap gap-2">
@@ -27,7 +35,9 @@ export function DishSummary({ dish, onEdit, onDelete }: Props) {
         <button type="button" className="btn-secondary" onClick={onEdit}>
           {t('common.edit')}
         </button>
-        <ConfirmButton onConfirm={onDelete}>{t(dish.kind === 'dish' ? 'dishes.deleteDish' : 'dishes.deleteComponent')}</ConfirmButton>
+        <button type="button" className="btn-danger" onClick={onDelete}>
+          {t(dish.kind === 'dish' ? 'dishes.deleteDish' : 'dishes.deleteComponent')}
+        </button>
       </div>
     </div>
   );

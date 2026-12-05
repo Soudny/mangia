@@ -3,6 +3,7 @@ import { Id, optionalText } from '../common/index.js';
 import { Course, DishKind } from '../cookbook/index.js';
 import { ImageId, ImageSource } from '../images/index.js';
 import { NewDishLine } from './line.js';
+import { SourceUrl } from './recipe-source.js';
 import { AheadMinutes } from './timing.js';
 
 const DishTitle = z.string().trim().min(1).max(120);
@@ -20,6 +21,8 @@ export const CreateDishCommand = z.object({
   lines: z.array(NewDishLine).max(100).default([]),
   /** The dish's photo. A linked one, like those in the instructions, is saved when the dish is created. */
   image: ImageSource.nullish().transform((image) => image ?? null),
+  /** The link the dish was read from: its starting point. */
+  sourceUrl: SourceUrl.nullish().transform((url) => url ?? null),
 });
 export type CreateDishCommand = z.infer<typeof CreateDishCommand>;
 
@@ -33,6 +36,13 @@ export const UpdateDishCommand = z.object({
   imageId: ImageId.nullable().optional(),
 });
 export type UpdateDishCommand = z.infer<typeof UpdateDishCommand>;
+
+/** Why the cook deletes a dish, if they say: they are reminded of it when they read its link again. */
+export const DeleteDishCommand = z
+  .object({ reason: optionalText(1000) })
+  .optional()
+  .transform((command) => ({ reason: command?.reason ?? null }));
+export type DeleteDishCommand = z.output<typeof DeleteDishCommand>;
 
 export const ListDishesQuery = z.object({ kind: DishKind.optional() });
 export type ListDishesQuery = z.infer<typeof ListDishesQuery>;

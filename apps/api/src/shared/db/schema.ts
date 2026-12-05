@@ -163,6 +163,8 @@ export const dishes = pgTable(
     /** A component's store-bought stand-in: the ingredient you can buy instead of making it. */
     storeBoughtIngredientId: integer('store_bought_ingredient_id').references(() => ingredients.id, { onDelete: 'set null' }),
     imageId: uuid('image_id').references(() => images.id, { onDelete: 'set null' }),
+    /** The link the dish was read from: its starting point. */
+    sourceUrl: text('source_url'),
     ...timestamps,
   },
   (t) => [
@@ -176,6 +178,25 @@ export const dishes = pgTable(
     ),
     check('dishes_store_bought_ck', sql`${t.storeBoughtIngredientId} is null or ${t.kind} = 'component'`),
   ],
+);
+
+/**
+ * Dishes the cook deleted, and why, if they said. `sourceKey` is the link the dish was read from, in the form links
+ * are compared in, so reading that link again reminds the cook they deleted what it gave.
+ */
+export const deletedDishes = pgTable(
+  'deleted_dishes',
+  {
+    id: id(),
+    userId: ownerId(),
+    name: text('name').notNull(),
+    kind: text('kind', { enum: DISH_KINDS }).notNull(),
+    reason: text('reason'),
+    sourceUrl: text('source_url'),
+    sourceKey: text('source_key'),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('deleted_dishes_user_source_idx').on(t.userId, t.sourceKey)],
 );
 
 export const variants = pgTable(

@@ -1,8 +1,10 @@
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useIngredients } from '@/shared/api/use-ingredients';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishDetails } from '@mangia/contracts/dishes';
 import { useDeleteDish } from '../api/use-delete-dish';
+import { DeleteDishDialog } from '../components/delete-dish-dialog';
 import { DishDetailsForm } from '../components/dish-details-form';
 import { DishPhoto } from '../components/dish-photo';
 import { DishSummary } from '../components/dish-summary';
@@ -18,11 +20,15 @@ export function DishHeader({ dish }: Props) {
   const navigate = useNavigate();
   const details = useDishDetailsForm(dish);
   const deleteDish = useDeleteDish();
+  const [isAskingToDelete, setIsAskingToDelete] = useState(false);
   const photo = useDishPhoto(dish.id);
   const ingredients = useIngredients();
   const pairs = useStoreBoughtPairs();
   const choices = dish.kind === 'component' ? storeBoughtChoices(ingredients.data ?? [], pairs, dish.id) : null;
-  const error = details.error ?? deleteDish.error ?? photo.error;
+  const error = details.error ?? photo.error;
+  const closeDeleteDialog = useCallback(() => {
+    setIsAskingToDelete(false);
+  }, []);
   return (
     <div className="mt-3">
       {error ? (
@@ -46,14 +52,29 @@ export function DishHeader({ dish }: Props) {
           dish={dish}
           onEdit={details.startEditing}
           onDelete={() => {
-            deleteDish.mutate(dish.id, {
-              onSuccess: () => {
-                void navigate(dishesPath(dish.kind), { replace: true });
-              },
-            });
+            deleteDish.reset();
+            setIsAskingToDelete(true);
           }}
         />
       )}
+      {isAskingToDelete ? (
+        <DeleteDishDialog
+          dish={dish}
+          isDeleting={deleteDish.isPending}
+          error={deleteDish.error}
+          onDelete={(reason) => {
+            deleteDish.mutate(
+              { id: dish.id, reason },
+              {
+                onSuccess: () => {
+                  void navigate(dishesPath(dish.kind), { replace: true });
+                },
+              },
+            );
+          }}
+          onClose={closeDeleteDialog}
+        />
+      ) : null}
     </div>
   );
 }

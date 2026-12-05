@@ -47,7 +47,7 @@ export class CreateDishHandler implements ICommandHandler<CreateDish, CreatedId>
       this.withSavedPhotos(userId, input.lines),
     ]);
     const created = await this.db.transaction(async (tx) => {
-      const { name, description, kind, course, versionName, servings, makeAheadMinutes } = input;
+      const { name, description, kind, course, versionName, servings, makeAheadMinutes, sourceUrl } = input;
       const { id, versionId } = await this.writer.create(tx, {
         userId,
         name,
@@ -59,6 +59,7 @@ export class CreateDishHandler implements ICommandHandler<CreateDish, CreatedId>
         instructions,
         servings,
         makeAheadMinutes,
+        sourceUrl,
       });
       const context: NewDishContext = { userId, versionName, created: new Map() };
       await this.writer.insertLines(tx, context, versionId, lines);

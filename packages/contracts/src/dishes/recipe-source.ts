@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { Course, NamedRef, RefType } from '../cookbook/index.js';
 
-const SourceUrl = z
+/** A link to a recipe page or a cooking video. */
+export const SourceUrl = z
   .string()
   .trim()
   .max(2000)

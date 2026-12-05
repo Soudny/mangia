@@ -1,33 +1,72 @@
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n/use-i18n';
-import { ReadRecipeSourceQuery, type RecipeDraft } from '@mangia/contracts/dishes';
+import { ReadRecipeSourceQuery, type DeletedDish, type RecipeDraft } from '@mangia/contracts/dishes';
 import { useReadRecipeSource } from '../api/use-read-recipe-source';
+import { useSourceDeletions } from '../api/use-source-deletions';
 
 export type RecipeSourceMode = ReadRecipeSourceQuery['kind'];
 
-/** Reads a recipe from a link or pasted text (`mode`) and hands the draft to `onDraft`. */
-export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeDraft) => void) {
+/**
+ * Reads a recipe from a link or pasted text (`mode`) and hands the draft to `onDraft`, with the link it was read
+ * from. Before reading a link it asks whether the cook deleted a dish read from it before: if so, it shows them
+ * (`deletedBefore`) and reads only when the cook asks to anyway.
+ */
+export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeDraft, sourceUrl: string | null) => void) {
   const { lang } = useI18n();
   const readSource = useReadRecipeSource();
+  const deletions = useSourceDeletions();
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
   const source = ReadRecipeSourceQuery.safeParse(
     mode === 'url' ? { kind: 'url', url, language: lang } : { kind: 'text', text, language: lang },
   );
+  const deletedBefore: DeletedDish[] = deletions.data ?? [];
+  const isBusy = readSource.isPending || deletions.isPending;
+
+  const readNow = () => {
+    if (!source.success) return;
+    const query = source.data;
+    readSource.mutate(query, {
+      onSuccess: (draft) => {
+        onDraft(draft, query.kind === 'url' ? query.url : null);
+      },
+    });
+  };
 
   return {
     url,
-    changeUrl: setUrl,
+    changeUrl: (next: string) => {
+      setUrl(next);
+      deletions.reset();
+    },
     text,
     changeText: setText,
-    canRead: source.success && !readSource.isPending,
-    isReading: readSource.isPending,
+    canRead: source.success && !isBusy && deletedBefore.length === 0,
+    isReading: isBusy,
     isFilled: readSource.isSuccess,
-    error: readSource.error,
+    error: readSource.error ?? deletions.error,
+    /** Dishes the cook deleted that were read from this link, newest first; reading waits for `readAnyway`. */
+    deletedBefore,
     read: () => {
-      if (source.success) readSource.mutate(source.data, { onSuccess: onDraft });
+      if (!source.success) return;
+      if (source.data.kind === 'text') {
+        readNow();
+        return;
+      }
+      deletions.mutate(source.data.url, {
+        onSuccess: (deleted) => {
+          if (deleted.length === 0) readNow();
+        },
+      });
+    },
+    readAnyway: () => {
+      deletions.reset();
+      readNow();
     },
     /** Forgets the last read, as when the cook picks another way to start. */
-    reset: readSource.reset,
+    reset: () => {
+      readSource.reset();
+      deletions.reset();
+    },
   };
 }

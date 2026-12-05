@@ -59,6 +59,7 @@ export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem
           : null,
       imageId: dish.imageId,
       leadMinutes: dishLead(graph, dish.id),
+      sourceUrl: dish.sourceUrl,
     }));
   }
 }

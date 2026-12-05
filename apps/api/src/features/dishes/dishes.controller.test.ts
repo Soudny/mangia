@@ -2,9 +2,11 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { CreateDish } from './commands/create-dish/create-dish.handler.js';
+import { DeleteDish } from './commands/delete-dish/delete-dish.handler.js';
 import { PairStoreBought } from './commands/pair-store-bought/pair-store-bought.handler.js';
 import { DishesController } from './dishes.controller.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
+import { ListSourceDeletions } from './queries/list-source-deletions/list-source-deletions.handler.js';
 import { ReadRecipeSource } from './queries/read-recipe-source/read-recipe-source.handler.js';
 
 describe('DishesController', () => {
@@ -51,8 +53,32 @@ describe('DishesController', () => {
         versionName: 'Original',
         lines: [],
         image: null,
+        sourceUrl: null,
       }),
     );
+  });
+
+  it('deletes a dish with the reason the cook gave', async () => {
+    const response = await request(test.server).delete('/dishes/3').send({ reason: '  Too salty  ' });
+
+    expect(response.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new DeleteDish(TEST_USER.id, 3, 'Too salty'));
+  });
+
+  it('deletes a dish without a reason', async () => {
+    const response = await request(test.server).delete('/dishes/3');
+
+    expect(response.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new DeleteDish(TEST_USER.id, 3, null));
+  });
+
+  it('lists the deleted dishes a link gave', async () => {
+    test.execute.query.mockResolvedValue([]);
+
+    const response = await request(test.server).get('/dishes/source-deletions').query({ url: 'https://example.com/p' });
+
+    expect(response.status).toBe(200);
+    expect(test.execute.query).toHaveBeenCalledWith(new ListSourceDeletions(TEST_USER.id, 'https://example.com/p'));
   });
 
   it('reads a recipe from a link', async () => {

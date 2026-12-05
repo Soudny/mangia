@@ -1,3 +1,4 @@
+export * from './deleted-dish.js';
 export * from './dish-details.js';
 export * from './dish-list-item.js';
 export * from './line.js';

@@ -3,9 +3,11 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { IdParams } from '@mangia/contracts/common';
 import {
   CreateDishCommand,
+  DeleteDishCommand,
   ListDishesQuery,
   PairStoreBoughtCommand,
   ReadRecipeSourceQuery,
+  SourceDeletionsQuery,
   UpdateDishCommand,
 } from '@mangia/contracts/dishes';
 import { UserId } from '../../shared/http/current-user.decorator.js';
@@ -16,6 +18,7 @@ import { PairStoreBought } from './commands/pair-store-bought/pair-store-bought.
 import { UpdateDish } from './commands/update-dish/update-dish.handler.js';
 import { GetDish } from './queries/get-dish/get-dish.handler.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
+import { ListSourceDeletions } from './queries/list-source-deletions/list-source-deletions.handler.js';
 import { ReadRecipeSource } from './queries/read-recipe-source/read-recipe-source.handler.js';
 
 @Controller('dishes')
@@ -48,6 +51,12 @@ export class DishesController {
     return this.queryBus.execute(new ReadRecipeSource(userId, body));
   }
 
+  /** The dishes read from a link that the cook deleted, and why: asked before reading the link again. */
+  @Get('source-deletions')
+  sourceDeletions(@UserId() userId: string, @Query(parse(SourceDeletionsQuery)) { url }: SourceDeletionsQuery) {
+    return this.queryBus.execute(new ListSourceDeletions(userId, url));
+  }
+
   @Get(':id')
   get(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams) {
     return this.queryBus.execute(new GetDish(userId, id));
@@ -61,7 +70,11 @@ export class DishesController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams) {
-    return this.commandBus.execute(new DeleteDish(userId, id));
+  remove(
+    @UserId() userId: string,
+    @Param(parse(IdParams)) { id }: IdParams,
+    @Body(parse(DeleteDishCommand)) { reason }: DeleteDishCommand,
+  ) {
+    return this.commandBus.execute(new DeleteDish(userId, id, reason));
   }
 }

@@ -22,5 +22,7 @@ export const DishListItem = z.object({
   imageId: ImageId.nullable(),
   /** How long before serving to start its main version, components included; 0 when it is all done at once. */
   leadMinutes: z.number().int(),
+  /** The link the dish was read from (its starting point), or null when it was pasted or written. */
+  sourceUrl: z.string().nullable(),
 });
 export type DishListItem = z.infer<typeof DishListItem>;

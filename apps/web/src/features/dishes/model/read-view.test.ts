@@ -17,6 +17,7 @@ const component = (id: number, name: string, storeBought: { id: number; name: st
   storeBought,
   imageId: null,
   leadMinutes: 0,
+  sourceUrl: null,
 });
 
 const pairs = toStoreBoughtPairs([component(7, 'Bread', { id: 40, name: 'Bread' }), component(8, 'Smoked brisket', null)]);

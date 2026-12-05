@@ -12,6 +12,7 @@ export type NewDish = {
   kind: DishKind;
   course?: Course | null;
   imageId?: string | null;
+  sourceUrl?: string | null;
 };
 
 @Injectable()

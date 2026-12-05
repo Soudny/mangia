@@ -31,6 +31,7 @@ const dish = {
   storeBought: null,
   imageId: null,
   leadMinutes: 0,
+  sourceUrl: null,
   versions: [version(6, 'Old', false), version(7, 'Classic', true)],
   usedBy: [],
 };

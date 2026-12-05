@@ -22,6 +22,8 @@ export type DishToCreate = {
   instructions?: string;
   servings?: number | null;
   makeAheadMinutes?: number | null;
+  /** The link it was read from. */
+  sourceUrl?: string | null;
 };
 
 /** One dish being created: who it is for, what its versions are called, and what it has created so far. */
@@ -54,6 +56,7 @@ export class NewDishWriter {
       kind: dish.kind,
       course: dish.course ?? null,
       imageId: dish.imageId ?? null,
+      sourceUrl: dish.sourceUrl ?? null,
     });
     const versionId = await this.versions.insert(tx, {
       dishId: id,

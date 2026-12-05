@@ -64,6 +64,7 @@ const command = (lines: NewDishLine[]) =>
     makeAheadMinutes: null,
     lines,
     image: null,
+    sourceUrl: null,
   });
 
 const PHOTO = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -94,6 +95,7 @@ describe('CreateDishHandler', () => {
       kind: 'dish',
       course: 'main',
       imageId: null,
+      sourceUrl: null,
     });
     expect(versions.insert).toHaveBeenCalledWith(tx, {
       dishId: 1,
@@ -105,6 +107,15 @@ describe('CreateDishHandler', () => {
     });
     expect(dishes.setMainVersion).toHaveBeenCalledWith(tx, 1, 100);
     expect(versions.insertLines).not.toHaveBeenCalled();
+  });
+
+  it('keeps the link the dish was read from as its starting point', async () => {
+    const { handler, tx, dishes } = setup();
+    const sourceUrl = 'https://example.com/fried-chicken';
+
+    await handler.execute(new CreateDish(USER, { ...command([]).input, sourceUrl }));
+
+    expect(dishes.insert).toHaveBeenCalledWith(tx, expect.objectContaining({ sourceUrl }));
   });
 
   it('adds lines for what the cook has, after checking it is theirs', async () => {
@@ -152,6 +163,7 @@ describe('CreateDishHandler', () => {
       kind: 'component',
       course: null,
       imageId: null,
+      sourceUrl: null,
     });
     expect(versions.insert).toHaveBeenNthCalledWith(2, tx, {
       dishId: 2,

@@ -3,6 +3,7 @@ import { useT } from '@/shared/i18n/use-i18n';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import { PageHeader } from '@/shared/ui/page-header';
 import type { DishKind } from '@mangia/contracts/cookbook';
+import { DeletedBeforeNotice } from '../components/deleted-before-notice';
 import { NewDishStartChoices } from '../components/new-dish-start';
 import { RecipeSourceFields } from '../components/recipe-source-fields';
 import { useNewDishForm } from '../hooks/use-new-dish-form';
@@ -24,8 +25,8 @@ export function NewDishPage() {
   const go = (next: NewDishStart) => {
     void navigate(newDishPath(kind, next));
   };
-  const source = useRecipeSource(start === 'text' ? 'text' : 'url', (draft) => {
-    form.fillFromDraft(draft);
+  const source = useRecipeSource(start === 'text' ? 'text' : 'url', (draft, sourceUrl) => {
+    form.fillFromDraft(draft, sourceUrl);
     go('write');
   });
   const back = () => {
@@ -58,6 +59,7 @@ export function NewDishPage() {
           onRead={source.read}
           onBack={back}
         >
+          <DeletedBeforeNotice deleted={source.deletedBefore} onReadAnyway={source.readAnyway} />
           <ErrorAlert error={source.error} />
         </RecipeSourceFields>
       ) : null}
