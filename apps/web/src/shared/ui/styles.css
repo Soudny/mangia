@@ -22,6 +22,8 @@
  *
  * Icons: rounded line set at 1.75px stroke (Lucide), 16–20px, in ink or muted. Food is described
  * in words, never with emoji or dish illustrations.
+ * The one large drawing is each page's background icon (app/layout/backdrop-icons.ts): the same
+ * rounded line style, tinted a shade off the paper, in the bottom-right corner behind the content.
  */
 
 :root {
@@ -55,6 +57,15 @@
   --tag: #f5c518;
   --on-tag: #22302a;
   --danger: #e98a7c;
+}
+
+/* The page's background icon: basil mixed into the paper, so it is a shade off the background in either theme. */
+.backdrop-ink {
+  color: color-mix(in oklab, var(--basil) 24%, var(--paper));
+}
+
+:root[data-theme='dark'] .backdrop-ink {
+  color: color-mix(in oklab, var(--basil) 18%, var(--paper));
 }
 
 @theme inline {
