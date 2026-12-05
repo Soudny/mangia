@@ -413,6 +413,8 @@ export const cookingPlans = pgTable(
     name: text('name').notNull(),
     /** The chains to shop at, starting as the cook's preferred ones. */
     chains: text('chains').array().notNull(),
+    /** When the cook put it away: it is kept, but no longer listed with the plans in use. */
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [index('cooking_plans_user_idx').on(t.userId, t.createdAt)],

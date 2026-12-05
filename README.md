@@ -57,7 +57,9 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
 - **Let's cook**: dishes by course, with or without a menu, and a menu
   suggester. Pick dishes and portions to make a cooking plan.
 - **Cooking plans**: everything between picking dishes and the meal, in two
-  tabs.
+  tabs. The list shows a row per plan, newest first: its dishes, servings, how
+  many days it takes and how much is ticked off, with archive and delete.
+  Archived plans are kept out of the list until you show them.
   - **Timeline**: what to do and when, counted back from serving and grouped
     by day (days before, cook day). Each recipe's method is split where it
     waits ("mix and knead, then leave it for 1 day"); components come before

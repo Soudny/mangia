@@ -6,7 +6,15 @@ import { cookingPlanAtHome, cookingPlanDishes, cookingPlans, cookingPlanTasksDon
 import { NotFoundError, ValidationError } from '../../shared/errors/app-error.js';
 
 export type NewCookingPlan = { userId: string; name: string; chains: readonly string[] };
-export type CookingPlanRow = { id: number; name: string; chains: string[]; createdAt: Date };
+export type CookingPlanRow = { id: number; name: string; chains: string[]; createdAt: Date; archivedAt: Date | null };
+
+const planColumns = {
+  id: cookingPlans.id,
+  name: cookingPlans.name,
+  chains: cookingPlans.chains,
+  createdAt: cookingPlans.createdAt,
+  archivedAt: cookingPlans.archivedAt,
+};
 
 @Injectable()
 export class CookingPlansRepository {
@@ -14,7 +22,7 @@ export class CookingPlansRepository {
 
   async owned(userId: string, id: number): Promise<CookingPlanRow> {
     const [row] = await this.db
-      .select({ id: cookingPlans.id, name: cookingPlans.name, chains: cookingPlans.chains, createdAt: cookingPlans.createdAt })
+      .select(planColumns)
       .from(cookingPlans)
       .where(and(eq(cookingPlans.id, id), eq(cookingPlans.userId, userId)));
     if (!row) throw new NotFoundError('Cooking plan');
@@ -23,7 +31,7 @@ export class CookingPlansRepository {
 
   list(userId: string): Promise<CookingPlanRow[]> {
     return this.db
-      .select({ id: cookingPlans.id, name: cookingPlans.name, chains: cookingPlans.chains, createdAt: cookingPlans.createdAt })
+      .select(planColumns)
       .from(cookingPlans)
       .where(eq(cookingPlans.userId, userId))
       .orderBy(desc(cookingPlans.createdAt), desc(cookingPlans.id));
@@ -70,11 +78,21 @@ export class CookingPlansRepository {
   }
 
   async atHome(planId: number): Promise<Map<number, boolean>> {
+    const byPlan = await this.atHomeOf([planId]);
+    return byPlan.get(planId) ?? new Map<number, boolean>();
+  }
+
+  /** For each plan, where the cook said they do or do not have an item at home. */
+  async atHomeOf(planIds: readonly number[]): Promise<Map<number, Map<number, boolean>>> {
+    const byPlan = new Map<number, Map<number, boolean>>();
+    if (planIds.length === 0) return byPlan;
     const rows = await this.db
-      .select({ ingredientId: cookingPlanAtHome.ingredientId, hasAtHome: cookingPlanAtHome.hasAtHome })
+      .select({ planId: cookingPlanAtHome.planId, ingredientId: cookingPlanAtHome.ingredientId, hasAtHome: cookingPlanAtHome.hasAtHome })
       .from(cookingPlanAtHome)
-      .where(eq(cookingPlanAtHome.planId, planId));
-    return new Map(rows.map((row) => [row.ingredientId, row.hasAtHome]));
+      .where(inArray(cookingPlanAtHome.planId, [...planIds]));
+    for (const row of rows)
+      byPlan.set(row.planId, (byPlan.get(row.planId) ?? new Map<number, boolean>()).set(row.ingredientId, row.hasAtHome));
+    return byPlan;
   }
 
   async setAtHome(planId: number, ingredientId: number, hasAtHome: boolean): Promise<void> {
@@ -85,11 +103,20 @@ export class CookingPlansRepository {
   }
 
   async doneTaskKeys(planId: number): Promise<Set<string>> {
+    const byPlan = await this.doneTaskKeysOf([planId]);
+    return byPlan.get(planId) ?? new Set<string>();
+  }
+
+  /** For each plan, the timeline tasks the cook ticked off. */
+  async doneTaskKeysOf(planIds: readonly number[]): Promise<Map<number, Set<string>>> {
+    const byPlan = new Map<number, Set<string>>();
+    if (planIds.length === 0) return byPlan;
     const rows = await this.db
-      .select({ taskKey: cookingPlanTasksDone.taskKey })
+      .select({ planId: cookingPlanTasksDone.planId, taskKey: cookingPlanTasksDone.taskKey })
       .from(cookingPlanTasksDone)
-      .where(eq(cookingPlanTasksDone.planId, planId));
-    return new Set(rows.map((row) => row.taskKey));
+      .where(inArray(cookingPlanTasksDone.planId, [...planIds]));
+    for (const row of rows) byPlan.set(row.planId, (byPlan.get(row.planId) ?? new Set<string>()).add(row.taskKey));
+    return byPlan;
   }
 
   async setTaskDone(planId: number, taskKey: string, isDone: boolean): Promise<void> {
@@ -102,8 +129,12 @@ export class CookingPlansRepository {
       .where(and(eq(cookingPlanTasksDone.planId, planId), eq(cookingPlanTasksDone.taskKey, taskKey)));
   }
 
-  async update(id: number, changes: UpdateCookingPlanCommand): Promise<void> {
-    await this.db.update(cookingPlans).set(changes).where(eq(cookingPlans.id, id));
+  async update(id: number, { isArchived, ...changes }: UpdateCookingPlanCommand): Promise<void> {
+    const archive = isArchived === undefined ? {} : { archivedAt: isArchived ? new Date() : null };
+    await this.db
+      .update(cookingPlans)
+      .set({ ...changes, ...archive })
+      .where(eq(cookingPlans.id, id));
   }
 
   async delete(id: number): Promise<void> {

@@ -26,6 +26,8 @@ export type CreateCookingPlanCommand = z.infer<typeof CreateCookingPlanCommand>;
 
 export const UpdateCookingPlanCommand = z.object({
   name: PlanName.optional(),
+  /** Puts it away, or back with the plans in use. */
+  isArchived: z.boolean().optional(),
   chains: z
     .array(ChainCode)
     .min(1)
@@ -59,7 +61,15 @@ export const CookingPlanListItem = z.object({
   id: Id,
   name: z.string(),
   createdAt: IsoDateTime,
+  isArchived: z.boolean(),
   dishNames: z.array(z.string()),
+  /** How many it is cooked for: the fewest and most portions of its dishes (the same when they agree). */
+  portions: z.object({ min: z.number().int(), max: z.number().int() }),
+  /** Over how many days it is done, cook day included. */
+  dayCount: z.number().int(),
+  /** Its timeline's tasks, shopping included, and how many are ticked off. */
+  taskCount: z.number().int(),
+  doneCount: z.number().int(),
 });
 export type CookingPlanListItem = z.infer<typeof CookingPlanListItem>;
 
@@ -132,6 +142,7 @@ export const CookingPlanDetails = z.object({
   id: Id,
   name: z.string(),
   createdAt: IsoDateTime,
+  isArchived: z.boolean(),
   chains: z.array(z.string()),
   dishes: z.array(PlannedDish),
   items: z.array(ShoppingListItem),

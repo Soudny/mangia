@@ -1,7 +1,9 @@
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import type { CookingPlanListItem } from '@mangia/contracts/plan';
-import { CookingPlansRepository } from '../../cooking-plans.repository.js';
+import { CookingPlanReader } from '../../cooking-plan.reader.js';
+import { toPlanSummary } from '../../domain/plan-summary.js';
 
+/** The cook's cooking plans, archived ones included, newest first. */
 export class ListCookingPlans extends Query<CookingPlanListItem[]> {
   constructor(readonly userId: string) {
     super();
@@ -10,16 +12,10 @@ export class ListCookingPlans extends Query<CookingPlanListItem[]> {
 
 @QueryHandler(ListCookingPlans)
 export class ListCookingPlansHandler implements IQueryHandler<ListCookingPlans, CookingPlanListItem[]> {
-  constructor(private readonly plans: CookingPlansRepository) {}
+  constructor(private readonly reader: CookingPlanReader) {}
 
   async execute({ userId }: ListCookingPlans): Promise<CookingPlanListItem[]> {
-    const rows = await this.plans.list(userId);
-    const planned = await this.plans.dishes(rows.map((row) => row.id));
-    return rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      createdAt: row.createdAt.toISOString(),
-      dishNames: planned.filter((dish) => dish.planId === row.id).map((dish) => dish.name),
-    }));
+    const plans = await this.reader.loadAll(userId);
+    return plans.map(toPlanSummary);
   }
 }

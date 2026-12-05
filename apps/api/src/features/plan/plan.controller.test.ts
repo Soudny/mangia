@@ -81,6 +81,15 @@ describe('PlanController', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('archives a plan', async () => {
+    test.execute.command.mockResolvedValue(undefined);
+
+    const response = await request(test.server).patch('/cooking-plans/3').send({ isArchived: true });
+
+    expect(response.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new UpdateCookingPlan(TEST_USER.id, 3, { isArchived: true }));
+  });
+
   it('marks an item at home', async () => {
     test.execute.command.mockResolvedValue(undefined);
 

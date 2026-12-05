@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { useMenus } from '@/shared/api/use-menus';
 import { useT } from '@/shared/i18n/use-i18n';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -17,11 +17,7 @@ export function CookPage() {
 
   return (
     <div>
-      <PageHeader title={t('cook.title')}>
-        <Link to="/plans" className="btn-secondary">
-          {t('cook.cookingPlans')}
-        </Link>
-      </PageHeader>
+      <PageHeader title={t('cook.title')} />
       <p className="mb-4 text-muted">{t('cook.intro')}</p>
       {(menus.data ?? []).length > 0 ? (
         <MenuFilter
