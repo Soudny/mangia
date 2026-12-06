@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IS_PUBLIC } from '../../shared/http/public.decorator.js';
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { AuthController } from './auth.controller.js';
+import { SetUserLang } from './commands/set-user-lang/set-user-lang.handler.js';
 import { GetAuthConfig } from './queries/get-auth-config/get-auth-config.handler.js';
 import { GetMe } from './queries/get-me/get-me.handler.js';
 
@@ -42,5 +43,16 @@ describe('AuthController', () => {
     const reflector = new Reflector();
     expect(reflector.get<boolean | undefined>(IS_PUBLIC, AuthController.prototype.authConfig)).toBe(true);
     expect(reflector.get<boolean | undefined>(IS_PUBLIC, AuthController.prototype.me)).toBeUndefined();
+  });
+
+  it('saves the cook’s language, refusing one the app does not have', async () => {
+    test.execute.command.mockResolvedValue(undefined);
+
+    const ok = await request(test.server).put('/me/lang').send({ lang: 'en' });
+    const bad = await request(test.server).put('/me/lang').send({ lang: 'de' });
+
+    expect(ok.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new SetUserLang(TEST_USER.id, 'en'));
+    expect(bad.status).toBe(400);
   });
 });

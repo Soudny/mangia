@@ -29,7 +29,9 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   Recipe import reads waits, and a part the recipe makes separately (a pizza's
   dough) becomes a component with its own ingredients and steps.
 - **New dishes**: start from a link, from a recipe you paste, or write it
-  yourself; a read recipe fills in the same form for you to check. The method
+  yourself; a read recipe fills in the same form for you to check. Reading
+  first asks which language to write the recipe in (Croatian or English, the
+  UI's by default) and translates it when the source is in the other. The method
   stays plain text, with tools for it: Enter continues the numbered steps, and
   buttons add a step, number the lines, put a pause or a photo on the step the
   cursor is in, and preview it as the recipe page shows it. A dish read from
@@ -92,7 +94,8 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
     to 5 stars in quarters, notes, and for each ingredient the store product
     actually used (a linked one or any found by search) and whether it works
     well in this dish, is okay, or should be avoided.
-- Croatian and English UI.
+- Croatian and English UI. Each cook's choice is kept with their account and
+  applied whenever they sign in, on any device.
 
 One Node 22 process serves the NestJS API under `/api` and the built React
 app for every other route. Postgres is the only other moving part. No Docker.

@@ -8,12 +8,14 @@ import { MobileTabBar } from './mobile-tab-bar';
 import { PageBackdrop } from './page-backdrop';
 import { Sidebar } from './sidebar';
 import { useSignOut } from './use-sign-out';
+import { useUserLang } from './use-user-lang';
 
 export function AppShell() {
   const t = useT();
   const session = authClient.useSession();
   const location = useLocation();
   const signOut = useSignOut();
+  useUserLang(Boolean(session.data));
 
   if (session.isPending) return <Spinner label={t('common.loading')} />;
   if (!session.data) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useT } from '@/shared/i18n/use-i18n';
+import type { Lang } from '@mangia/contracts/common';
 import type { RecipeSourceMode } from '../hooks/use-recipe-source';
+import { RecipeLanguagePicker } from './recipe-language-picker';
 
 type Props = {
   mode: RecipeSourceMode;
@@ -8,6 +10,8 @@ type Props = {
   onUrlChange: (url: string) => void;
   text: string;
   onTextChange: (text: string) => void;
+  language: Lang;
+  onLanguageChange: (language: Lang) => void;
   canRead: boolean;
   isReading: boolean;
   onRead: () => void;
@@ -15,7 +19,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** The link or the recipe text to read; reading fills in the new dish's form. */
+/** The language to write the recipe in, then the link or the recipe text to read; reading fills in the new dish's form. */
 export function RecipeSourceFields(props: Props) {
   const t = useT();
   const isUrl = props.mode === 'url';
@@ -27,6 +31,7 @@ export function RecipeSourceFields(props: Props) {
         if (props.canRead) props.onRead();
       }}
     >
+      <RecipeLanguagePicker language={props.language} onChange={props.onLanguageChange} isDisabled={props.isReading} />
       <div>
         <label className="label" htmlFor="recipe-source">
           {t(isUrl ? 'newDish.fromLink' : 'newDish.fromText')}

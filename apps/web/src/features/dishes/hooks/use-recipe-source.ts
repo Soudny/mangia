@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '@/shared/i18n/use-i18n';
+import type { Lang } from '@mangia/contracts/common';
 import { ReadRecipeSourceQuery, type DeletedDish, type RecipeDraft } from '@mangia/contracts/dishes';
 import { useReadRecipeSource } from '../api/use-read-recipe-source';
 import { useSourceDeletions } from '../api/use-source-deletions';
@@ -7,8 +8,8 @@ import { useSourceDeletions } from '../api/use-source-deletions';
 export type RecipeSourceMode = ReadRecipeSourceQuery['kind'];
 
 /**
- * Reads a recipe from a link or pasted text (`mode`) and hands the draft to `onDraft`, with the link it was read
- * from. Before reading a link it asks whether the cook deleted a dish read from it before: if so, it shows them
+ * Reads a recipe from a link or pasted text (`mode`), written in the language the cook picks (the app's, unless they
+ * pick the other), and hands the draft to `onDraft`, with the link it was read from. Before reading a link it asks whether the cook deleted a dish read from it before: if so, it shows them
  * (`deletedBefore`) and reads only when the cook asks to anyway.
  */
 export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeDraft, sourceUrl: string | null) => void) {
@@ -17,9 +18,8 @@ export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeD
   const deletions = useSourceDeletions();
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
-  const source = ReadRecipeSourceQuery.safeParse(
-    mode === 'url' ? { kind: 'url', url, language: lang } : { kind: 'text', text, language: lang },
-  );
+  const [language, setLanguage] = useState<Lang>(lang);
+  const source = ReadRecipeSourceQuery.safeParse(mode === 'url' ? { kind: 'url', url, language } : { kind: 'text', text, language });
   const deletedBefore: DeletedDish[] = deletions.data ?? [];
   const isBusy = readSource.isPending || deletions.isPending;
 
@@ -41,6 +41,9 @@ export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeD
     },
     text,
     changeText: setText,
+    /** The language the recipe is written in. */
+    language,
+    changeLanguage: setLanguage,
     canRead: source.success && !isBusy && deletedBefore.length === 0,
     isReading: isBusy,
     isFilled: readSource.isSuccess,

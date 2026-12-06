@@ -54,6 +54,8 @@ export function NewDishPage() {
           onUrlChange={source.changeUrl}
           text={source.text}
           onTextChange={source.changeText}
+          language={source.language}
+          onLanguageChange={source.changeLanguage}
           canRead={source.canRead}
           isReading={source.isReading}
           onRead={source.read}

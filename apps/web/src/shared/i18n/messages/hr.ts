@@ -238,6 +238,8 @@ export const hr: Messages = {
     sourceName: 'U receptu piše „{name}”',
   },
   recipeSource: {
+    language: 'Jezik recepta',
+    languageHelp: 'Recept se piše na ovom jeziku: prevodi se ako je izvor na drugom.',
     linkPlaceholder: 'https://…',
     pastePlaceholder: 'Zalijepi recept, opis ili transkript videa, ili svoje bilješke…',
     read: 'Ispuni iz recepta',

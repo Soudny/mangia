@@ -2,6 +2,11 @@ import type { DishKind } from '@mangia/contracts/cookbook';
 import type { OrderStatus } from '@mangia/contracts/menus';
 import type { GetStorePlansQuery } from '@mangia/contracts/plan';
 
+/** The signed-in cook. */
+export const meKeys = {
+  me: () => ['me'] as const,
+};
+
 export const ingredientKeys = {
   all: ['ingredients'] as const,
   list: () => [...ingredientKeys.all, 'list'] as const,

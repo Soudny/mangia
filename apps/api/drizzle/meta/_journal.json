@@ -141,6 +141,13 @@
       "when": 1796586060740,
       "tag": "0019_dish_sharing",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796586774513,
+      "tag": "0020_user_lang",
+      "breakpoints": true
     }
   ]
 }

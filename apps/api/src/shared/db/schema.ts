@@ -17,6 +17,9 @@ import {
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
+/** The app's languages, as the user's `lang` holds them. */
+export const LANGS = ['hr', 'en'] as const;
+
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
@@ -25,14 +28,20 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
-export const user = pgTable('user', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').notNull().default(false),
-  image: text('image'),
-  ...timestamps,
-});
+export const user = pgTable(
+  'user',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').notNull().default(false),
+    image: text('image'),
+    /** The language the cook picked for the app ('hr' or 'en'), applied whenever they sign in; null until they pick. */
+    lang: text('lang', { enum: LANGS }),
+    ...timestamps,
+  },
+  (t) => [check('user_lang_ck', sql`${t.lang} is null or ${t.lang} in ('hr', 'en')`)],
+);
 
 export const session = pgTable('session', {
   id: text('id').primaryKey(),

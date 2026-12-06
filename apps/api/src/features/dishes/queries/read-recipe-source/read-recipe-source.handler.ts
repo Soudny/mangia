@@ -4,6 +4,7 @@ import type { DraftRecipeIngredient, ReadRecipeSourceQuery, RecipeDraft } from '
 import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
 import type { CookbookGraph } from '../../../../shared/cookbook-graph/graph.js';
 import { RecipeNotFoundError } from '../../../../shared/errors/app-error.js';
+import { requestLang } from '../../../../shared/http/request-lang.js';
 import type { CookbookCatalogue } from '../../domain/catalogue.js';
 import {
   allIngredients,
@@ -42,12 +43,15 @@ export class ReadRecipeSourceHandler implements IQueryHandler<ReadRecipeSource, 
     private readonly graphs: CookbookGraphRepository,
   ) {}
 
-  async execute({ userId, source }: ReadRecipeSource): Promise<RecipeDraft> {
+  async execute({ userId, source: asked }: ReadRecipeSource): Promise<RecipeDraft> {
+    // The recipe is written in the language the cook picked, translated when the source is in the other; without one,
+    // in the language their app is in.
+    const language = asked.language ?? requestLang();
+    const source = { ...asked, language };
     const [{ transcript, photos }, graph] = await Promise.all([this.materials.gather(source), this.graphs.load(userId)]);
     const catalogue = toCatalogue(graph);
     const extraction = await this.reader.read(source, transcript, photos);
     if (!hasRecipe(extraction)) throw new RecipeNotFoundError(extraction.problem?.trim() ?? '');
-    const language = source.language ?? null;
     const draft = toRecipeDraft(extraction, catalogue, { fallbackImageUrl: photos.dish, language });
     const matched = await this.matched(allIngredients(draft.ingredients), { catalogue, language });
     return { ...draft, ingredients: fromAllIngredients(draft.ingredients, matched) };

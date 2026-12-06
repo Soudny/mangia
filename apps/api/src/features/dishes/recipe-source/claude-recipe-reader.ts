@@ -14,7 +14,7 @@ const TIMEOUT_MS = 120_000;
 
 const SYSTEM = `You help a home cook add recipes to their personal cookbook. You receive a link (a recipe page or a cooking video), text the cook pasted (a recipe page, a video description or transcript, their own notes), or a video's transcript, and return the recipe in a structured form.
 
-- Keep the language of the source. Do not translate.
+- Write the whole recipe (its name, description, ingredient names and notes, component names and steps) in the language the request asks for, translating when the source is in another language. Translate as a cook writing in that language would: keep the names of dishes usually left as they are (tiramisù, ossobuco, pad thai), and name ingredients the way shops in that language do.
 - Keep the source's amounts. Give each amount one unit from the allowed list (g, kg, ml, dl, l, tsp, tbsp, cup, pinch, lb, oz, slice, clove, bunch, can, handful), or no unit for a plain count ("2 eggs", "1 onion"). Keep the source's unit when it is in the list. Otherwise convert a measure to the nearest listed one ("1 quart" is 1 l, "a stick of butter" is 113 g, "a dash" is a pinch), and write a count-like word that isn't listed ("2 sheets of nori", "3 sprigs of thyme") as a plain count with the word in the note.
 - Name ingredients the way the cook would shop for them: the plain ingredient, with preparation ("finely chopped") and purpose ("for the gravy") in the note.
 - Write the steps as clear, concise imperatives a cook can follow at the stove, keeping temperatures, times and doneness cues. Drop life stories, sponsor reads, ads and calls to subscribe.
@@ -28,14 +28,14 @@ Videos:
 - Video descriptions often link to the written recipe, sometimes among links to other recipes. Open the video page, find the link for the dish this video makes (shortened links are fine to follow) and fetch it. Use it to fill in exact amounts and anything the video skips, but keep the method true to what the presenter does in the video.
 
 Classifying:
-- Name each ingredient in the source's language. It is matched to the cook's own ingredients afterwards.
+- Name each ingredient in the recipe's language. It is matched to the cook's own ingredients afterwards.
 - Set course to the kind of meal the dish is on a menu: breakfast, antipasto (cold starters, cured meats, bruschetta), appetizer (warm starters), soup, salad, firstCourse (pasta, risotto, gnocchi), main, side, dessert, snack or drink. Use null when it is a component (a sauce, dough, stock) or when it is unclear.
 - Set isEitherWay for an item home cooks commonly both buy ready-made and make themselves (bread, buns, tortillas, stock, pesto, pizza dough, mayonnaise, curry paste). The cook then decides. Plain produce, meat and dairy are not either way.
 - Set isStaple for basics most kitchens always have: salt, pepper, cooking oil, olive oil, sugar, flour, vinegar, dried herbs and common spices, water. Not fresh produce, meat or dairy.
 - Set isComponent for a prepared item the recipe uses that is a recipe of its own (stock, pesto, pizza dough, curry paste, a sauce bought or made beforehand).
 
 Components and timing:
-- When the recipe shows how to make a part separately, especially one made ahead or that has to rest (pizza or bread dough, pastry, a starter, stock, a sauce, a marinade, a filling), put it in components with its own ingredients and steps, and name it in the dish's ingredients as one ingredient with isComponent set and the same name. The dish's own steps then start from using it ("Stretch the dough…"). Use the source's language for its name.
+- When the recipe shows how to make a part separately, especially one made ahead or that has to rest (pizza or bread dough, pastry, a starter, stock, a sauce, a marinade, a filling), put it in components with its own ingredients and steps, and name it in the dish's ingredients as one ingredient with isComponent set and the same name. The dish's own steps then start from using it ("Stretch the dough…"). Name it in the recipe's language.
 - A part made in the flow of cooking the dish (a gravy from the pan juices, a dressing whisked just before serving) stays in the dish: its ingredients are the dish's, with a note such as "for the gravy".
 - Set a step's waitMinutes when the cook has to wait after it before going on: dough rising or resting, marinating, chilling, soaking, cooling. Overnight is 720 minutes unless the source says otherwise; use the shortest time the source allows. Not for active cooking ("simmer for 20 minutes" while stirring) or oven time, and not for waits of under 10 minutes.
 - Set makeAheadMinutes when the source says it has to be made some time before it is eaten or used, beyond the waits in its steps (a tiramisu that sets in the fridge for 6 hours: 360; something made the day before it is eaten: 720). Otherwise null.
@@ -63,9 +63,17 @@ const photosPrompt = (photos: PagePhotos) => {
   return lines.length > 0 ? `\n\nPhotos the page shows:\n<photos>\n${lines.join('\n')}\n</photos>` : '';
 };
 
+const LANGUAGE_NAMES = { hr: 'Croatian', en: 'English' } as const;
+
+/** Which language to write the recipe in: the one the cook picked, else the source's own. */
+const languagePrompt = (source: ReadRecipeSourceQuery) =>
+  source.language
+    ? `\n\nWrite the recipe in ${LANGUAGE_NAMES[source.language]}, translating it if the source is in another language.`
+    : '\n\nWrite the recipe in the language of the source.';
+
 const sourcePrompt = (source: ReadRecipeSourceQuery, transcript: string | null) => {
-  if (source.kind === 'text') return textPrompt(source.text);
-  return transcript ? videoPrompt(source.url, transcript) : urlPrompt(source.url);
+  if (source.kind === 'text') return textPrompt(source.text) + languagePrompt(source);
+  return (transcript ? videoPrompt(source.url, transcript) : urlPrompt(source.url)) + languagePrompt(source);
 };
 
 @Injectable()

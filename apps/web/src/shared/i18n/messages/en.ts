@@ -236,6 +236,8 @@ export const en = {
     recipeLeftOut: 'You use one of yours, so the recipe read for it is left out.',
   },
   recipeSource: {
+    language: 'Recipe language',
+    languageHelp: 'Written in this language: translated if the source is in the other.',
     linkPlaceholder: 'https://…',
     pastePlaceholder: 'Paste the recipe, a video description or transcript, or your own notes…',
     read: 'Fill in from recipe',

@@ -144,7 +144,9 @@ describe('ReadRecipeSourceHandler', () => {
       Promise.resolve([{ ...milkVerdict, index: 2 }]),
     );
 
-    const draft = await handler.execute(new ReadRecipeSource(USER, { kind: 'text', text: 'Batter: milk, whisk and rest. Fry with eggs.' }));
+    const draft = await handler.execute(
+      new ReadRecipeSource(USER, { kind: 'text', text: 'Batter: milk, whisk and rest. Fry with eggs.', language: 'en' }),
+    );
 
     expect(matcher.match).toHaveBeenCalledWith(
       [
@@ -179,7 +181,8 @@ describe('ReadRecipeSourceHandler', () => {
     await handler.execute(new ReadRecipeSource(USER, source));
 
     expect(transcripts.get).toHaveBeenCalledWith('https://youtu.be/abc123');
-    expect(reader.read).toHaveBeenCalledWith(source, 'Crack two eggs into the bowl.', {
+    // Without a language picked, the recipe is written in the language the app is in (Croatian outside a request).
+    expect(reader.read).toHaveBeenCalledWith({ ...source, language: 'hr' }, 'Crack two eggs into the bowl.', {
       dish: 'https://i.ytimg.com/vi/abc123/sddefault.jpg',
       steps: [],
     });

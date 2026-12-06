@@ -54,6 +54,31 @@ describe('useRecipeSource', () => {
     expect(onDraft).toHaveBeenCalledWith(DRAFT, 'https://example.com/pancakes');
   });
 
+  it('writes the recipe in the app’s language unless the cook picks the other', async () => {
+    let body: unknown;
+    server.use(
+      http.post('/api/dishes/read-source', async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(DRAFT);
+      }),
+    );
+    const { Wrapper } = createWrapper();
+    const { result } = renderHook(() => useRecipeSource('text', vi.fn()), { wrapper: Wrapper });
+    expect(result.current.language).toBe('en');
+
+    act(() => {
+      result.current.changeText('Pancakes: flour, milk and eggs; fry them.');
+      result.current.changeLanguage('hr');
+    });
+    act(() => {
+      result.current.read();
+    });
+
+    await waitFor(() => {
+      expect(body).toEqual({ kind: 'text', text: 'Pancakes: flour, milk and eggs; fry them.', language: 'hr' });
+    });
+  });
+
   it('reminds the cook of a dish they deleted from the link, and reads it only when they insist', async () => {
     const deleted = [{ name: 'Pancakes', kind: 'dish', reason: 'Too sweet', deletedAt: '2026-11-02T10:00:00.000Z' }];
     let reads = 0;
