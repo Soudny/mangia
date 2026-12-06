@@ -1,39 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
-import { z } from 'zod';
 import { useT } from '@/shared/i18n/use-i18n';
-import { SignInCommand, SignUpCommand } from '@mangia/contracts/auth';
+import { SignInCommand } from '@mangia/contracts/auth';
 import { useSignIn } from '../api/use-sign-in';
-import { useSignUp } from '../api/use-sign-up';
 import { fieldErrorMessage } from '../model/field-error-message';
 
-export type LoginMode = 'signIn' | 'signUp';
-export type LoginValues = SignUpCommand;
+export type LoginValues = SignInCommand;
 export type LoginField = keyof LoginValues;
 
-const EMPTY: LoginValues = { name: '', email: '', password: '' };
-const signInResolver = zodResolver(SignInCommand.extend({ name: z.string() }));
-const signUpResolver = zodResolver(SignUpCommand);
+const EMPTY: LoginValues = { email: '', password: '' };
+const resolver = zodResolver(SignInCommand);
 
-export function useLoginForm(next: string, initialMode: LoginMode) {
+/** Signing in with an email and password; new accounts come only from Google. */
+export function useLoginForm(next: string) {
   const t = useT();
   const navigate = useNavigate();
   const signIn = useSignIn();
-  const signUp = useSignUp();
-  const [mode, setMode] = useState(initialMode);
-  const isSignIn = mode === 'signIn';
-  const form = useForm<LoginValues>({
-    resolver: isSignIn ? signInResolver : signUpResolver,
-    defaultValues: EMPTY,
-    reValidateMode: 'onSubmit',
-  });
-  const goNext = () => void navigate(next, { replace: true });
+  const form = useForm<LoginValues>({ resolver, defaultValues: EMPTY, reValidateMode: 'onSubmit' });
 
-  const submit = form.handleSubmit(({ name, email, password }) => {
-    if (isSignIn) signIn.mutate({ email, password }, { onSuccess: goNext });
-    else signUp.mutate({ name, email, password }, { onSuccess: goNext });
+  const submit = form.handleSubmit((values) => {
+    signIn.mutate(values, { onSuccess: () => void navigate(next, { replace: true }) });
   });
 
   const { errors } = form.formState;
@@ -42,6 +29,5 @@ export function useLoginForm(next: string, initialMode: LoginMode) {
     return key ? t(key) : null;
   };
 
-  const mutation = isSignIn ? signIn : signUp;
-  return { isSignIn, setMode, register: form.register, submit, fieldError, error: mutation.error, isPending: mutation.isPending };
+  return { register: form.register, submit, fieldError, error: signIn.error, isPending: signIn.isPending };
 }

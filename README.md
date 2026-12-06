@@ -141,7 +141,9 @@ pnpm db:migrate   # applies the migrations in apps/api/drizzle
 pnpm dev
 ```
 
-Open <http://localhost:5173> and create an account.
+Open <http://localhost:5173> and continue with Google: accounts are created
+only that way (set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`). The sign-in
+form takes an email and password for an account that already has one.
 
 In development, migrations are not applied automatically: run
 `pnpm db:migrate` after pulling changes that add files to `apps/api/drizzle`

@@ -6,7 +6,7 @@ import { useSignInWithGoogle } from '../api/use-sign-in-with-google';
 import { AuthCard } from '../components/auth-card';
 import { GoogleSignIn } from '../components/google-sign-in';
 import { LoginForm } from '../components/login-form';
-import { LoginModeLinks } from '../components/login-mode-links';
+import { LoginLinks } from '../components/login-links';
 import { useLoginForm } from '../hooks/use-login-form';
 
 export function LoginPage() {
@@ -16,14 +16,14 @@ export function LoginPage() {
   const session = authClient.useSession();
   const config = useAuthConfig();
   const signInWithGoogle = useSignInWithGoogle();
-  const login = useLoginForm(next, params.get('mode') === 'signup' ? 'signUp' : 'signIn');
+  const login = useLoginForm(next);
+  const isGoogleEnabled = config.data?.isGoogleEnabled ?? false;
 
   if (session.data) return <Navigate to={next} replace />;
 
   return (
-    <AuthCard title={t(login.isSignIn ? 'auth.signInTitle' : 'auth.signUpTitle')}>
+    <AuthCard title={t('auth.signInTitle')}>
       <LoginForm
-        isSignIn={login.isSignIn}
         register={login.register}
         onSubmit={(event) => {
           void login.submit(event);
@@ -32,14 +32,14 @@ export function LoginPage() {
         error={login.error}
         isPending={login.isPending}
       />
-      {config.data?.isGoogleEnabled ? (
+      {isGoogleEnabled ? (
         <GoogleSignIn
           onSignIn={() => {
             signInWithGoogle.mutate(next);
           }}
         />
       ) : null}
-      <LoginModeLinks isSignIn={login.isSignIn} onSwitch={login.setMode} />
+      <LoginLinks isGoogleEnabled={isGoogleEnabled} />
     </AuthCard>
   );
 }

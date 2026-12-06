@@ -20,8 +20,10 @@ export function createAuth(config: AppConfig, db: Db, mailer: Mailer) {
     basePath: '/api/auth',
     trustedOrigins: config.isProduction ? [env.BETTER_AUTH_URL] : [env.BETTER_AUTH_URL, `http://localhost:${String(env.PORT)}`],
     database: drizzleAdapter(db, { provider: 'pg', schema: { user, session, account, verification } }),
+    // Accounts are made only by signing in with Google; an email and password works for an account that has one.
     emailAndPassword: {
       enabled: true,
+      disableSignUp: true,
       minPasswordLength: 8,
       sendResetPassword: ({ user: { email }, url }) => mailer.sendPasswordReset(email, url),
     },
