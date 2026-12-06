@@ -1,3 +1,5 @@
+import { PRICE_TAG_PATHS, PRICE_TAG_TILT } from '@/shared/ui/price-tag-icon';
+
 /**
  * The large icon behind each main page, drawn on a 120×120 grid in rounded strokes like the app's line icons.
  * Each page has its own: a pot to cook, a calendar of plans, an open cookbook, a basil sprig for ingredients, a
@@ -74,16 +76,7 @@ const SERVICE_BELL: BackdropIcon = {
 };
 
 /** The Mangia price tag from the logo, with its M. */
-const PRICE_TAG: BackdropIcon = {
-  transform: 'rotate(-8 60 60)',
-  paths: [
-    'M18 60L38 30H102V90H38Z',
-    'M45 60A9 9 0 1 0 27 60A9 9 0 1 0 45 60Z',
-    'M53.3 46V74',
-    'M53.3 55.3A9.4 9.4 0 0 1 72 55.3V74',
-    'M72 55.3A9.4 9.4 0 0 1 90.7 55.3V74',
-  ],
-};
+const PRICE_TAG: BackdropIcon = { transform: PRICE_TAG_TILT, paths: PRICE_TAG_PATHS };
 
 const BASKET: BackdropIcon = {
   paths: ['M38 50L52 22', 'M82 50L68 22', 'M14 50H106', 'M20 50L30 98H90L100 50', 'M46 62V86', 'M60 62V86', 'M74 62V86'],

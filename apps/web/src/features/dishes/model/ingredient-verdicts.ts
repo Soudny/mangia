@@ -6,8 +6,18 @@ export type JudgedInDish = DishLabDetails['verdicts'][number]['products'];
 export const verdictsByIngredient = (lab: DishLabDetails | undefined): ReadonlyMap<number, JudgedInDish> =>
   new Map((lab?.verdicts ?? []).map((ingredient) => [ingredient.ingredientId, ingredient.products]));
 
-const ORDER: Record<ProductVerdict, number> = { good: 0, okay: 1, avoid: 2 };
+const ORDER: readonly ProductVerdict[] = ['good', 'okay', 'avoid'];
 
-/** The verdicts given, each once, best first. */
-export const verdictsGiven = (products: JudgedInDish): ProductVerdict[] =>
-  [...new Set(products.flatMap((product) => (product.verdict ? [product.verdict] : [])))].sort((a, b) => ORDER[a] - ORDER[b]);
+/** The products judged, in sections by verdict: those that work well first, those to avoid last. */
+export const verdictSections = (products: JudgedInDish): { verdict: ProductVerdict; labels: string[] }[] =>
+  ORDER.flatMap((verdict) => {
+    const labels = products.filter((product) => product.verdict === verdict).map((product) => product.label);
+    return labels.length > 0 ? [{ verdict, labels }] : [];
+  });
+
+/** The tone of the mark: a warning when a product is to be avoided, else good news when one works well. */
+export function markTone(sections: readonly { verdict: ProductVerdict }[]): ProductVerdict {
+  const given = new Set(sections.map((section) => section.verdict));
+  if (given.has('avoid')) return 'avoid';
+  return given.has('good') ? 'good' : 'okay';
+}
