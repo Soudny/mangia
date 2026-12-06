@@ -1,3 +1,4 @@
+import { useDishLab } from '@/shared/api/use-dish-lab';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishDetails, VersionDetails } from '@mangia/contracts/dishes';
 import { PlanAheadCard } from '../components/plan-ahead-card';
@@ -11,6 +12,7 @@ import { useStepPhotos } from '../hooks/use-step-photos';
 import { useStoreBoughtPairs } from '../hooks/use-store-bought-pairs';
 import { useVersionActions } from '../hooks/use-version-actions';
 import { useVersionComparison } from '../hooks/use-version-comparison';
+import { verdictsByIngredient } from '../model/ingredient-verdicts';
 import { prerequisitesOf } from '../model/prerequisites';
 
 type Props = { version: VersionDetails; dish: DishDetails; onSelect: (versionId: number) => void; onEdit: () => void };
@@ -21,6 +23,7 @@ export function VersionView({ version, dish, onSelect, onEdit }: Props) {
   const pairs = useStoreBoughtPairs();
   const stepPhotos = useStepPhotos(version.id, version.instructions);
   const comparison = useVersionComparison(version);
+  const lab = useDishLab(dish.id);
   const prerequisites = prerequisitesOf(version.lines, pairs, version.timing.components);
   return (
     <section className="min-w-0 space-y-6">
@@ -57,7 +60,12 @@ export function VersionView({ version, dish, onSelect, onEdit }: Props) {
         />
       ) : null}
       <div className="grid gap-8 md:grid-cols-[minmax(14rem,20rem)_1fr]">
-        <RecipeIngredients lines={version.lines} pairs={pairs} comparison={comparison?.ingredients} />
+        <RecipeIngredients
+          lines={version.lines}
+          pairs={pairs}
+          comparison={comparison?.ingredients}
+          verdicts={verdictsByIngredient(lab.data)}
+        />
         <RecipeMethod instructions={version.instructions} photoActions={stepPhotos} comparison={comparison?.method} />
       </div>
     </section>

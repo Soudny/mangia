@@ -1,5 +1,6 @@
 import { useT } from '@/shared/i18n/use-i18n';
 import type { LineView } from '@mangia/contracts/dishes';
+import type { JudgedInDish } from '../model/ingredient-verdicts';
 import { keyed } from '../model/keyed';
 import type { StoreBoughtPairs } from '../model/store-bought-pairs';
 import type { IngredientsDiff, LineDiff } from '../model/version-diff';
@@ -9,11 +10,17 @@ import { RecipeLine } from './recipe-line';
 /** How the lines compare with the version this one was copied from, and that version's name. */
 export type IngredientsComparison = { diff: IngredientsDiff; originalName: string };
 
-type Props = { lines: LineView[]; pairs: StoreBoughtPairs; comparison?: IngredientsComparison | null };
+type Props = {
+  lines: LineView[];
+  pairs: StoreBoughtPairs;
+  comparison?: IngredientsComparison | null;
+  /** How store products of each ingredient worked in the dish, from its reviews. */
+  verdicts?: ReadonlyMap<number, JudgedInDish>;
+};
 
 const lineKey = (line: LineView) => (line.kind === 'item' ? `${line.ref.type}-${String(line.ref.id)}` : `slot-${line.slotName}`);
 
-export function RecipeIngredients({ lines, pairs, comparison }: Props) {
+export function RecipeIngredients({ lines, pairs, comparison, verdicts }: Props) {
   const t = useT();
   const diffed: LineDiff[] = comparison?.diff.lines ?? lines.map((line) => ({ change: 'same', line }));
   const removed = comparison?.diff.removed ?? [];
@@ -28,7 +35,7 @@ export function RecipeIngredients({ lines, pairs, comparison }: Props) {
           {keyed(diffed, (entry) => lineKey(entry.line)).map(({ key, item: entry }) => (
             <li key={key} className="py-1.5">
               {entry.change === 'same' ? (
-                <RecipeLine line={entry.line} pairs={pairs} />
+                <RecipeLine line={entry.line} pairs={pairs} verdicts={verdicts} />
               ) : (
                 <ChangeMark
                   change={entry.change}
@@ -43,7 +50,7 @@ export function RecipeIngredients({ lines, pairs, comparison }: Props) {
                     )
                   }
                 >
-                  <RecipeLine line={entry.line} pairs={pairs} />
+                  <RecipeLine line={entry.line} pairs={pairs} verdicts={verdicts} />
                 </ChangeMark>
               )}
             </li>

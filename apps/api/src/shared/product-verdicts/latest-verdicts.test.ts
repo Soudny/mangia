@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avoidedProducts, latestVerdicts, type JudgedRow } from './latest-verdicts.js';
+import { latestVerdicts, productsJudged, type JudgedRow } from './latest-verdicts.js';
 
 const row = (overrides: Partial<JudgedRow>): JudgedRow => ({
   dishId: 1,
@@ -25,9 +25,12 @@ describe('latestVerdicts', () => {
   });
 });
 
-describe('avoidedProducts', () => {
+describe('productsJudged', () => {
   it('collects, per ingredient, the products to avoid and in which dishes', () => {
-    const avoided = avoidedProducts([row({ verdict: 'avoid' }), row({ verdict: 'avoid', dishId: 2 }), row({ ean: '3850000000002' })]);
+    const avoided = productsJudged(
+      [row({ verdict: 'avoid' }), row({ verdict: 'avoid', dishId: 2 }), row({ ean: '3850000000002' })],
+      'avoid',
+    );
 
     expect(avoided.get(10)?.get('3850000000001')).toEqual({ label: 'Brand A', dishIds: [1, 2] });
     expect(avoided.get(10)?.has('3850000000002')).toBe(false);

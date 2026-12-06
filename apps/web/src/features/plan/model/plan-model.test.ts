@@ -42,6 +42,7 @@ const item = (name: string, overrides: Partial<ShoppingListItem> = {}): Shopping
   neededAheadMinutes: 0,
   products: [],
   avoid: [],
+  worksWell: [],
   ...overrides,
 });
 

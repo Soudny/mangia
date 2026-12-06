@@ -50,7 +50,8 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
 - **Lab** (from a dish's Lab button): every review of the dish from its
   cooking plans, newest first (version, quarter-star rating, notes, products
   used), and the latest word on each store product used per ingredient:
-  works well, okay or avoid.
+  works well, okay or avoid. The recipe marks each ingredient whose products
+  were judged; hovering or tapping the mark lists them.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
   mobile-first guest menu, and an orders inbox.
 - **Photos**: a photo per dish and per step, uploaded from a phone or taken
@@ -75,7 +76,9 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
     product options per item, and prices compared live across the plan's
     stores. A product you said to avoid in one of the plan's dishes is
     flagged on the item, and the shopping plan buys an alternative instead
-    (saying why), or warns when nothing else is sold there.
+    (saying why), or warns when nothing else is sold there. A product you
+    said works well in one of the plan's dishes is hinted on the item,
+    without changing what you buy.
   - **Review**: each dish on its own, as the version cooked: a rating from 1
     to 5 stars in quarters, notes, and for each ingredient the store product
     actually used (a linked one or any found by search) and whether it works

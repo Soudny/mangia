@@ -3,7 +3,7 @@ import type { CookingPlanDetails } from '@mangia/contracts/plan';
 import { CookbookGraphRepository } from '../../shared/cookbook-graph/cookbook-graph.repository.js';
 import { withChosenVersions, type CookbookGraph } from '../../shared/cookbook-graph/graph.js';
 import { aheadComponents, dishLead } from '../../shared/cookbook-graph/lead-time.js';
-import { avoidedProducts, type AvoidedProducts } from '../../shared/product-verdicts/latest-verdicts.js';
+import { dishVerdicts, type DishVerdicts } from '../../shared/product-verdicts/latest-verdicts.js';
 import { ProductVerdictsRepository } from '../../shared/product-verdicts/product-verdicts.repository.js';
 import { CookingPlansRepository, type CookingPlanRow, type PlanDishRow } from './cooking-plans.repository.js';
 import { cookingTimeline } from './domain/cooking-timeline.js';
@@ -24,9 +24,9 @@ export class CookingPlanReader {
     private readonly verdicts: ProductVerdictsRepository,
   ) {}
 
-  /** What the cook's reviews say to avoid in these dishes. */
-  private async avoided(userId: string, planned: readonly PlanDishRow[]): Promise<AvoidedProducts> {
-    return avoidedProducts(await this.verdicts.forDishes(userId, [...new Set(planned.map((dish) => dish.dishId))]));
+  /** What the cook's reviews say of products in these dishes. */
+  private async verdictsOf(userId: string, planned: readonly PlanDishRow[]): Promise<DishVerdicts> {
+    return dishVerdicts(await this.verdicts.forDishes(userId, [...new Set(planned.map((dish) => dish.dishId))]));
   }
 
   async load(userId: string, id: number): Promise<CookingPlanDetails> {
@@ -37,7 +37,7 @@ export class CookingPlanReader {
       this.plans.doneTaskKeys(id),
       this.graphs.load(userId),
     ]);
-    return toDetails(graph, { plan, planned, atHome, doneKeys }, await this.avoided(userId, planned));
+    return toDetails(graph, { plan, planned, atHome, doneKeys }, await this.verdictsOf(userId, planned));
   }
 
   /** Every plan of the cook, newest first, read against the cookbook loaded once. */
@@ -50,7 +50,7 @@ export class CookingPlanReader {
       this.plans.doneTaskKeysOf(ids),
       this.graphs.load(userId),
     ]);
-    const avoided = await this.avoided(userId, planned);
+    const verdicts = await this.verdictsOf(userId, planned);
     return rows.map((plan) =>
       toDetails(
         graph,
@@ -60,7 +60,7 @@ export class CookingPlanReader {
           atHome: atHome.get(plan.id) ?? new Map<number, boolean>(),
           doneKeys: doneKeys.get(plan.id) ?? new Set<string>(),
         },
-        avoided,
+        verdicts,
       ),
     );
   }
@@ -70,11 +70,11 @@ export class CookingPlanReader {
 export const planGraph = (graph: CookbookGraph, planned: readonly PlanDishRow[]): CookbookGraph =>
   withChosenVersions(graph, new Map(planned.flatMap((dish) => (dish.versionId === null ? [] : [[dish.dishId, dish.versionId] as const]))));
 
-function toDetails(cookbook: CookbookGraph, state: PlanState, avoided: AvoidedProducts): CookingPlanDetails {
+function toDetails(cookbook: CookbookGraph, state: PlanState, verdicts: DishVerdicts): CookingPlanDetails {
   const { plan, planned, atHome, doneKeys } = state;
   const graph = planGraph(cookbook, planned);
   const { needs, choices, problems } = shoppingNeeds(graph, planned);
-  const items = toShoppingList(graph, needs, atHome, avoided);
+  const items = toShoppingList(graph, needs, atHome, verdicts);
   const toBuy = items.filter((item) => !item.hasAtHome);
   const shopByMinutes = toBuy.length > 0 ? Math.max(...toBuy.map((item) => item.neededAheadMinutes)) : null;
   return {

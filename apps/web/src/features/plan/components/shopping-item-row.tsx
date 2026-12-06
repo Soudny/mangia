@@ -45,6 +45,16 @@ export function ShoppingItemRow({ item, isOpen, onToggleAtHome, onOpen, children
                   ⚠ {t('shop.avoidIn', { product: product.label, dishes: product.dishNames.join(', ') })}
                 </span>
               ))}
+          {item.hasAtHome
+            ? null
+            : item.worksWell.map((product) => (
+                <span key={product.ean} className="block text-xs text-basil">
+                  ✓{' '}
+                  {product.ean === preferred?.ean
+                    ? t('shop.worksWellIn', { dishes: product.dishNames.join(', ') })
+                    : t('shop.mightPrefer', { product: product.label, dishes: product.dishNames.join(', ') })}
+                </span>
+              ))}
         </button>
         <button type="button" className="shrink-0 text-sm text-basil hover:underline" onClick={onOpen}>
           {isOpen ? t('common.close') : t('shop.options')}

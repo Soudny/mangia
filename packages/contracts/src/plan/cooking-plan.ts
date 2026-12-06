@@ -82,9 +82,9 @@ export type CookingPlanListItem = z.infer<typeof CookingPlanListItem>;
 export const ShoppingAmount = z.object({ quantity: z.number(), unit: z.string().nullable() });
 export type ShoppingAmount = z.infer<typeof ShoppingAmount>;
 
-/** A product the cook's reviews say to avoid in some of the plan's dishes. */
-export const AvoidedProduct = z.object({ ean: z.string(), label: z.string(), dishNames: z.array(z.string()) });
-export type AvoidedProduct = z.infer<typeof AvoidedProduct>;
+/** A product the cook's reviews judged one way (to avoid, or working well) in some of the plan's dishes, and which. */
+export const ProductForDishes = z.object({ ean: z.string(), label: z.string(), dishNames: z.array(z.string()) });
+export type ProductForDishes = z.infer<typeof ProductForDishes>;
 
 export const ShoppingListItem = z.object({
   ingredientId: Id,
@@ -104,7 +104,9 @@ export const ShoppingListItem = z.object({
   /** The store products it is bought as: the one the cook prefers first, then alternatives. */
   products: z.array(LinkedProduct),
   /** Products the cook said to avoid in a dish of this plan that uses it, and in which. */
-  avoid: z.array(AvoidedProduct),
+  avoid: z.array(ProductForDishes),
+  /** Products the cook said work well in a dish of this plan that uses it: a hint, the choice stays theirs. */
+  worksWell: z.array(ProductForDishes),
 });
 export type ShoppingListItem = z.infer<typeof ShoppingListItem>;
 
