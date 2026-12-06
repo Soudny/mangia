@@ -17,8 +17,11 @@ export const PlanItem = z.object({
   cents: z.number().int(),
   /** The product bought. */
   productLabel: z.string().nullable(),
-  /** When an alternative is bought because the plan's stores do not have the preferred product: that product. */
+  /** When an alternative is bought instead of the preferred product: that product, and why. */
   preferredLabel: z.string().nullable(),
+  swapReason: z.enum(['notSold', 'avoided']).nullable(),
+  /** The dishes of the plan the bought product is to be avoided in: bought anyway, as no alternative was at hand. */
+  avoidFor: z.array(z.string()),
 });
 export type PlanItem = z.infer<typeof PlanItem>;
 

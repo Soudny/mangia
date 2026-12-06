@@ -35,6 +35,8 @@ export const DishSuggestion = z.object({
   problem: ResolveProblem.nullable(),
   /** How long before serving to start it, components included; 0 when it is all done at once. */
   leadMinutes: z.number().int(),
+  /** Its versions, oldest first, to pick which to cook; the main one is the default. */
+  versions: z.array(z.object({ id: Id, name: z.string(), isMain: z.boolean() })),
 });
 export type DishSuggestion = z.infer<typeof DishSuggestion>;
 

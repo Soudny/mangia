@@ -3,7 +3,7 @@ import { translate } from '@/shared/i18n/translate';
 import type { ShoppingListItem, StorePlan, StorePlansResult } from '@mangia/contracts/plan';
 import { byCourse, courseFilters } from './course-filter';
 import { clampDishCount } from './dish-count';
-import { clampPortions, picksFor, togglePick, withPortions } from './dish-picks';
+import { clampPortions, picksFor, togglePick, withPortions, withVersion } from './dish-picks';
 import { parseMenuId } from './menu-param';
 import { problemText } from './problem-text';
 import { isSameRequest } from './same-request';
@@ -41,6 +41,7 @@ const item = (name: string, overrides: Partial<ShoppingListItem> = {}): Shopping
   usedBy: [],
   neededAheadMinutes: 0,
   products: [],
+  avoid: [],
   ...overrides,
 });
 
@@ -74,21 +75,25 @@ describe('dish picks', () => {
   it('starts a dish at what its recipe serves, else two portions, and toggles it off again', () => {
     const picked = togglePick(togglePick([], 1, 4), 2, null);
     expect(picked).toEqual([
-      { dishId: 1, portions: 4 },
-      { dishId: 2, portions: 2 },
+      { dishId: 1, portions: 4, versionId: null },
+      { dishId: 2, portions: 2, versionId: null },
     ]);
-    expect(togglePick(picked, 1, 4)).toEqual([{ dishId: 2, portions: 2 }]);
+    expect(togglePick(picked, 1, 4)).toEqual([{ dishId: 2, portions: 2, versionId: null }]);
   });
 
   it('keeps portions between 1 and 100 and keeps them when the picks are replaced', () => {
     expect(clampPortions(0)).toBe(1);
     expect(clampPortions(500)).toBe(100);
     expect(clampPortions(Number.NaN)).toBe(1);
-    const picked = withPortions([{ dishId: 1, portions: 2 }], 1, 6);
+    const picked = withPortions([{ dishId: 1, portions: 2, versionId: 9 }], 1, 6);
     expect(picksFor([3, 1], picked, () => 4)).toEqual([
-      { dishId: 3, portions: 4 },
-      { dishId: 1, portions: 6 },
+      { dishId: 3, portions: 4, versionId: null },
+      { dishId: 1, portions: 6, versionId: 9 },
     ]);
+  });
+
+  it('cooks a picked dish as the version chosen for it', () => {
+    expect(withVersion([{ dishId: 1, portions: 2, versionId: null }], 1, 7)).toEqual([{ dishId: 1, portions: 2, versionId: 7 }]);
   });
 });
 

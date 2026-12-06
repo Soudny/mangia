@@ -1,4 +1,3 @@
-import { useDishLab } from '@/shared/api/use-dish-lab';
 import { useT } from '@/shared/i18n/use-i18n';
 import { Alert } from '@/shared/ui/alert';
 import { ErrorAlert } from '@/shared/ui/error-alert';
@@ -14,7 +13,6 @@ type Props = { version: VersionDetails; dish: DishDetails; onDone: () => void };
 export function VersionForm({ version, dish, onDone }: Props) {
   const t = useT();
   const form = useVersionForm(version, onDone);
-  const lab = useDishLab(dish.id);
   return (
     <section className="min-w-0 space-y-6">
       {form.problem ? <Alert>{t(`versions.${form.problem}`)}</Alert> : null}
@@ -22,12 +20,7 @@ export function VersionForm({ version, dish, onDone }: Props) {
       <VersionMetaFields register={form.register} version={version} />
       <div>
         <h2 className="mb-2 font-semibold">{t('versions.ingredients')}</h2>
-        <LinesEditor
-          lines={form.lines}
-          onChange={form.changeLines}
-          excludeComponentId={dish.kind === 'component' ? dish.id : undefined}
-          records={lab.data?.records}
-        />
+        <LinesEditor lines={form.lines} onChange={form.changeLines} excludeComponentId={dish.kind === 'component' ? dish.id : undefined} />
       </div>
       <InstructionsField control={form.control} />
       <SaveBar

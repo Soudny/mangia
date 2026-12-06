@@ -1,70 +1,28 @@
-import { useState } from 'react';
 import { useT } from '@/shared/i18n/use-i18n';
 import type { DishLabDetails } from '@mangia/contracts/lab';
 import { DishLabHeader } from '../components/dish-lab-header';
-import { RecordsTable } from '../components/records-table';
-import { CookLogPanel } from './cook-log-panel';
-import { DishCookList } from './dish-cook-list';
-import { MatchupList } from './matchup-list';
-import { MatchupPanel } from './matchup-panel';
+import { ProductVerdicts } from '../components/product-verdicts';
+import { ReviewList } from './review-list';
 
 type Props = { lab: DishLabDetails };
 
-const COOKS_PER_MATCHUP = 2;
-
+/** A dish's lab: how it went each time it was cooked in a plan, and which store products work in it. */
 export function DishLab({ lab }: Props) {
   const t = useT();
-  const [isLogging, setIsLogging] = useState(false);
   return (
     <div className="max-w-4xl">
-      <DishLabHeader dishId={lab.dishId} dishName={lab.dishName}>
-        {!isLogging && (
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => {
-              setIsLogging(true);
-            }}
-          >
-            {t('lab.logCook')}
-          </button>
-        )}
-      </DishLabHeader>
-      {isLogging ? (
-        <div className="mb-8">
-          <CookLogPanel
-            fixedDishId={lab.dishId}
-            onLogged={() => {
-              setIsLogging(false);
-            }}
-          />
-        </div>
-      ) : null}
+      <DishLabHeader dishId={lab.dishId} dishName={lab.dishName} />
+      <p className="-mt-3 mb-6 text-sm text-muted">{t('lab.intro')}</p>
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-8">
-          <section>
-            <h2 className="mb-3 font-semibold">{t('lab.cooks')}</h2>
-            <DishCookList cookLogs={lab.cookLogs} />
-          </section>
-          <section>
-            <h2 className="mb-1 font-semibold">{t('lab.matchup')}</h2>
-            <p className="mb-3 text-sm text-muted">{t('lab.matchupHelp')}</p>
-            {lab.cookLogs.length < COOKS_PER_MATCHUP ? (
-              <p className="text-sm text-muted">{t('lab.needTwo')}</p>
-            ) : (
-              <MatchupPanel cookLogs={lab.cookLogs} />
-            )}
-          </section>
-          <section>
-            <h2 className="mb-3 font-semibold">{t('lab.matchups')}</h2>
-            <MatchupList matchups={lab.matchups} cookLogs={lab.cookLogs} />
-          </section>
-        </div>
+        <section>
+          <h2 className="mb-3 font-semibold">{t('lab.reviews')}</h2>
+          <ReviewList dishId={lab.dishId} reviews={lab.reviews} />
+        </section>
         <aside>
-          <h2 className="mb-1 font-semibold">{t('lab.records')}</h2>
-          <p className="mb-3 text-xs text-muted">{t('lab.recordsHelp')}</p>
+          <h2 className="mb-1 font-semibold">{t('lab.products')}</h2>
+          <p className="mb-3 text-xs text-muted">{t('lab.productsHelp')}</p>
           <div className="card p-4">
-            <RecordsTable records={lab.records} />
+            <ProductVerdicts verdicts={lab.verdicts} />
           </div>
         </aside>
       </div>

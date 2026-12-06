@@ -10,8 +10,13 @@ export const MAX_PORTIONS = 100;
 
 const PlanName = z.string().trim().min(1).max(120);
 
-export const PlannedDishInput = z.object({ dishId: Id, portions: z.coerce.number().int().min(1).max(MAX_PORTIONS) });
-export type PlannedDishInput = z.infer<typeof PlannedDishInput>;
+export const PlannedDishInput = z.object({
+  dishId: Id,
+  portions: z.coerce.number().int().min(1).max(MAX_PORTIONS),
+  /** The version to cook; left out or null for the dish's main one. */
+  versionId: Id.nullish().transform((id) => id ?? null),
+});
+export type PlannedDishInput = z.output<typeof PlannedDishInput>;
 
 /** Starts a cooking plan for the dishes the cook picked, each for so many portions. Its stores start as the cook's. */
 export const CreateCookingPlanCommand = z.object({
@@ -77,6 +82,10 @@ export type CookingPlanListItem = z.infer<typeof CookingPlanListItem>;
 export const ShoppingAmount = z.object({ quantity: z.number(), unit: z.string().nullable() });
 export type ShoppingAmount = z.infer<typeof ShoppingAmount>;
 
+/** A product the cook's reviews say to avoid in some of the plan's dishes. */
+export const AvoidedProduct = z.object({ ean: z.string(), label: z.string(), dishNames: z.array(z.string()) });
+export type AvoidedProduct = z.infer<typeof AvoidedProduct>;
+
 export const ShoppingListItem = z.object({
   ingredientId: Id,
   name: z.string(),
@@ -94,6 +103,8 @@ export const ShoppingListItem = z.object({
   neededAheadMinutes: z.number().int(),
   /** The store products it is bought as: the one the cook prefers first, then alternatives. */
   products: z.array(LinkedProduct),
+  /** Products the cook said to avoid in a dish of this plan that uses it, and in which. */
+  avoid: z.array(AvoidedProduct),
 });
 export type ShoppingListItem = z.infer<typeof ShoppingListItem>;
 
@@ -104,6 +115,9 @@ export const PlannedDish = z.object({
   portions: z.number().int(),
   /** How many the recipe serves; amounts scale from it. Null when the recipe does not say. */
   servings: z.number().int().nullable(),
+  /** The version cooked: the one picked for the plan, or the dish's main one. */
+  versionId: Id.nullable(),
+  versionName: z.string().nullable(),
   /** How long before serving to start it, components included. */
   leadMinutes: z.number().int(),
   /** The components it needs started ahead, slowest first. */

@@ -1,12 +1,9 @@
-import { Inject } from '@nestjs/common';
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
-import { and, desc, eq } from 'drizzle-orm';
-import type { CookLogDetails, Criterion, DishLabDetails, MatchupDetails } from '@mangia/contracts/lab';
-import { DB, type Db } from '../../../../shared/db/db.module.js';
-import { cookLogs, dishes, matchups, variants } from '../../../../shared/db/schema.js';
+import type { DishLabDetails, IngredientVerdicts } from '@mangia/contracts/lab';
 import { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
-import { cookLogColumns } from '../../cook-log-columns.js';
-import { optionRecords, type MatchupForRecords } from '../../domain/option-records.js';
+import type { JudgedRow } from '../../../../shared/product-verdicts/latest-verdicts.js';
+import { ProductVerdictsRepository } from '../../../../shared/product-verdicts/product-verdicts.repository.js';
+import { LabRepository } from '../../lab.repository.js';
 
 export class GetDishLab extends Query<DishLabDetails> {
   constructor(
@@ -17,58 +14,32 @@ export class GetDishLab extends Query<DishLabDetails> {
   }
 }
 
-type MatchupRow = typeof matchups.$inferSelect;
-
-const toMatchupDetails = (row: MatchupRow): MatchupDetails => ({
-  id: row.id,
-  dishId: row.dishId,
-  cookLogAId: row.cookLogAId,
-  cookLogBId: row.cookLogBId,
-  winner: row.winner,
-  criteria: row.criteria as Criterion[],
-  notes: row.notes,
-  createdAt: row.createdAt.toISOString(),
-});
-
-function matchupsForRecords(matchupList: readonly MatchupDetails[], logs: readonly CookLogDetails[]): MatchupForRecords[] {
-  const logsById = new Map(logs.map((log) => [log.id, log]));
-  return matchupList.flatMap((matchup) => {
-    const a = logsById.get(matchup.cookLogAId);
-    const b = logsById.get(matchup.cookLogBId);
-    return a && b ? [{ winner: matchup.winner, a: a.choices, b: b.choices }] : [];
-  });
+/** Groups the latest word on each product by the ingredient it was used for, named as the reviews name it. */
+export function verdictsByIngredient(rows: readonly JudgedRow[], names: ReadonlyMap<number, string>): IngredientVerdicts[] {
+  const byIngredient = new Map<number, IngredientVerdicts>();
+  for (const { ingredientId, ean, label, verdict, cookedAt } of rows) {
+    const group = byIngredient.get(ingredientId) ?? { ingredientId, ingredientName: names.get(ingredientId) ?? '?', products: [] };
+    group.products.push({ ean, label, verdict, cookedAt });
+    byIngredient.set(ingredientId, group);
+  }
+  return [...byIngredient.values()].sort((a, b) => a.ingredientName.localeCompare(b.ingredientName));
 }
 
+/** A dish's lab: the reviews of each time it was cooked, and how store products worked in it. */
 @QueryHandler(GetDishLab)
 export class GetDishLabHandler implements IQueryHandler<GetDishLab, DishLabDetails> {
   constructor(
-    @Inject(DB) private readonly db: Db,
     private readonly ownership: CookbookOwnership,
+    private readonly lab: LabRepository,
+    private readonly verdicts: ProductVerdictsRepository,
   ) {}
 
   async execute({ userId, dishId }: GetDishLab): Promise<DishLabDetails> {
     const dish = await this.ownership.dish(userId, dishId);
-    const [logs, matchupRows] = await Promise.all([this.cookLogs(userId, dishId), this.matchups(userId, dishId)]);
-    const matchupList = matchupRows.map(toMatchupDetails);
-    const records = optionRecords(matchupsForRecords(matchupList, logs));
-    return { dishId: dish.id, dishName: dish.name, cookLogs: logs, matchups: matchupList, records };
-  }
-
-  private cookLogs(userId: string, dishId: number): Promise<CookLogDetails[]> {
-    return this.db
-      .select(cookLogColumns)
-      .from(cookLogs)
-      .innerJoin(variants, eq(variants.id, cookLogs.variantId))
-      .innerJoin(dishes, eq(dishes.id, variants.dishId))
-      .where(and(eq(cookLogs.userId, userId), eq(dishes.id, dishId)))
-      .orderBy(desc(cookLogs.cookedAt), desc(cookLogs.id));
-  }
-
-  private matchups(userId: string, dishId: number): Promise<MatchupRow[]> {
-    return this.db
-      .select()
-      .from(matchups)
-      .where(and(eq(matchups.userId, userId), eq(matchups.dishId, dishId)))
-      .orderBy(desc(matchups.createdAt));
+    const [reviews, judged] = await Promise.all([this.lab.reviewsOf(userId, dishId), this.verdicts.forDishes(userId, [dishId])]);
+    const names = new Map(
+      reviews.flatMap((review) => review.products.map((product) => [product.ingredientId, product.ingredientName] as const)),
+    );
+    return { dishId: dish.id, dishName: dish.name, reviews, verdicts: verdictsByIngredient(judged, names) };
   }
 }

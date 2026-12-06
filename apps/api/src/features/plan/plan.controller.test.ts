@@ -2,10 +2,12 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { CreateCookingPlan } from './commands/create-cooking-plan/create-cooking-plan.handler.js';
+import { SaveDishReview } from './commands/save-dish-review/save-dish-review.handler.js';
 import { SetItemAtHome } from './commands/set-item-at-home/set-item-at-home.handler.js';
 import { SetTaskDone } from './commands/set-task-done/set-task-done.handler.js';
 import { UpdateCookingPlan } from './commands/update-cooking-plan/update-cooking-plan.handler.js';
 import { PlanController } from './plan.controller.js';
+import { GetPlanReviews } from './queries/get-plan-reviews/get-plan-reviews.handler.js';
 import { GetStorePlans } from './queries/get-store-plans/get-store-plans.handler.js';
 import { GetSuggestions } from './queries/get-suggestions/get-suggestions.handler.js';
 import { SuggestMenu } from './queries/suggest-menu/suggest-menu.handler.js';
@@ -47,7 +49,9 @@ describe('PlanController', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toEqual({ id: 9 });
-    expect(test.execute.command).toHaveBeenCalledWith(new CreateCookingPlan(TEST_USER.id, { dishes: [{ dishId: 2, portions: 4 }] }));
+    expect(test.execute.command).toHaveBeenCalledWith(
+      new CreateCookingPlan(TEST_USER.id, { dishes: [{ dishId: 2, portions: 4, versionId: null }] }),
+    );
   });
 
   it('rejects a plan without dishes or with a dish twice', async () => {
@@ -107,6 +111,27 @@ describe('PlanController', () => {
 
     expect(response.status).toBe(204);
     expect(test.execute.command).toHaveBeenCalledWith(new SetTaskDone(TEST_USER.id, 3, '20:1', true));
+    expect(bad.status).toBe(400);
+  });
+
+  it('reads a plan’s reviews', async () => {
+    test.execute.query.mockResolvedValue({ dishes: [] });
+
+    const response = await request(test.server).get('/cooking-plans/3/reviews');
+
+    expect(response.status).toBe(200);
+    expect(test.execute.query).toHaveBeenCalledWith(new GetPlanReviews(TEST_USER.id, 3));
+  });
+
+  it('saves a dish’s review, refusing a rating off the quarter stars', async () => {
+    test.execute.command.mockResolvedValue(undefined);
+    const products = [{ ingredientId: 7, ean: '3850000000001', label: 'Mutti', verdict: 'avoid' as const }];
+
+    const ok = await request(test.server).put('/cooking-plans/3/reviews/2').send({ rating: 4.25, notes: ' Tasty ', products });
+    const bad = await request(test.server).put('/cooking-plans/3/reviews/2').send({ rating: 4.3, products: [] });
+
+    expect(ok.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new SaveDishReview(TEST_USER.id, 3, 2, { rating: 4.25, notes: 'Tasty', products }));
     expect(bad.status).toBe(400);
   });
 

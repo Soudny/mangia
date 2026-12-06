@@ -9,6 +9,7 @@ import {
   numeric,
   pgTable,
   primaryKey,
+  real,
   text,
   timestamp,
   uniqueIndex,
@@ -303,15 +304,45 @@ export const cookLogs = pgTable(
       .notNull()
       .references(() => variants.id, { onDelete: 'cascade' }),
     cookedAt: date('cooked_at', { mode: 'string' }).notNull(),
-    rating: integer('rating'),
+    /** How happy the cook was with it, from 1 to 5 stars in quarters. */
+    rating: real('rating'),
     notes: text('notes'),
     choices: jsonb('choices').$type<ChoiceSnapshotJson>().notNull().default([]),
+    /** The cooking plan it was cooked in, when it is that plan's review of the dish. */
+    planId: integer('plan_id').references((): AnyPgColumn => cookingPlans.id, { onDelete: 'set null' }),
     ...timestamps,
   },
   (t) => [
     index('cook_logs_user_idx').on(t.userId, t.cookedAt),
     index('cook_logs_variant_idx').on(t.variantId),
-    check('cook_logs_rating_ck', sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+    uniqueIndex('cook_logs_plan_variant_uq').on(t.planId, t.variantId),
+    check('cook_logs_rating_ck', sql`${t.rating} is null or (${t.rating} between 1 and 5 and ${t.rating} * 4 = floor(${t.rating} * 4))`),
+  ],
+);
+
+export const PRODUCT_VERDICTS = ['good', 'okay', 'avoid'] as const;
+
+/**
+ * The store products a cook used for a dish's ingredients when they cooked it, and how each worked in that dish:
+ * well, okay, or one to avoid in it.
+ */
+export const cookLogProducts = pgTable(
+  'cook_log_products',
+  {
+    cookLogId: integer('cook_log_id')
+      .notNull()
+      .references(() => cookLogs.id, { onDelete: 'cascade' }),
+    ingredientId: integer('ingredient_id')
+      .notNull()
+      .references(() => ingredients.id, { onDelete: 'cascade' }),
+    ean: text('ean').notNull(),
+    label: text('label').notNull(),
+    verdict: text('verdict', { enum: PRODUCT_VERDICTS }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cookLogId, t.ingredientId] }),
+    index('cook_log_products_ingredient_idx').on(t.ingredientId),
+    check('cook_log_products_verdict_ck', sql`${t.verdict} is null or ${t.verdict} in ('good', 'okay', 'avoid')`),
   ],
 );
 
@@ -431,6 +462,8 @@ export const cookingPlanDishes = pgTable(
       .references(() => dishes.id, { onDelete: 'cascade' }),
     portions: integer('portions').notNull(),
     position: integer('position').notNull(),
+    /** The version to cook; null for the dish's main one (also when the chosen one is deleted). */
+    variantId: integer('variant_id').references(() => variants.id, { onDelete: 'set null' }),
   },
   (t) => [
     primaryKey({ columns: [t.planId, t.dishId] }),

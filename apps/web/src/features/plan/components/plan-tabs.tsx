@@ -18,7 +18,7 @@ export function PlanTabs({ tab, onChange }: Props) {
             onChange(planTab);
           }}
         >
-          {t(planTab === 'timeline' ? 'plan.timeline' : 'plan.shopping')}
+          {t(`plan.${planTab}`)}
         </button>
       ))}
     </div>

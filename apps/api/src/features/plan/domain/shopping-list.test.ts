@@ -38,6 +38,23 @@ describe('toShoppingList', () => {
     );
     expect(itemsToBuy(list).map((entry) => entry.name)).toEqual(['Flour', 'Salt']);
   });
+
+  it('warns of products the cook said to avoid in a dish of the plan, and only those', () => {
+    const avoided = new Map([
+      [
+        2,
+        new Map([
+          ['123', { label: 'Cheap flour', dishIds: [10, 99] }],
+          ['456', { label: 'Other flour', dishIds: [99] }],
+        ]),
+      ],
+    ]);
+
+    const list = toShoppingList(b.graph, needs, new Map(), avoided);
+
+    expect(list.find((entry) => entry.name === 'Flour')?.avoid).toEqual([{ ean: '123', label: 'Cheap flour', dishNames: ['Bread'] }]);
+    expect(list.find((entry) => entry.name === 'Basil')?.avoid).toEqual([]);
+  });
 });
 
 describe('defaultPlanName', () => {

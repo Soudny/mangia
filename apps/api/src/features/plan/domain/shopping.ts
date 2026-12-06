@@ -5,6 +5,8 @@ export type PricedItem = {
   ingredientId: number;
   name: string;
   products: readonly { ean: string; label: string }[];
+  /** Products to avoid in some of the plan's dishes that use the item, and in which. */
+  avoid?: readonly { ean: string; dishNames: readonly string[] }[];
 };
 
 export type PriceTable = ReadonlyMap<string, ReadonlyMap<string, number>>;
@@ -54,19 +56,37 @@ function cheapestChain(ean: string, combo: readonly string[], priceAt: PriceAt):
   return best;
 }
 
+const avoidedFor = (item: PricedItem, ean: string): readonly string[] =>
+  item.avoid?.find((product) => product.ean === ean)?.dishNames ?? [];
+
+/** Why an alternative is bought instead of the preferred product, if it is. */
+function swapOf(item: PricedItem, bought: { label: string }): Pick<PlanItem, 'preferredLabel' | 'swapReason'> {
+  const [preferred] = item.products;
+  if (!preferred || bought === preferred) return { preferredLabel: null, swapReason: null };
+  return { preferredLabel: preferred.label, swapReason: avoidedFor(item, preferred.ean).length > 0 ? 'avoided' : 'notSold' };
+}
+
 /**
  * Where to buy an item at these stores: its preferred product where it is cheapest among them, or, when none of
- * them has it, the first alternative one of them has, noting the preferred product it stands in for.
+ * them has it, the first alternative one of them has, noting the preferred product it stands in for. Products the
+ * cook said to avoid in the plan's dishes come last, bought only when nothing else is at hand, and say so.
  */
 function buyAt(item: PricedItem, combo: readonly string[], priceAt: PriceAt): { chain: string; planItem: PlanItem } | null {
-  const [preferred] = item.products;
-  for (const product of item.products) {
+  const isAvoided = (product: { ean: string }) => avoidedFor(item, product.ean).length > 0;
+  const ordered = [...item.products.filter((product) => !isAvoided(product)), ...item.products.filter(isAvoided)];
+  for (const product of ordered) {
     const cheapest = cheapestChain(product.ean, combo, priceAt);
     if (!cheapest) continue;
-    const preferredLabel = product === preferred ? null : (preferred?.label ?? null);
     return {
       chain: cheapest.chain,
-      planItem: { ingredientId: item.ingredientId, name: item.name, cents: cheapest.cents, productLabel: product.label, preferredLabel },
+      planItem: {
+        ingredientId: item.ingredientId,
+        name: item.name,
+        cents: cheapest.cents,
+        productLabel: product.label,
+        ...swapOf(item, product),
+        avoidFor: [...avoidedFor(item, product.ean)],
+      },
     };
   }
   return null;

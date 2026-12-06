@@ -47,16 +47,20 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   shows which of your stores have each one. When a cooking plan's stores
   don't have the preferred product, the shopping plan buys the first
   alternative they do have and says so.
-- **Lab** (from a dish's Lab button): log cooks, run matchups between two cooks, and see win/loss/draw
-  records per choice option.
+- **Lab** (from a dish's Lab button): every review of the dish from its
+  cooking plans, newest first (version, quarter-star rating, notes, products
+  used), and the latest word on each store product used per ingredient:
+  works well, okay or avoid.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
   mobile-first guest menu, and an orders inbox.
 - **Photos**: a photo per dish and per step, uploaded from a phone or taken
   from the recipe page or video a dish is read from. They show on the dish,
   in the cookbook and on guest menus.
 - **Let's cook**: dishes by course, with or without a menu, and a menu
-  suggester. Pick dishes and portions to make a cooking plan.
-- **Cooking plans**: everything between picking dishes and the meal, in two
+  suggester. Pick dishes, portions and, for a dish with variations, which
+  version to cook (its main one unless you pick another) to make a cooking
+  plan.
+- **Cooking plans**: everything between picking dishes and the meal, in three
   tabs. The list shows a row per plan, newest first: its dishes, servings, how
   many days it takes and how much is ticked off, with archive and delete.
   Archived plans are kept out of the list until you show them.
@@ -69,7 +73,13 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   - **Shopping**: amounts scaled to the portions, staples ticked as at home
     (untick what ran out), everything else to buy (tick what you have),
     product options per item, and prices compared live across the plan's
-    stores.
+    stores. A product you said to avoid in one of the plan's dishes is
+    flagged on the item, and the shopping plan buys an alternative instead
+    (saying why), or warns when nothing else is sold there.
+  - **Review**: each dish on its own, as the version cooked: a rating from 1
+    to 5 stars in quarters, notes, and for each ingredient the store product
+    actually used (a linked one or any found by search) and whether it works
+    well in this dish, is okay, or should be avoided.
 - Croatian and English UI.
 
 One Node 22 process serves the NestJS API under `/api` and the built React

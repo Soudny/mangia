@@ -44,6 +44,7 @@ export const planKeys = {
   cookingPlan: (id: number) => [...planKeys.cookingPlans(), id] as const,
   storePlans: (id: number, query: GetStorePlansQuery) => [...planKeys.cookingPlan(id), 'store-plans', query] as const,
   itemOptions: (id: number, ingredientId: number) => [...planKeys.cookingPlan(id), 'item', ingredientId] as const,
+  reviews: (id: number) => [...planKeys.cookingPlan(id), 'reviews'] as const,
 };
 
 export const priceKeys = {

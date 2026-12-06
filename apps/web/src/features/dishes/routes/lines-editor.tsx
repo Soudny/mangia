@@ -1,5 +1,4 @@
 import { useT } from '@/shared/i18n/use-i18n';
-import type { ChoiceRecords } from '@mangia/contracts/lab';
 import { AddLineButtons } from '../components/add-line-buttons';
 import { emptyItem, emptySlot, type DraftLine } from '../model/draft-lines';
 import { moveAt, removeAt, replaceAt } from '../model/list-edits';
@@ -9,10 +8,9 @@ type Props = {
   lines: DraftLine[];
   onChange: (lines: DraftLine[]) => void;
   excludeComponentId?: number;
-  records?: ChoiceRecords[];
 };
 
-export function LinesEditor({ lines, onChange, excludeComponentId, records }: Props) {
+export function LinesEditor({ lines, onChange, excludeComponentId }: Props) {
   const t = useT();
   return (
     <div className="space-y-2">
@@ -24,7 +22,6 @@ export function LinesEditor({ lines, onChange, excludeComponentId, records }: Pr
           isFirst={index === 0}
           isLast={index === lines.length - 1}
           excludeComponentId={excludeComponentId}
-          records={records}
           onChange={(next) => {
             onChange(replaceAt(lines, index, next));
           }}

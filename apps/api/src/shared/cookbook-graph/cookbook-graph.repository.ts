@@ -99,6 +99,7 @@ export class CookbookGraphRepository {
       .select({
         id: variants.id,
         dishId: variants.dishId,
+        name: variants.name,
         servings: variants.servings,
         instructions: variants.instructions,
         makeAheadMinutes: variants.makeAheadMinutes,

@@ -12,6 +12,7 @@ import { usePlanStores } from '../hooks/use-plan-stores';
 import { usePlanTab } from '../hooks/use-plan-tab';
 import { problemText } from '../model/problem-text';
 import { toBuyCount } from '../model/shopping-list';
+import { PlanReviewsPanel } from './plan-reviews-panel';
 import { PlanTimelinePanel } from './plan-timeline-panel';
 import { ShoppingList } from './shopping-list';
 import { StoreComparison } from './store-comparison';
@@ -51,7 +52,9 @@ export function CookingPlanView({ plan }: Props) {
             setTab('shopping');
           }}
         />
-      ) : (
+      ) : null}
+      {tab === 'review' ? <PlanReviewsPanel planId={plan.id} /> : null}
+      {tab === 'shopping' ? (
         <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
           <div className="min-w-0">
             {plan.items.length === 0 ? <EmptyState>{t('shop.noItems')}</EmptyState> : <ShoppingList planId={plan.id} items={plan.items} />}
@@ -61,7 +64,7 @@ export function CookingPlanView({ plan }: Props) {
             <StoreComparison planId={plan.id} toBuyCount={toBuyCount(plan.items)} />
           </aside>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -127,6 +127,13 @@
       "when": 1796506755640,
       "tag": "0017_cooking_plan_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796540176828,
+      "tag": "0018_plan_reviews",
+      "breakpoints": true
     }
   ]
 }

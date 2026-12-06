@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { DishSuggestion } from '@mangia/contracts/plan';
-import { picksFor, togglePick, withPortions, type DishPick } from '../model/dish-picks';
+import { picksFor, togglePick, withPortions, withVersion, type DishPick } from '../model/dish-picks';
 
 /** The dishes the cook picked to cook, each with how many portions. */
 export function useDishPicks(dishes: readonly DishSuggestion[]) {
@@ -14,6 +14,9 @@ export function useDishPicks(dishes: readonly DishSuggestion[]) {
     },
     setPortions: (id: number, portions: number) => {
       setPicks((current) => withPortions(current, id, portions));
+    },
+    setVersion: (id: number, versionId: number | null) => {
+      setPicks((current) => withVersion(current, id, versionId));
     },
     replace: (ids: number[]) => {
       setPicks((current) => picksFor(ids, current, servingsOf));

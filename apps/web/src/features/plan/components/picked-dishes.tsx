@@ -1,10 +1,12 @@
 import { useT } from '@/shared/i18n/use-i18n';
-import type { DishPick } from '../model/dish-picks';
+import type { DishPick, DishVersion } from '../model/dish-picks';
 import { PickedDishRow } from './picked-dish-row';
 
 type Props = {
   picks: readonly DishPick[];
   nameOf: (dishId: number) => string;
+  versionsOf: (dishId: number) => DishVersion[];
+  onVersionChange: (dishId: number, versionId: number | null) => void;
   isCreating: boolean;
   onPortionsChange: (dishId: number, portions: number) => void;
   onRemove: (dishId: number) => void;
@@ -12,7 +14,17 @@ type Props = {
   onPlan: () => void;
 };
 
-export function PickedDishes({ picks, nameOf, isCreating, onPortionsChange, onRemove, onClear, onPlan }: Props) {
+export function PickedDishes({
+  picks,
+  nameOf,
+  versionsOf,
+  onVersionChange,
+  isCreating,
+  onPortionsChange,
+  onRemove,
+  onClear,
+  onPlan,
+}: Props) {
   const t = useT();
   return (
     <section className="card space-y-3 p-4">
@@ -34,6 +46,11 @@ export function PickedDishes({ picks, nameOf, isCreating, onPortionsChange, onRe
                 key={pick.dishId}
                 name={nameOf(pick.dishId)}
                 portions={pick.portions}
+                versions={versionsOf(pick.dishId)}
+                versionId={pick.versionId}
+                onVersionChange={(versionId) => {
+                  onVersionChange(pick.dishId, versionId);
+                }}
                 onPortionsChange={(portions) => {
                   onPortionsChange(pick.dishId, portions);
                 }}

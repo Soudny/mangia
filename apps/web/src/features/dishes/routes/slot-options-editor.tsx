@@ -1,5 +1,4 @@
 import { useT } from '@/shared/i18n/use-i18n';
-import type { ChoiceRecords } from '@mangia/contracts/lab';
 import { emptyOption, type DraftOption, type DraftSlotLine } from '../model/draft-lines';
 import { removeAt, replaceAt } from '../model/list-edits';
 import { SlotOptionRow } from './slot-option-row';
@@ -8,10 +7,9 @@ type Props = {
   line: DraftSlotLine;
   onChange: (options: DraftOption[]) => void;
   excludeComponentId: number | undefined;
-  records: ChoiceRecords[] | undefined;
 };
 
-export function SlotOptionsEditor({ line, onChange, excludeComponentId, records }: Props) {
+export function SlotOptionsEditor({ line, onChange, excludeComponentId }: Props) {
   const t = useT();
   const { options } = line;
   return (
@@ -20,8 +18,6 @@ export function SlotOptionsEditor({ line, onChange, excludeComponentId, records 
         <SlotOptionRow
           key={option.key}
           option={option}
-          slotName={line.slotName}
-          records={records}
           excludeComponentId={excludeComponentId}
           canRemove={options.length > 1}
           onChange={(next) => {

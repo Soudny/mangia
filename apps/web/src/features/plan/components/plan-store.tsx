@@ -5,7 +5,10 @@ import type { StorePlan } from '@mangia/contracts/plan';
 
 type Props = { store: StorePlan['stores'][number] };
 
-/** What to buy at one store; an alternative bought because the store lacks the preferred product says so. */
+/**
+ * What to buy at one store. An alternative bought instead of the preferred product says why: the store lacks it, or
+ * the cook said to avoid it in a dish of the plan; a product to avoid bought for want of another warns of it.
+ */
 export function PlanStore({ store }: Props) {
   const t = useT();
   return (
@@ -26,8 +29,11 @@ export function PlanStore({ store }: Props) {
             {item.preferredLabel ? (
               <p className="text-xs text-muted">
                 <span className="font-semibold text-ink">{item.productLabel}</span> ·{' '}
-                {t('shop.alternativeFor', { preferred: item.preferredLabel })}
+                {t(item.swapReason === 'avoided' ? 'shop.avoidedSwap' : 'shop.alternativeFor', { preferred: item.preferredLabel })}
               </p>
+            ) : null}
+            {item.avoidFor.length > 0 ? (
+              <p className="text-xs text-danger">⚠ {t('shop.boughtAvoided', { dishes: item.avoidFor.join(', ') })}</p>
             ) : null}
           </li>
         ))}

@@ -23,6 +23,7 @@ export type GraphLine =
 export type GraphVersion = {
   id: number;
   dishId: number;
+  name?: string;
   servings?: number | null;
   /** Its method as written, waits (`[wait 12h]`) included. */
   instructions?: string;
@@ -69,4 +70,18 @@ export function toRef(row: { ingredientId: number | null; componentDishId: numbe
   if (row.ingredientId !== null) return { type: 'ingredient', id: row.ingredientId };
   if (row.componentDishId === null) throw new Error('A recipe line must point at an ingredient or a component');
   return { type: 'component', id: row.componentDishId };
+}
+
+/**
+ * The cookbook as a cooking plan sees it: each dish in `chosen` cooked as the version picked for it (the dish's own,
+ * else ignored) instead of its main one, so everything worked out from main versions uses the picked ones.
+ */
+export function withChosenVersions(graph: CookbookGraph, chosen: ReadonlyMap<number, number>): CookbookGraph {
+  if (chosen.size === 0) return graph;
+  const dishes = new Map(graph.dishes);
+  for (const [dishId, versionId] of chosen) {
+    const dish = dishes.get(dishId);
+    if (dish?.versionIds.includes(versionId)) dishes.set(dishId, { ...dish, mainVersionId: versionId });
+  }
+  return { ...graph, dishes };
 }

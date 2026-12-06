@@ -1,5 +1,4 @@
 import { useT } from '@/shared/i18n/use-i18n';
-import type { ChoiceRecords } from '@mangia/contracts/lab';
 import { LineControls } from '../components/line-controls';
 import { LineExtrasFields } from '../components/line-extras-fields';
 import type { DraftLine } from '../model/draft-lines';
@@ -12,13 +11,12 @@ type Props = {
   isFirst: boolean;
   isLast: boolean;
   excludeComponentId: number | undefined;
-  records: ChoiceRecords[] | undefined;
   onChange: (line: DraftLine) => void;
   onMove: (by: number) => void;
   onRemove: () => void;
 };
 
-export function LineEditor({ line, isFirst, isLast, excludeComponentId, records, onChange, onMove, onRemove }: Props) {
+export function LineEditor({ line, isFirst, isLast, excludeComponentId, onChange, onMove, onRemove }: Props) {
   const t = useT();
   return (
     <div className={`rounded-md border p-3 ${line.kind === 'slot' ? 'border-basil/40 bg-basil-soft/40' : 'border-line bg-surface'}`}>
@@ -67,7 +65,6 @@ export function LineEditor({ line, isFirst, isLast, excludeComponentId, records,
             onChange({ ...line, options });
           }}
           excludeComponentId={excludeComponentId}
-          records={records}
         />
       ) : null}
     </div>

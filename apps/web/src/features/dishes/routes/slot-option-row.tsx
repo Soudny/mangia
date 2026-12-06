@@ -1,22 +1,17 @@
 import { useT } from '@/shared/i18n/use-i18n';
-import { findRecord } from '@/shared/records/find-record';
-import { RecordBadge } from '@/shared/records/record-badge';
-import type { ChoiceRecords } from '@mangia/contracts/lab';
 import { TierSelect } from '../components/tier-select';
 import type { DraftOption } from '../model/draft-lines';
 import { RefPicker } from './ref-picker';
 
 type Props = {
   option: DraftOption;
-  slotName: string;
-  records: ChoiceRecords[] | undefined;
   excludeComponentId: number | undefined;
   canRemove: boolean;
   onChange: (option: DraftOption) => void;
   onRemove: () => void;
 };
 
-export function SlotOptionRow({ option, slotName, records, excludeComponentId, canRemove, onChange, onRemove }: Props) {
+export function SlotOptionRow({ option, excludeComponentId, canRemove, onChange, onRemove }: Props) {
   const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -33,7 +28,6 @@ export function SlotOptionRow({ option, slotName, records, excludeComponentId, c
           onChange({ ...option, tier });
         }}
       />
-      <RecordBadge record={findRecord(records, slotName, option.ref)} />
       <input
         className="input w-full sm:w-40"
         placeholder={t('versions.note')}

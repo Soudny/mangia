@@ -143,7 +143,15 @@ describe('planShopping', () => {
       });
 
       expect(plans[0]!.stores[0]!.items).toEqual([
-        { ingredientId: 3, name: 'Cheese', cents: 500, productLabel: 'Product GOUDA', preferredLabel: null },
+        {
+          ingredientId: 3,
+          name: 'Cheese',
+          cents: 500,
+          productLabel: 'Product GOUDA',
+          preferredLabel: null,
+          swapReason: null,
+          avoidFor: [],
+        },
       ]);
     });
 
@@ -157,7 +165,12 @@ describe('planShopping', () => {
 
       const atLidl = plans.find((plan) => plan.chains.join(',') === 'lidl');
       expect(atLidl?.uncovered).toEqual([]);
-      expect(atLidl?.stores[0]!.items[0]).toMatchObject({ productLabel: 'Product EDAM', preferredLabel: 'Product GOUDA', cents: 300 });
+      expect(atLidl?.stores[0]!.items[0]).toMatchObject({
+        productLabel: 'Product EDAM',
+        preferredLabel: 'Product GOUDA',
+        swapReason: 'notSold',
+        cents: 300,
+      });
     });
 
     it('takes alternatives in the cook’s order', () => {
@@ -169,6 +182,35 @@ describe('planShopping', () => {
       });
 
       expect(plans[0]!.stores[0]!.items[0]).toMatchObject({ productLabel: 'Product EDAM', preferredLabel: 'Product GOUDA' });
+    });
+
+    it('passes over a product to avoid in a dish of the plan, and says why', () => {
+      const avoid = [{ ean: 'GOUDA', dishNames: ['Lasagne'] }];
+      const { plans } = planShopping([{ ...cheese, avoid }], {
+        prices: prices({ GOUDA: { konzum: 300 }, EDAM: { konzum: 500 } }),
+        chains: ['konzum'],
+        maxStores: 1,
+        visitCostCents: 0,
+      });
+
+      expect(plans[0]!.stores[0]!.items[0]).toMatchObject({
+        productLabel: 'Product EDAM',
+        preferredLabel: 'Product GOUDA',
+        swapReason: 'avoided',
+        avoidFor: [],
+      });
+    });
+
+    it('buys a product to avoid when nothing else is at hand, and warns of it', () => {
+      const avoid = [{ ean: 'GOUDA', dishNames: ['Lasagne'] }];
+      const { plans } = planShopping([{ ...cheese, avoid }], {
+        prices: prices({ GOUDA: { konzum: 300 } }),
+        chains: ['konzum'],
+        maxStores: 1,
+        visitCostCents: 0,
+      });
+
+      expect(plans[0]!.stores[0]!.items[0]).toMatchObject({ productLabel: 'Product GOUDA', swapReason: null, avoidFor: ['Lasagne'] });
     });
   });
 });

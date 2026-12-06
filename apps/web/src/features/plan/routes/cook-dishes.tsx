@@ -19,6 +19,7 @@ export function CookDishes({ dishes, menuId }: Props) {
   const filters = courseFilters(dishes);
   const shownFilter = filters.includes(filter) ? filter : 'all';
   const nameOf = (id: number) => dishes.find((dish) => dish.id === id)?.name ?? '…';
+  const versionsOf = (id: number) => dishes.find((dish) => dish.id === id)?.versions ?? [];
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -33,7 +34,7 @@ export function CookDishes({ dishes, menuId }: Props) {
         )}
       </div>
       <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-        <PickedDishesPanel selection={selection} nameOf={nameOf} />
+        <PickedDishesPanel selection={selection} nameOf={nameOf} versionsOf={versionsOf} />
         <MenuSuggester menuId={menuId} onSelect={selection.replace} />
       </aside>
     </div>

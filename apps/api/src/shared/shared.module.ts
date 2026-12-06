@@ -14,6 +14,7 @@ import { IngredientNames } from './ingredient-names/ingredient-names.js';
 import { IngredientTranslator } from './ingredient-names/ingredient-translator.js';
 import { CookbookOwnership } from './ownership/cookbook-ownership.js';
 import { PreferredChainsRepository } from './price-source/preferred-chains.repository.js';
+import { ProductVerdictsRepository } from './product-verdicts/product-verdicts.repository.js';
 
 const imageStore = (config: AppConfig): ImageStore => {
   const bucket = config.imageBucket;
@@ -26,6 +27,7 @@ const providers = [
   CookbookGraphRepository,
   CookbookOwnership,
   PreferredChainsRepository,
+  ProductVerdictsRepository,
   ImagesRepository,
   ImageSaver,
   ImageSweeper,

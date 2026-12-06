@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { IdParams } from '@mangia/contracts/common';
+import { PlanDishParams, SaveDishReviewCommand } from '@mangia/contracts/lab';
 import {
   CreateCookingPlanCommand,
   GetStorePlansQuery,
@@ -16,11 +17,13 @@ import { UserId } from '../../shared/http/current-user.decorator.js';
 import { parse } from '../../shared/http/zod-validation.pipe.js';
 import { CreateCookingPlan } from './commands/create-cooking-plan/create-cooking-plan.handler.js';
 import { DeleteCookingPlan } from './commands/delete-cooking-plan/delete-cooking-plan.handler.js';
+import { SaveDishReview } from './commands/save-dish-review/save-dish-review.handler.js';
 import { SetItemAtHome } from './commands/set-item-at-home/set-item-at-home.handler.js';
 import { SetTaskDone } from './commands/set-task-done/set-task-done.handler.js';
 import { UpdateCookingPlan } from './commands/update-cooking-plan/update-cooking-plan.handler.js';
 import { GetCookingPlan } from './queries/get-cooking-plan/get-cooking-plan.handler.js';
 import { GetItemOptions } from './queries/get-item-options/get-item-options.handler.js';
+import { GetPlanReviews } from './queries/get-plan-reviews/get-plan-reviews.handler.js';
 import { GetStorePlans } from './queries/get-store-plans/get-store-plans.handler.js';
 import { GetSuggestions } from './queries/get-suggestions/get-suggestions.handler.js';
 import { ListCookingPlans } from './queries/list-cooking-plans/list-cooking-plans.handler.js';
@@ -107,5 +110,20 @@ export class PlanController {
     @Query(parse(GetStorePlansQuery)) query: GetStorePlansQuery,
   ) {
     return this.queryBus.execute(new GetStorePlans(userId, id, query));
+  }
+
+  @Get('cooking-plans/:id/reviews')
+  reviews(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams) {
+    return this.queryBus.execute(new GetPlanReviews(userId, id));
+  }
+
+  @Put('cooking-plans/:id/reviews/:dishId')
+  @HttpCode(204)
+  saveReview(
+    @UserId() userId: string,
+    @Param(parse(PlanDishParams)) { id, dishId }: PlanDishParams,
+    @Body(parse(SaveDishReviewCommand)) body: SaveDishReviewCommand,
+  ) {
+    return this.commandBus.execute(new SaveDishReview(userId, id, dishId, body));
   }
 }

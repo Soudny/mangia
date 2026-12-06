@@ -38,6 +38,13 @@ export function ShoppingItemRow({ item, isOpen, onToggleAtHome, onOpen, children
               {alternatives.length > 0 ? ` · ${t('ingredients.alternativesCount', { count: alternatives.length })}` : ''}
             </span>
           ) : null}
+          {item.hasAtHome
+            ? null
+            : item.avoid.map((product) => (
+                <span key={product.ean} className="block text-xs text-danger">
+                  ⚠ {t('shop.avoidIn', { product: product.label, dishes: product.dishNames.join(', ') })}
+                </span>
+              ))}
         </button>
         <button type="button" className="shrink-0 text-sm text-basil hover:underline" onClick={onOpen}>
           {isOpen ? t('common.close') : t('shop.options')}

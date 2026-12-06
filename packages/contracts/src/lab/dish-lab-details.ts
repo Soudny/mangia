@@ -1,26 +1,21 @@
 import { z } from 'zod';
-import { Id } from '../common/index.js';
-import { NamedRef } from '../cookbook/index.js';
-import { CookLogDetails } from './cook-log.js';
-import { MatchupDetails } from './matchup.js';
+import { Id, IsoDate } from '../common/index.js';
+import { DishReview, JudgedProduct } from './review.js';
 
-export const OptionRecord = z.object({
-  ref: NamedRef,
-  wins: z.number().int(),
-  losses: z.number().int(),
-  draws: z.number().int(),
+/** How the products used for one ingredient worked in the dish: the latest word on each. */
+export const IngredientVerdicts = z.object({
+  ingredientId: Id,
+  ingredientName: z.string(),
+  products: z.array(JudgedProduct.extend({ cookedAt: IsoDate })),
 });
-export type OptionRecord = z.infer<typeof OptionRecord>;
+export type IngredientVerdicts = z.infer<typeof IngredientVerdicts>;
 
-export const ChoiceRecords = z.object({ slotName: z.string(), options: z.array(OptionRecord) });
-export type ChoiceRecords = z.infer<typeof ChoiceRecords>;
-
+/** A dish's lab: every time it was cooked and reviewed, newest first, and how store products worked in it. */
 export const DishLabDetails = z.object({
   dishId: Id,
   dishName: z.string(),
-  cookLogs: z.array(CookLogDetails),
-  matchups: z.array(MatchupDetails),
-  records: z.array(ChoiceRecords),
+  reviews: z.array(DishReview),
+  verdicts: z.array(IngredientVerdicts),
 });
 export type DishLabDetails = z.infer<typeof DishLabDetails>;
 

@@ -22,6 +22,8 @@ const dish = (name: string, portions: number) => ({
   name,
   course: null,
   portions,
+  versionId: null,
+  versionName: null,
   servings: 4,
   leadMinutes: 0,
   aheadComponents: [],

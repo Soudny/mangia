@@ -33,6 +33,7 @@ export class CreateCookingPlanHandler implements ICommandHandler<CreateCookingPl
       ),
       this.chains.forUser(userId),
     ]);
+    await this.plans.checkVersions(input.dishes);
     const name = input.name ?? defaultPlanName(input.dishes.map((dish) => names.get(dish.dishId) ?? ''));
     return this.db.transaction(async (tx) => {
       const id = await this.plans.insert(tx, { userId, name, chains: preferred.effective });

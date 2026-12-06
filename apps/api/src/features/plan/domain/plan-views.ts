@@ -31,7 +31,18 @@ export const toDishSuggestion = (graph: CookbookGraph, { id, name, resolution }:
   choices: resolution.choices.map((choice) => choiceView(graph, choice)),
   problem: resolution.problem,
   leadMinutes: dishLead(graph, id),
+  versions: versionChoices(graph, id),
 });
+
+const versionChoices = (graph: CookbookGraph, dishId: number): DishSuggestion['versions'] => {
+  const dish = graph.dishes.get(dishId);
+  if (!dish) return [];
+  return dish.versionIds.map((versionId) => ({
+    id: versionId,
+    name: graph.versions.get(versionId)?.name ?? '',
+    isMain: versionId === dish.mainVersionId,
+  }));
+};
 
 export const toMenuSuggestion = (graph: CookbookGraph, { picks, toBuy }: MenuPicks): MenuSuggestion => ({
   picks: picks.map((pick) => ({

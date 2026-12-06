@@ -2,11 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { PlannedDishInput, UpdateCookingPlanCommand } from '@mangia/contracts/plan';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
-import { cookingPlanAtHome, cookingPlanDishes, cookingPlans, cookingPlanTasksDone, dishes } from '../../shared/db/schema.js';
+import { cookingPlanAtHome, cookingPlanDishes, cookingPlans, cookingPlanTasksDone, dishes, variants } from '../../shared/db/schema.js';
 import { NotFoundError, ValidationError } from '../../shared/errors/app-error.js';
 
 export type NewCookingPlan = { userId: string; name: string; chains: readonly string[] };
 export type CookingPlanRow = { id: number; name: string; chains: string[]; createdAt: Date; archivedAt: Date | null };
+
+export type PlanDishRow = { planId: number; dishId: number; name: string; portions: number; versionId: number | null };
 
 const planColumns = {
   id: cookingPlans.id,
@@ -47,6 +49,24 @@ export class CookingPlansRepository {
     return new Map(rows.map((row) => [row.id, row.name]));
   }
 
+  /** Refuses a picked version that is not one of its own dish's. */
+  async checkVersions(planned: readonly PlannedDishInput[]): Promise<void> {
+    const picked = planned.flatMap(({ dishId, versionId }) => (versionId === null ? [] : [{ dishId, versionId }]));
+    if (picked.length === 0) return;
+    const rows = await this.db
+      .select({ id: variants.id, dishId: variants.dishId })
+      .from(variants)
+      .where(
+        inArray(
+          variants.id,
+          picked.map((dish) => dish.versionId),
+        ),
+      );
+    const dishOf = new Map(rows.map((row) => [row.id, row.dishId]));
+    if (picked.some((dish) => dishOf.get(dish.versionId) !== dish.dishId))
+      throw new ValidationError('unknown_reference', 'Unknown version');
+  }
+
   async insert(executor: DbExecutor, plan: NewCookingPlan): Promise<number> {
     const [row] = await executor
       .insert(cookingPlans)
@@ -59,10 +79,10 @@ export class CookingPlansRepository {
   async insertDishes(executor: DbExecutor, planId: number, planned: readonly PlannedDishInput[]): Promise<void> {
     await executor
       .insert(cookingPlanDishes)
-      .values(planned.map(({ dishId, portions }, position) => ({ planId, dishId, portions, position })));
+      .values(planned.map(({ dishId, portions, versionId }, position) => ({ planId, dishId, portions, position, variantId: versionId })));
   }
 
-  dishes(planIds: readonly number[]): Promise<{ planId: number; dishId: number; name: string; portions: number }[]> {
+  dishes(planIds: readonly number[]): Promise<PlanDishRow[]> {
     if (planIds.length === 0) return Promise.resolve([]);
     return this.db
       .select({
@@ -70,6 +90,7 @@ export class CookingPlansRepository {
         dishId: cookingPlanDishes.dishId,
         name: dishes.name,
         portions: cookingPlanDishes.portions,
+        versionId: cookingPlanDishes.variantId,
       })
       .from(cookingPlanDishes)
       .innerJoin(dishes, eq(dishes.id, cookingPlanDishes.dishId))
