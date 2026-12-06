@@ -402,7 +402,7 @@ export const en = {
   lab: {
     title: 'Lab',
     dishLab: '{name}: lab',
-    intro: 'How it went each time you cooked it in a cooking plan, and which store products work in it.',
+    intro: 'Each version you cooked in a cooking plan: its rating, how the store products used in it worked, and every review.',
     rating: 'Rating',
     noRating: 'No rating',
     rate: 'Rate it',
@@ -413,10 +413,8 @@ export const en = {
     noReviews: 'No reviews yet. Cook this dish in a cooking plan, then review it on the plan’s Review tab.',
     fromPlan: 'From {plan}',
     deleteReview: 'Delete review',
-    productsUsed: 'Products used',
-    products: 'How products worked',
-    productsHelp: 'The latest word on each store product you used, per ingredient.',
-    noProducts: 'No products judged yet.',
+    reviewCount: 'Reviews: {count} · rated: {rated}',
+    ingredientRatings: 'Ingredient ratings',
     verdict: {
       good: 'Works well',
       okay: 'Okay',

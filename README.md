@@ -47,11 +47,13 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   shows which of your stores have each one. When a cooking plan's stores
   don't have the preferred product, the shopping plan buys the first
   alternative they do have and says so.
-- **Lab** (from a dish's Lab button): every review of the dish from its
-  cooking plans, newest first (version, quarter-star rating, notes, products
-  used), and the latest word on each store product used per ingredient:
-  works well, okay or avoid. The recipe marks each ingredient whose products
-  were judged; hovering or tapping the mark lists them.
+- **Lab** (from a dish's Lab button): the dish's reviews from its cooking
+  plans, grouped by version, the most recently cooked first. Each version
+  shows its average rating (to the quarter star), the latest word on each
+  store product used in it per ingredient (works well, okay or avoid), and
+  every review with its date, plan, rating and notes. The recipe marks each
+  ingredient whose products were judged; hovering or tapping the mark lists
+  them.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
   mobile-first guest menu, and an orders inbox.
 - **Photos**: a photo per dish and per step, uploaded from a phone or taken

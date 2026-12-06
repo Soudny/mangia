@@ -404,7 +404,7 @@ export const hr: Messages = {
   lab: {
     title: 'Laboratorij',
     dishLab: '{name}: laboratorij',
-    intro: 'Kako je prošlo svaki put kad si ga kuhao u planu kuhanja i koji proizvodi iz trgovine mu odgovaraju.',
+    intro: 'Svaka verzija koju si kuhao u planu kuhanja: njezina ocjena, kako su prošli korišteni proizvodi iz trgovine i sve recenzije.',
     rating: 'Ocjena',
     noRating: 'Bez ocjene',
     rate: 'Ocijeni',
@@ -415,10 +415,8 @@ export const hr: Messages = {
     noReviews: 'Još nema recenzija. Skuhaj ovo jelo u planu kuhanja, pa ga ocijeni na kartici Recenzija.',
     fromPlan: 'Iz plana {plan}',
     deleteReview: 'Obriši recenziju',
-    productsUsed: 'Korišteni proizvodi',
-    products: 'Kako su proizvodi prošli',
-    productsHelp: 'Zadnja ocjena svakog korištenog proizvoda iz trgovine, po sastojku.',
-    noProducts: 'Još nijedan proizvod nije ocijenjen.',
+    reviewCount: 'Recenzija: {count} · ocijenjenih: {rated}',
+    ingredientRatings: 'Ocjene sastojaka',
     verdict: {
       good: 'Odlično',
       okay: 'U redu',

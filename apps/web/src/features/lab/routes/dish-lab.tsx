@@ -1,31 +1,29 @@
 import { useT } from '@/shared/i18n/use-i18n';
+import { EmptyState } from '@/shared/ui/empty-state';
 import type { DishLabDetails } from '@mangia/contracts/lab';
 import { DishLabHeader } from '../components/dish-lab-header';
-import { ProductVerdicts } from '../components/product-verdicts';
-import { ReviewList } from './review-list';
+import { versionGroups } from '../model/version-groups';
+import { VersionReviews } from './version-reviews';
 
 type Props = { lab: DishLabDetails };
 
-/** A dish's lab: how it went each time it was cooked in a plan, and which store products work in it. */
+/** A dish's lab: each version it was cooked as, with its ratings, ingredient ratings and reviews. */
 export function DishLab({ lab }: Props) {
   const t = useT();
+  const groups = versionGroups(lab.reviews);
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-3xl">
       <DishLabHeader dishId={lab.dishId} dishName={lab.dishName} />
       <p className="-mt-3 mb-6 text-sm text-muted">{t('lab.intro')}</p>
-      <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-        <section>
-          <h2 className="mb-3 font-semibold">{t('lab.reviews')}</h2>
-          <ReviewList dishId={lab.dishId} reviews={lab.reviews} />
-        </section>
-        <aside>
-          <h2 className="mb-1 font-semibold">{t('lab.products')}</h2>
-          <p className="mb-3 text-xs text-muted">{t('lab.productsHelp')}</p>
-          <div className="card p-4">
-            <ProductVerdicts verdicts={lab.verdicts} />
-          </div>
-        </aside>
-      </div>
+      {groups.length === 0 ? (
+        <EmptyState>{t('lab.noReviews')}</EmptyState>
+      ) : (
+        <div className="space-y-6">
+          {groups.map((group) => (
+            <VersionReviews key={group.versionId} dishId={lab.dishId} group={group} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
