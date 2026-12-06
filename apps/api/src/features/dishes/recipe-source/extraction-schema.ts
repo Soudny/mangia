@@ -1,10 +1,11 @@
 import { z } from 'zod';
-import { COURSES, RECIPE_UNITS } from '@mangia/contracts/cookbook';
+import { COURSES } from '@mangia/contracts/cookbook';
+import { IMPORT_UNITS } from '../domain/metric.js';
 
 const Ingredient = z.object({
   name: z.string().describe('What you would buy or make, without amount or preparation, e.g. "garlic", "chicken thighs".'),
   quantity: z.number().nullable().describe('The amount as a number (½ is 0.5), or null when there is none.'),
-  unit: z.enum(RECIPE_UNITS).nullable().describe('The unit from the list, or null for a plain count ("2 eggs").'),
+  unit: z.enum(IMPORT_UNITS).nullable().describe('The metric unit from the list, or null for a plain count ("2 eggs").'),
   note: z.string().nullable().describe('Preparation or purpose, e.g. "finely chopped", "for the gravy", or null.'),
   isEstimate: z.boolean().describe('True when the amount is your estimate rather than stated.'),
   isComponent: z.boolean().describe('True for a prepared item that is a recipe of its own (stock, pesto, dough, curry paste).'),

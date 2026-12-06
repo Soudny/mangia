@@ -3,6 +3,7 @@ import type { DraftComponentRecipe, DraftIngredient, DraftRecipeIngredient, Reci
 import type { CookbookCatalogue } from './catalogue.js';
 import { formatSteps, photoUrl, validMinutes, type ExtractedStep } from './draft-steps.js';
 import { byName, normalizeName } from './ingredient-matching.js';
+import { withCelsius } from './metric.js';
 
 /** One ingredient as the recipe reader found it, named as the source names it. */
 export type ExtractedIngredient = {
@@ -70,7 +71,7 @@ const validQuantity = (quantity: number | null) =>
 
 function toDraftIngredient(ingredient: ExtractedIngredient, catalogue: CookbookCatalogue): DraftRecipeIngredient {
   const name = ingredient.name.trim().slice(0, MAX_INGREDIENT_NAME);
-  const note = [ingredient.isEstimate ? '~' : '', ingredient.note?.trim() ?? ''].join(' ');
+  const note = [ingredient.isEstimate ? '~' : '', withCelsius(ingredient.note?.trim() ?? '')].join(' ');
   return {
     name,
     quantity: validQuantity(ingredient.quantity),

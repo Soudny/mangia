@@ -31,7 +31,9 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
 - **New dishes**: start from a link, from a recipe you paste, or write it
   yourself; a read recipe fills in the same form for you to check. Reading
   first asks which language to write the recipe in (Croatian or English, the
-  UI's by default) and translates it when the source is in the other. The method
+  UI's by default) and translates it when the source is in the other. A read
+  recipe is metric: ounces, pounds and cups become grams or millilitres,
+  °F becomes °C and inches centimetres; spoons, pinches, cloves and cans stay. The method
   stays plain text, with tools for it: Enter continues the numbered steps, and
   buttons add a step, number the lines, put a pause or a photo on the step the
   cursor is in, and preview it as the recipe page shows it. A dish read from

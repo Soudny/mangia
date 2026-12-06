@@ -1,5 +1,6 @@
 import { MAX_AHEAD_MINUTES, splitWait, waitToken, type WaitLanguage } from '@mangia/contracts/dishes';
 import { imageToken, splitImages } from '@mangia/contracts/images';
+import { withCelsius } from './metric.js';
 
 /** A step, with the photo the source shows for it and how long to wait after it (rising, resting, chilling). */
 export type ExtractedStep = { text: string; imageUrl: string | null; waitMinutes: number | null };
@@ -35,7 +36,7 @@ const plainStep = (text: string) =>
  */
 export function formatSteps(steps: readonly ExtractedStep[], language: WaitLanguage = 'en'): string {
   return steps
-    .map((step) => ({ text: plainStep(step.text), url: photoUrl(step.imageUrl), wait: validMinutes(step.waitMinutes) }))
+    .map((step) => ({ text: withCelsius(plainStep(step.text)), url: photoUrl(step.imageUrl), wait: validMinutes(step.waitMinutes) }))
     .filter((step) => step.text !== '')
     .map(({ text, url, wait }, index) =>
       [`${String(index + 1)}. ${text}`, wait ? waitToken(wait, language) : '', url ? imageToken({ kind: 'url', url }) : '']
