@@ -414,6 +414,10 @@ The design system lives in code:
 - **Logo:** `apps/web/src/shared/ui/logo-lockup.tsx` (drawn from the brand
   SVGs), `apps/web/public/favicon.svg` and `app-icon.svg`. Never retype
   the wordmark in a font, straighten the tag, or recolour it.
+- **Home-screen icons:** `apple-touch-icon.png` (180 px, for iOS, which takes
+  no SVG) and `icon-192.png` / `icon-512.png` (for the web manifest), all
+  rendered from `app-icon.svg` drawn square: the phone rounds the corners. Render
+  them again if the icon changes.
 - **Tag yellow** has two jobs only: the logo and the cheapest price
   (`.price-tag`). Badges, banners and warnings use basil.
 
