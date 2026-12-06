@@ -7,8 +7,8 @@ type Props = { entry: NavEntry; isCompact?: boolean };
 
 const linkClass = (isActive: boolean, isCompact: boolean) =>
   [
-    'flex items-center justify-between gap-2 whitespace-nowrap rounded-md text-sm transition-colors',
-    isCompact ? 'px-3 py-1.5' : 'px-3 py-2',
+    'flex items-center gap-2 whitespace-nowrap rounded-md text-sm transition-colors',
+    isCompact ? 'justify-center px-3 py-1.5' : 'justify-between px-3 py-2',
     isActive ? 'bg-basil-soft font-semibold text-ink' : 'text-muted hover:bg-paper hover:text-ink',
   ].join(' ');
 

@@ -19,12 +19,12 @@ export function DishReviewCard({ planId, review }: Props) {
   const save = useSaveDishReview(planId, review.dishId);
   return (
     <section className="card space-y-4 p-4">
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
+      <header className="flex items-baseline justify-between gap-3">
+        <div className="min-w-0">
           <h3 className="text-lg font-semibold">{review.dishName}</h3>
           {review.versionName ? <p className="text-sm text-muted">{t('plan.cookedAs', { version: review.versionName })}</p> : null}
         </div>
-        <Link to={`/lab/${String(review.dishId)}`} className="text-sm text-muted hover:underline">
+        <Link to={`/lab/${String(review.dishId)}`} className="shrink-0 text-sm text-muted hover:underline">
           {t('plan.openLab')}
         </Link>
       </header>

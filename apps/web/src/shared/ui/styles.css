@@ -59,6 +59,11 @@
   --danger: #e98a7c;
 }
 
+/* The phone's bottom bar of sections: its height, safe area included, which the page leaves room for. */
+:root {
+  --tabbar-h: calc(3.75rem + env(safe-area-inset-bottom));
+}
+
 /* The page's background icon: basil mixed into the paper, so it is a shade off the background in either theme. */
 .backdrop-ink {
   color: color-mix(in oklab, var(--basil) 24%, var(--paper));

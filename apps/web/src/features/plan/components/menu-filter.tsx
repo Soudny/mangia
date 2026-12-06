@@ -15,7 +15,7 @@ export function MenuFilter({ menus, menuId, onChange }: Props) {
       </label>
       <select
         id="cook-menu"
-        className="input w-auto"
+        className="input w-full sm:w-auto"
         value={menuId ?? ''}
         onChange={(event) => {
           onChange(event.target.value);

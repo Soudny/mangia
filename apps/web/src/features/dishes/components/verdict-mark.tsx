@@ -23,7 +23,7 @@ export function VerdictMark({ name, products }: Props) {
   const sections = verdictSections(products);
   if (sections.length === 0) return null;
   return (
-    <span className="group relative inline-flex self-center">
+    <span className="group inline-flex self-center sm:relative">
       <button
         type="button"
         aria-describedby={id}
@@ -35,7 +35,7 @@ export function VerdictMark({ name, products }: Props) {
       <span
         id={id}
         role="tooltip"
-        className="invisible absolute top-full left-0 z-30 mt-1 w-72 max-w-[80vw] space-y-2 rounded-md border border-line bg-surface p-3 text-xs text-ink opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+        className="invisible absolute inset-x-0 top-full z-30 mt-1 sm:right-auto sm:w-72 space-y-2 rounded-md border border-line bg-surface p-3 text-xs text-ink opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
       >
         <span className="block text-muted">{t('versions.productVerdictsHelp')}</span>
         {sections.map(({ verdict, labels }) => (

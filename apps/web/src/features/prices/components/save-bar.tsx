@@ -6,7 +6,7 @@ type Props = { isSaving: boolean; wasSaved: boolean; error: unknown; onSave: () 
 export function SaveBar({ isSaving, wasSaved, error, onSave }: Props) {
   const t = useT();
   return (
-    <div className="sticky bottom-0 mt-8 flex items-center gap-3 border-t border-line bg-paper py-4">
+    <div className="sticky bottom-(--tabbar-h) md:bottom-0 mt-8 flex items-center gap-3 border-t border-line bg-paper py-4">
       <button type="button" className="btn-primary" disabled={isSaving} onClick={onSave}>
         {isSaving ? t('common.saving') : t('common.save')}
       </button>

@@ -18,7 +18,7 @@ export function CookingPlanRow({ plan }: Props) {
   ];
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-      <Link to={`/plans/${String(plan.id)}`} className="group min-w-0 flex-1">
+      <Link to={`/plans/${String(plan.id)}`} className="group min-w-0 flex-[1_1_16rem]">
         <span className="font-semibold group-hover:text-basil group-hover:underline">{plan.name}</span>
         <span className="block truncate text-sm">{plan.dishNames.join(', ')}</span>
         <span className="block text-xs text-muted">{facts.join(' · ')}</span>

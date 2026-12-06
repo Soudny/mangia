@@ -11,7 +11,7 @@ type Props = { line: LineView; pairs: StoreBoughtPairs; verdicts?: ReadonlyMap<n
 export function RecipeLine({ line, pairs, verdicts }: Props) {
   const t = useT();
   return (
-    <div>
+    <div className="relative">
       <p className="flex flex-wrap items-baseline gap-x-2">
         <LineAmount quantity={line.quantity} unit={line.unit} />
         <RecipeLineName line={line} pairs={pairs} verdicts={verdicts} />

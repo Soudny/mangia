@@ -10,9 +10,9 @@ export function DishSummary({ dish, onEdit, onDelete }: Props) {
   const t = useT();
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">{dish.name}</h1>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h1 className="text-2xl font-bold tracking-tight break-words">{dish.name}</h1>
           <span className="chip">{t(dish.kind === 'dish' ? 'dishes.kindDish' : 'dishes.kindComponent')}</span>
           {dish.course ? <span className="chip">{t(`courses.${dish.course}`)}</span> : null}
         </div>

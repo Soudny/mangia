@@ -12,5 +12,9 @@ const TONES: Record<ProductVerdict, string> = {
 /** How a store product worked in a dish. */
 export function VerdictBadge({ verdict }: Props) {
   const t = useT();
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONES[verdict]}`}>{t(`lab.verdict.${verdict}`)}</span>;
+  return (
+    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${TONES[verdict]}`}>
+      {t(`lab.verdict.${verdict}`)}
+    </span>
+  );
 }

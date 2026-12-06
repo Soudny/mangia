@@ -30,17 +30,19 @@ export function MenuDetailsFields({ meta, isPublic, onMetaChange, onPublicChange
           onMetaChange({ ...meta, description: event.target.value });
         }}
       />
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={isPublic}
-          onChange={(event) => {
-            onPublicChange(event.target.checked);
-          }}
-        />
-        <span className="font-semibold">{t('menus.visible')}</span>
-        <span className="text-muted">· {t('menus.visibleHelp')}</span>
-      </label>
+      <div className="text-sm">
+        <label className="flex items-center gap-2 font-semibold">
+          <input
+            type="checkbox"
+            checked={isPublic}
+            onChange={(event) => {
+              onPublicChange(event.target.checked);
+            }}
+          />
+          {t('menus.visible')}
+        </label>
+        <p className="ml-6 text-muted">{t('menus.visibleHelp')}</p>
+      </div>
     </div>
   );
 }

@@ -37,7 +37,9 @@ export const en = {
     darkMode: 'Dark mode',
     useDark: 'Switch to dark mode',
     useLight: 'Switch to light mode',
+    sections: 'Sections',
     groups: {
+      cook: 'Cook',
       recipes: 'Recipes',
       guests: 'Guests',
       shopping: 'Shopping',

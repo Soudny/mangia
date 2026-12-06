@@ -39,7 +39,9 @@ export const hr: Messages = {
     darkMode: 'Tamni način',
     useDark: 'Prebaci na tamni način',
     useLight: 'Prebaci na svijetli način',
+    sections: 'Dijelovi',
     groups: {
+      cook: 'Kuhanje',
       recipes: 'Recepti',
       guests: 'Gosti',
       shopping: 'Kupnja',

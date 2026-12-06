@@ -7,7 +7,7 @@ import { PRICE_TAG_PATHS, PRICE_TAG_TILT } from '@/shared/ui/price-tag-icon';
  */
 export type BackdropIcon = { paths: readonly string[]; transform?: string };
 
-const POT: BackdropIcon = {
+export const POT: BackdropIcon = {
   paths: [
     'M22 58H98V86A14 14 0 0 1 84 100H36A14 14 0 0 1 22 86Z',
     'M18 50H102',
@@ -33,7 +33,7 @@ const CALENDAR: BackdropIcon = {
   ],
 };
 
-const COOKBOOK: BackdropIcon = {
+export const COOKBOOK: BackdropIcon = {
   paths: [
     'M60 34C48 26 32 24 16 26V94C32 92 48 94 60 102',
     'M60 34C72 26 88 24 104 26V94C88 92 72 94 60 102',
@@ -57,7 +57,7 @@ const BASIL: BackdropIcon = {
   ],
 };
 
-const MENU_CARD: BackdropIcon = {
+export const MENU_CARD: BackdropIcon = {
   paths: [
     'M34 14H86A6 6 0 0 1 92 20V100A6 6 0 0 1 86 106H34A6 6 0 0 1 28 100V20A6 6 0 0 1 34 14Z',
     // The Mangia M.
@@ -78,7 +78,7 @@ const SERVICE_BELL: BackdropIcon = {
 /** The Mangia price tag from the logo, with its M. */
 const PRICE_TAG: BackdropIcon = { transform: PRICE_TAG_TILT, paths: PRICE_TAG_PATHS };
 
-const BASKET: BackdropIcon = {
+export const BASKET: BackdropIcon = {
   paths: ['M38 50L52 22', 'M82 50L68 22', 'M14 50H106', 'M20 50L30 98H90L100 50', 'M46 62V86', 'M60 62V86', 'M74 62V86'],
 };
 

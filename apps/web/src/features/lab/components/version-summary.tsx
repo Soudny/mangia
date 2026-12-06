@@ -28,9 +28,9 @@ export function VersionSummary({ group }: Props) {
             {group.products.map((product) => (
               <li
                 key={`${String(product.ingredientId)}-${product.ean}`}
-                className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 py-1.5"
+                className="grid grid-cols-[1fr_auto] items-center gap-x-3 py-1.5 sm:grid-cols-[minmax(0,10rem)_1fr_auto]"
               >
-                <span className="truncate text-muted">{product.ingredientName}</span>
+                <span className="col-span-2 truncate text-xs text-muted sm:col-span-1 sm:text-sm">{product.ingredientName}</span>
                 <span className="min-w-0 truncate" title={product.label}>
                   {product.label}
                 </span>

@@ -4,6 +4,7 @@ import { authClient } from '@/shared/auth/auth-client';
 import { useT } from '@/shared/i18n/use-i18n';
 import { Spinner } from '@/shared/ui/spinner';
 import { MobileHeader } from './mobile-header';
+import { MobileTabBar } from './mobile-tab-bar';
 import { PageBackdrop } from './page-backdrop';
 import { Sidebar } from './sidebar';
 import { useSignOut } from './use-sign-out';
@@ -25,7 +26,7 @@ export function AppShell() {
     <div className="min-h-dvh md:flex">
       <Sidebar userName={session.data.user.name} userEmail={session.data.user.email} onSignOut={handleSignOut} />
       <MobileHeader onSignOut={handleSignOut} />
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+      <main className="min-w-0 flex-1 px-4 pt-6 pb-[calc(var(--tabbar-h)+1.5rem)] md:px-8 md:py-8">
         <PageBackdrop />
         <div className="relative z-10 mx-auto max-w-5xl">
           <Suspense fallback={<Spinner />}>
@@ -33,6 +34,7 @@ export function AppShell() {
           </Suspense>
         </div>
       </main>
+      <MobileTabBar />
     </div>
   );
 }
