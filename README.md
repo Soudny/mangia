@@ -54,6 +54,13 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   every review with its date, plan, rating and notes. The recipe marks each
   ingredient whose products were judged; hovering or tapping the mark lists
   them.
+- **Sharing a recipe** (a dish's Share button): make it public and it gets a
+  link `/r/<slug>` anyone can read without an account: the main version, and
+  each homemade component it uses with its own recipe. A signed-in cook can
+  save a copy to their cookbook: ingredients and components they already have
+  by name are reused, the rest are added, photos are copied, and a name they
+  already use gets a number. Turning sharing off stops the link; turning it on
+  again brings back the same one.
 - **Menus**: dishes grouped by course, a public link `/m/<slug>` with QR code, a
   mobile-first guest menu, and an orders inbox.
 - **Photos**: a photo per dish and per step, uploaded from a phone or taken

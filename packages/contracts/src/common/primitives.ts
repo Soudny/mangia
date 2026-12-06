@@ -28,3 +28,9 @@ export const uniqueIds = (max: number) =>
     .array(Id)
     .max(max)
     .transform((ids) => [...new Set(ids)]);
+
+/** The random part of a public link (a menu's, a shared recipe's): 10 characters with no look-alikes. */
+export const Slug = z.string().regex(/^[2-9a-hjkmnp-z]{10}$/);
+
+export const SlugParams = z.object({ slug: Slug });
+export type SlugParams = z.infer<typeof SlugParams>;

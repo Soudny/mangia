@@ -4,9 +4,9 @@ import type { DishDetails } from '@mangia/contracts/dishes';
 import { shortLink } from '../model/source-link';
 import { UsedByLinks } from './used-by-links';
 
-type Props = { dish: DishDetails; onEdit: () => void; onDelete: () => void };
+type Props = { dish: DishDetails; onEdit: () => void; onShare: () => void; onDelete: () => void };
 
-export function DishSummary({ dish, onEdit, onDelete }: Props) {
+export function DishSummary({ dish, onEdit, onShare, onDelete }: Props) {
   const t = useT();
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -34,6 +34,10 @@ export function DishSummary({ dish, onEdit, onDelete }: Props) {
         </Link>
         <button type="button" className="btn-secondary" onClick={onEdit}>
           {t('common.edit')}
+        </button>
+        <button type="button" className="btn-secondary" onClick={onShare}>
+          {t('share.button')}
+          {dish.sharing.isPublic ? <span className="chip border-basil/50 bg-basil-soft text-ink">{t('share.isPublic')}</span> : null}
         </button>
         <button type="button" className="btn-danger" onClick={onDelete}>
           {t(dish.kind === 'dish' ? 'dishes.deleteDish' : 'dishes.deleteComponent')}

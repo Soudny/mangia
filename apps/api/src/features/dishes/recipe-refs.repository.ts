@@ -28,6 +28,28 @@ export class RecipeRefsRepository {
     return inserted.id;
   }
 
+  /**
+   * The cook's ingredient going by either of these names, added with both when they have none: an ingredient copied
+   * from another cook's recipe keeps its translation.
+   */
+  async ingredientWithNames(
+    executor: DbExecutor,
+    userId: string,
+    names: { nameHr: string | null; nameEn: string | null },
+    isStaple: boolean,
+  ): Promise<number> {
+    for (const name of [names.nameHr, names.nameEn]) {
+      const existing = name ? await this.findIngredient(executor, userId, name) : null;
+      if (existing !== null) return existing;
+    }
+    const [inserted] = await executor
+      .insert(ingredients)
+      .values({ userId, ...names, isStaple })
+      .returning({ id: ingredients.id });
+    if (!inserted) throw new Error('Adding an ingredient returned no row');
+    return inserted.id;
+  }
+
   async dishNamed(
     executor: DbExecutor,
     userId: string,

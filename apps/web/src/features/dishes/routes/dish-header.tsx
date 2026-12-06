@@ -13,6 +13,7 @@ import { useDishPhoto } from '../hooks/use-dish-photo';
 import { useStoreBoughtPairs } from '../hooks/use-store-bought-pairs';
 import { dishesPath } from '../model/dishes-path';
 import { storeBoughtChoices } from '../model/store-bought-pairs';
+import { DishShareDialog } from './dish-share-dialog';
 
 type Props = { dish: DishDetails };
 
@@ -21,6 +22,7 @@ export function DishHeader({ dish }: Props) {
   const details = useDishDetailsForm(dish);
   const deleteDish = useDeleteDish();
   const [isAskingToDelete, setIsAskingToDelete] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const photo = useDishPhoto(dish.id);
   const ingredients = useIngredients();
   const pairs = useStoreBoughtPairs();
@@ -28,6 +30,9 @@ export function DishHeader({ dish }: Props) {
   const error = details.error ?? photo.error;
   const closeDeleteDialog = useCallback(() => {
     setIsAskingToDelete(false);
+  }, []);
+  const closeShareDialog = useCallback(() => {
+    setIsSharing(false);
   }, []);
   return (
     <div className="mt-3">
@@ -51,12 +56,16 @@ export function DishHeader({ dish }: Props) {
         <DishSummary
           dish={dish}
           onEdit={details.startEditing}
+          onShare={() => {
+            setIsSharing(true);
+          }}
           onDelete={() => {
             deleteDish.reset();
             setIsAskingToDelete(true);
           }}
         />
       )}
+      {isSharing ? <DishShareDialog dish={dish} onClose={closeShareDialog} /> : null}
       {isAskingToDelete ? (
         <DeleteDishDialog
           dish={dish}

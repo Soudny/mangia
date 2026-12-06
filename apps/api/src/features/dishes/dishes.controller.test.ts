@@ -4,6 +4,7 @@ import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/t
 import { CreateDish } from './commands/create-dish/create-dish.handler.js';
 import { DeleteDish } from './commands/delete-dish/delete-dish.handler.js';
 import { PairStoreBought } from './commands/pair-store-bought/pair-store-bought.handler.js';
+import { SetDishSharing } from './commands/set-dish-sharing/set-dish-sharing.handler.js';
 import { DishesController } from './dishes.controller.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
 import { ListSourceDeletions } from './queries/list-source-deletions/list-source-deletions.handler.js';
@@ -18,6 +19,18 @@ describe('DishesController', () => {
 
   afterEach(async () => {
     await test.app.close();
+  });
+
+  it('turns a dish’s public link on, refusing a body without isPublic', async () => {
+    test.execute.command.mockResolvedValue({ isPublic: true, slug: 'abcdefghjk' });
+
+    const ok = await request(test.server).put('/dishes/4/sharing').send({ isPublic: true });
+    const bad = await request(test.server).put('/dishes/4/sharing').send({});
+
+    expect(ok.status).toBe(200);
+    expect(ok.body).toEqual({ isPublic: true, slug: 'abcdefghjk' });
+    expect(test.execute.command).toHaveBeenCalledWith(new SetDishSharing(TEST_USER.id, 4, true));
+    expect(bad.status).toBe(400);
   });
 
   it('lists dishes of one kind', async () => {

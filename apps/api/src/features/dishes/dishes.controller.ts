@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { IdParams } from '@mangia/contracts/common';
 import {
@@ -7,6 +7,7 @@ import {
   ListDishesQuery,
   PairStoreBoughtCommand,
   ReadRecipeSourceQuery,
+  SetDishSharingCommand,
   SourceDeletionsQuery,
   UpdateDishCommand,
 } from '@mangia/contracts/dishes';
@@ -15,6 +16,7 @@ import { parse } from '../../shared/http/zod-validation.pipe.js';
 import { CreateDish } from './commands/create-dish/create-dish.handler.js';
 import { DeleteDish } from './commands/delete-dish/delete-dish.handler.js';
 import { PairStoreBought } from './commands/pair-store-bought/pair-store-bought.handler.js';
+import { SetDishSharing } from './commands/set-dish-sharing/set-dish-sharing.handler.js';
 import { UpdateDish } from './commands/update-dish/update-dish.handler.js';
 import { GetDish } from './queries/get-dish/get-dish.handler.js';
 import { ListDishes } from './queries/list-dishes/list-dishes.handler.js';
@@ -66,6 +68,16 @@ export class DishesController {
   @HttpCode(204)
   update(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams, @Body(parse(UpdateDishCommand)) body: UpdateDishCommand) {
     return this.commandBus.execute(new UpdateDish(userId, id, body));
+  }
+
+  /** Turns the dish's public link on or off; answers whether it is public and its link's slug. */
+  @Put(':id/sharing')
+  setSharing(
+    @UserId() userId: string,
+    @Param(parse(IdParams)) { id }: IdParams,
+    @Body(parse(SetDishSharingCommand)) { isPublic }: SetDishSharingCommand,
+  ) {
+    return this.commandBus.execute(new SetDishSharing(userId, id, isPublic));
   }
 
   @Delete(':id')

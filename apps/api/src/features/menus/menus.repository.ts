@@ -3,25 +3,11 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
 import { dishes, menuItems, menus } from '../../shared/db/schema.js';
 import { NotFoundError } from '../../shared/errors/app-error.js';
-import { findPgError } from '../../shared/errors/pg-errors.js';
+import { withFreshSlug } from '../../shared/slugs/fresh-slug.js';
 import type { FoundDish, MenuItemRow } from './domain/menu-dishes.js';
-import { newSlug } from './domain/slug.js';
 
 export type NewMenu = { userId: string; name: string; description: string | null };
 export type MenuChanges = { name?: string; description?: string | null; isPublic?: boolean };
-
-const UNIQUE_VIOLATION = '23505';
-const SLUG_RETRIES = 3;
-
-async function withFreshSlug<T>(write: (slug: string) => Promise<T>): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await write(newSlug());
-    } catch (error) {
-      if (attempt >= SLUG_RETRIES || findPgError(error)?.code !== UNIQUE_VIOLATION) throw error;
-    }
-  }
-}
 
 @Injectable()
 export class MenusRepository {

@@ -11,6 +11,7 @@ export const dishKeys = {
   all: ['dishes'] as const,
   list: (kind?: DishKind) => [...dishKeys.all, 'list', kind ?? 'all'] as const,
   detail: (id: number) => [...dishKeys.all, 'detail', id] as const,
+  shared: (slug: string) => [...dishKeys.all, 'shared', slug] as const,
 };
 
 export const versionKeys = {

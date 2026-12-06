@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Slug } from '@mangia/contracts/menus';
-import { newSlug, SLUG_ALPHABET } from './slug.js';
+import { newSlug, SLUG_ALPHABET } from './new-slug.js';
 
 const isSlug = (value: string) => Slug.safeParse(value).success;
 

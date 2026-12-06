@@ -181,6 +181,10 @@ export const dishes = pgTable(
     imageId: uuid('image_id').references(() => images.id, { onDelete: 'set null' }),
     /** The link the dish was read from: its starting point. */
     sourceUrl: text('source_url'),
+    /** The random part of the dish's public link, made the first time it is shared and kept when it is unshared. */
+    shareSlug: text('share_slug').unique(),
+    /** Whether anyone with the link can read the recipe. */
+    isPublic: boolean('is_public').notNull().default(false),
     ...timestamps,
   },
   (t) => [

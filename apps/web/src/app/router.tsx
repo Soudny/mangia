@@ -11,6 +11,8 @@ const prices = () => import('@/features/prices');
 
 export const router = createBrowserRouter([
   { path: '/m/:slug', lazy: () => menus().then((feature) => ({ Component: feature.PublicMenuPage })) },
+  // A recipe its cook shared: readable without an account.
+  { path: '/r/:slug', lazy: () => dishes().then((feature) => ({ Component: feature.SharedRecipePage })) },
   { path: '/login', lazy: () => auth().then((feature) => ({ Component: feature.LoginPage })) },
   { path: '/forgot-password', lazy: () => auth().then((feature) => ({ Component: feature.ForgotPasswordPage })) },
   { path: '/reset-password', lazy: () => auth().then((feature) => ({ Component: feature.ResetPasswordPage })) },

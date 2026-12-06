@@ -25,6 +25,16 @@ export class ImageSaver {
     return id;
   }
 
+  /** Copies a stored photo for the cook, as their own; answers the copy's id, or null when the photo is gone. */
+  async copy(userId: string, id: string): Promise<string | null> {
+    const [size, stored] = await Promise.all([this.images.find(id), this.store.get(imageKey(id))]);
+    if (!size || !stored) return null;
+    const copyId = randomUUID();
+    await this.store.put(imageKey(copyId), stored.body, stored.contentType);
+    await this.images.insert({ id: copyId, userId, ...size });
+    return copyId;
+  }
+
   /** Stores a photo a page shows; answers null when it cannot be had or read, since a recipe is fine without it. */
   async saveFrom(userId: string, url: string): Promise<string | null> {
     const bytes = await fetchRemoteImage(url);

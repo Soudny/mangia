@@ -29,6 +29,7 @@ const dish = (mainVersionId: number | null, ids: number[]): DishDetails => ({
   sourceUrl: null,
   versions: ids.map(version),
   usedBy: [],
+  sharing: { isPublic: false, slug: null },
 });
 
 describe('selectVersionId', () => {

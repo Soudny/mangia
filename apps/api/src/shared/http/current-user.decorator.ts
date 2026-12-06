@@ -13,6 +13,11 @@ export const CurrentUser = createParamDecorator((_data: unknown, context: Execut
 
 export const UserId = createParamDecorator((_data: unknown, context: ExecutionContext): string => sessionUser(context).id);
 
+/** The signed-in cook's id on a public route, or null for a guest. */
+export const OptionalUserId = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): string | null => context.switchToHttp().getRequest<AuthedRequest>().user?.id ?? null,
+);
+
 /** The client's address as `clientIpMiddleware` worked it out, else Express's. */
 export const ClientIp = createParamDecorator((_data: unknown, context: ExecutionContext): string => {
   const request = context.switchToHttp().getRequest<ClientIpRequest>();

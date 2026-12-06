@@ -2,10 +2,7 @@ import { z } from 'zod';
 import { uniqueIds, optionalText } from '../common/index.js';
 import { MenuDish } from './menu-details.js';
 
-export const Slug = z.string().regex(/^[2-9a-hjkmnp-z]{10}$/);
-
-export const SlugParams = z.object({ slug: Slug });
-export type SlugParams = z.infer<typeof SlugParams>;
+export { Slug, SlugParams } from '../common/index.js';
 
 export const PublicMenu = z.object({
   name: z.string(),

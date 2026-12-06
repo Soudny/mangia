@@ -16,6 +16,15 @@ export class ImagesRepository {
     await this.db.insert(images).values(image);
   }
 
+  /** An image's size, or null when there is none with that id. */
+  async find(id: string): Promise<{ width: number; height: number; byteSize: number } | null> {
+    const [row] = await this.db
+      .select({ width: images.width, height: images.height, byteSize: images.byteSize })
+      .from(images)
+      .where(eq(images.id, id));
+    return row ?? null;
+  }
+
   async isOwned(userId: string, id: string): Promise<boolean> {
     const [row] = await this.db
       .select({ id: images.id })
