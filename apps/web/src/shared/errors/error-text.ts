@@ -23,6 +23,7 @@ const MESSAGES: Record<ErrorCode, MessageKey> = {
   recipe_import_not_set_up: 'serverErrors.recipeImportNotSetUp',
   recipe_import_unavailable: 'serverErrors.recipeImportUnavailable',
   recipe_not_found: 'serverErrors.recipeNotFound',
+  recipe_not_changed: 'serverErrors.recipeNotChanged',
   only_components_store_bought: 'serverErrors.onlyComponentsStoreBought',
   no_store_bought: 'serverErrors.noStoreBought',
   images_not_set_up: 'serverErrors.imagesNotSetUp',
@@ -49,6 +50,7 @@ function apiErrorText(error: ApiError, t: TFunction): string {
   const thing = error.params.thing;
   if (error.code === 'still_used' && isThing(thing)) return t('serverErrors.stillUsedBy', { thing: t(THINGS[thing]) });
   if (error.code === 'recipe_not_found' && error.params.reason) return t('serverErrors.recipeNotFoundBecause', error.params);
+  if (error.code === 'recipe_not_changed' && error.params.reason) return error.params.reason;
   return t(MESSAGES[error.code], error.params);
 }
 

@@ -18,5 +18,7 @@ export const CreateVariationCommand = z.object({
   name: VersionTitle.optional(),
   /** Components whose lines the variation buys instead of making: each becomes its store-bought ingredient. */
   storeBoughtFor: uniqueIds(50).optional(),
+  /** What the variation does differently, in the cook's words: it is created with that worked in, and named after it. */
+  changes: z.string().trim().min(1).max(2000).optional(),
 });
 export type CreateVariationCommand = z.infer<typeof CreateVariationCommand>;

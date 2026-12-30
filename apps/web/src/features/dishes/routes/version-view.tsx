@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useDishLab } from '@/shared/api/use-dish-lab';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { DishDetails, VersionDetails } from '@mangia/contracts/dishes';
@@ -14,12 +15,14 @@ import { useVersionActions } from '../hooks/use-version-actions';
 import { useVersionComparison } from '../hooks/use-version-comparison';
 import { verdictsByIngredient } from '../model/ingredient-verdicts';
 import { prerequisitesOf } from '../model/prerequisites';
+import { TryVariationDialog } from './try-variation-dialog';
 
 type Props = { version: VersionDetails; dish: DishDetails; onSelect: (versionId: number) => void; onEdit: () => void };
 
 /** A version as a recipe to cook from: what to prepare ahead, then the ingredients beside the method. */
 export function VersionView({ version, dish, onSelect, onEdit }: Props) {
   const actions = useVersionActions(version, dish, onSelect);
+  const [isTryingVariation, setIsTryingVariation] = useState(false);
   const pairs = useStoreBoughtPairs();
   const stepPhotos = useStepPhotos(version.id, version.instructions);
   const comparison = useVersionComparison(version);
@@ -36,10 +39,21 @@ export function VersionView({ version, dish, onSelect, onEdit }: Props) {
           isBusy={actions.isBusy}
           onEdit={onEdit}
           onMakeMain={actions.makeMain}
-          onTryVariation={actions.tryVariation}
+          onTryVariation={() => {
+            setIsTryingVariation(true);
+          }}
           onDelete={actions.remove}
         />
       </div>
+      {isTryingVariation ? (
+        <TryVariationDialog
+          version={version}
+          onCreated={onSelect}
+          onClose={() => {
+            setIsTryingVariation(false);
+          }}
+        />
+      ) : null}
       <PlanAheadCard timing={version.timing} />
       {prerequisites.length > 0 ? (
         <PrerequisitesCard

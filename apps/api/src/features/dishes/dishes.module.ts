@@ -38,7 +38,10 @@ import { SharedRecipeCopier } from './shared-recipe.copier.js';
 import { SharedRecipeReader } from './shared-recipe.reader.js';
 import { SharedRecipesController } from './shared-recipes.controller.js';
 import { StoreBoughtWriter } from './store-bought.writer.js';
+import { VariationChanger } from './variation-changer.js';
+import { VariationWriter } from './variation.writer.js';
 import { VersionLinesReader } from './version-lines.reader.js';
+import { VersionReviser } from './version-reviser.js';
 import { VersionsController } from './versions.controller.js';
 import { VersionsRepository } from './versions.repository.js';
 
@@ -54,6 +57,9 @@ import { VersionsRepository } from './versions.repository.js';
     NewDishWriter,
     StoreBoughtWriter,
     VersionLinesReader,
+    VersionReviser,
+    VariationChanger,
+    VariationWriter,
     SharedRecipeReader,
     SharedRecipeCopier,
     { provide: RecipeReader, useClass: ClaudeRecipeReader },

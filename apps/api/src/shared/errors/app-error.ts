@@ -107,6 +107,15 @@ export class RecipeNotFoundError extends AppError {
   }
 }
 
+/** The cook asked for a change to a recipe that asks for none, or is too unclear to make; `reason` tells them why. */
+export class RecipeNotChangedError extends AppError {
+  readonly status = 422;
+
+  constructor(reason: string) {
+    super('recipe_not_changed', 'The recipe was not changed', { params: { reason } });
+  }
+}
+
 export class ImagesNotSetUpError extends AppError {
   readonly status = 503;
 

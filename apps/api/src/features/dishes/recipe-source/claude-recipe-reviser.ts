@@ -24,6 +24,11 @@ const itemFields = {
 const Revised = z.object({
   isChanged: z.boolean().describe('False when the request asks for no change to this recipe, or cannot be done.'),
   reply: z.string().describe('One or two short sentences to the cook: what you changed, or why you changed nothing.'),
+  versionName: z
+    .string()
+    .describe(
+      'What sets the changed recipe apart, in 2 to 5 words in the recipe\'s language, e.g. "With coconut milk"; not the dish\'s name.',
+    ),
   servings: z.number().int().nullable(),
   makeAheadMinutes: z.number().int().nullable().describe('Minutes before it is eaten or used that it has to be ready by, or null.'),
   lines: z

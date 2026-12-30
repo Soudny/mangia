@@ -1,5 +1,5 @@
-import { isRecipeUnit, type Tier } from '@mangia/contracts/cookbook';
-import type { RevisionItem, RevisionLine, RevisionRecipe, VersionRevision } from '@mangia/contracts/dishes';
+import { isRecipeUnit, type NamedRef, type Tier } from '@mangia/contracts/cookbook';
+import type { LineView, RevisionItem, RevisionLine, RevisionRecipe, VersionRevision } from '@mangia/contracts/dishes';
 import { imageToken, replaceImages, splitImages } from '@mangia/contracts/images';
 import { byKey, catalogueKey, type CookbookCatalogue } from './catalogue.js';
 import { validMinutes } from './draft-steps.js';
@@ -17,6 +17,8 @@ export type RevisedLine = RevisedItem & { quantity: number | null; unit: string 
 export type RevisedRecipe = {
   isChanged: boolean;
   reply: string;
+  /** A short name for the recipe with the change, as a version of the dish. */
+  versionName: string;
   servings: number | null;
   makeAheadMinutes: number | null;
   lines: RevisedLine[];
@@ -31,6 +33,20 @@ const MAX_OPTIONS = 20;
 const MAX_SERVINGS = 1000;
 const MAX_QUANTITY = 1_000_000;
 const MAX_INSTRUCTIONS = 20_000;
+
+const savedItem = ({ name, ...ref }: NamedRef): RevisionItem => ({ ref, name, isStaple: false });
+
+/** A saved line as a revision starts from it. */
+export const toRevisionLine = (line: LineView): RevisionLine => {
+  const extras = { quantity: line.quantity, unit: line.unit, note: line.note };
+  if (line.kind === 'item') return { kind: 'item', item: savedItem(line.ref), ...extras };
+  return {
+    kind: 'slot',
+    slotName: line.slotName,
+    ...extras,
+    options: line.options.map(({ ref, tier, note }) => ({ item: savedItem(ref), tier, note })),
+  };
+};
 
 const itemText = ({ ref, name }: RevisionItem) => (ref ? `${catalogueKey(ref)}: ${name}` : `new: ${name}`);
 
@@ -90,7 +106,11 @@ function toLine(line: RevisedLine, catalogue: CookbookCatalogue, knownUnits: Rea
     note: textOrNull(line.note, MAX_NOTE),
   };
   const options = toOptions(line.options, catalogue);
-  if (options.length > 0) return [{ kind: 'slot', slotName: textOrNull(line.name, MAX_SLOT_NAME) ?? '', ...extras, options }];
+  const [firstOption] = options;
+  if (firstOption) {
+    const slotName = textOrNull(line.name, MAX_SLOT_NAME) ?? firstOption.item.name.slice(0, MAX_SLOT_NAME);
+    return [{ kind: 'slot', slotName, ...extras, options }];
+  }
   const item = toItem(line, catalogue);
   return item ? [{ kind: 'item', item, ...extras }] : [];
 }

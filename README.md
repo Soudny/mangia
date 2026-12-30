@@ -49,8 +49,10 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   method, servings and timing together, in the form, for them to check, undo or
   ask again. Nothing is saved, and no new ingredient created, until they save.
   Needs `ANTHROPIC_API_KEY`, like recipe import.
-- **Variations**: a version copied from another highlights what differs from
-  it: ingredients and steps added, changed (amount, note, options, wording or
+- **Variations**: trying a variation asks what will be different, and creates
+  a copy with that worked into the ingredients and steps, named after the change
+  (or a plain copy to edit by hand). A version copied from another highlights
+  what differs from it: ingredients and steps added, changed (amount, note, options, wording or
   wait) or taken out (struck through). Hovering one, or tapping its tag, shows
   what the original has. Differences can be hidden.
 - **Store products**: an ingredient links to products by barcode, whichever

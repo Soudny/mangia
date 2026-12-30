@@ -33,9 +33,6 @@ export function useVersionActions(version: VersionDetails, dish: DishDetails, on
     makeMain: () => {
       setMainVersion.mutate(version.id);
     },
-    tryVariation: () => {
-      variation(t('versions.variationName', { name: version.name }));
-    },
     /** A variation that buys the prerequisite instead of making it. */
     buyInstead: ({ component, storeBought }: Prerequisite) => {
       if (!storeBought) return;

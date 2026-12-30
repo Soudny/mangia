@@ -5,6 +5,7 @@ import { GraphBuilder } from '../../../../shared/cookbook-graph/testing/test-gra
 import type { CookbookOwnership } from '../../../../shared/ownership/cookbook-ownership.js';
 import type { RevisedRecipe } from '../../domain/recipe-revision.js';
 import type { RecipeReviser } from '../../recipe-source/recipe-reviser.js';
+import { VersionReviser } from '../../version-reviser.js';
 import { ReviseVersion, ReviseVersionHandler } from './revise-version.handler.js';
 
 const cookbook = new GraphBuilder()
@@ -30,6 +31,7 @@ const plain = { isStaple: false, note: null, options: [] };
 const revised: RevisedRecipe = {
   isChanged: true,
   reply: 'Swapped the cream for coconut milk.',
+  versionName: 'With coconut milk',
   servings: 2,
   makeAheadMinutes: null,
   lines: [
@@ -43,7 +45,7 @@ const revising = async (result: RevisedRecipe) => {
   const reviser = { revise: vi.fn<RecipeReviser['revise']>().mockResolvedValue(result) };
   const ownership = { version: vi.fn().mockResolvedValue({ dish: { id: 21, name: 'Sauce' } }) } as unknown as CookbookOwnership;
   const graphs = { load: vi.fn().mockResolvedValue(cookbook) } as unknown as CookbookGraphRepository;
-  const revision = await new ReviseVersionHandler(ownership, graphs, reviser).execute(
+  const revision = await new ReviseVersionHandler(ownership, new VersionReviser(graphs, reviser)).execute(
     new ReviseVersion('user-1', 5, { request: 'No cream, please', recipe }),
   );
   return { reviser, revision };

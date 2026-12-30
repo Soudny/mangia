@@ -57,7 +57,7 @@ export class VersionsController {
     @Param(parse(IdParams)) { id }: IdParams,
     @Body(parse(CreateVariationCommand)) body: CreateVariationCommand,
   ) {
-    return this.commandBus.execute(new CreateVariation(userId, id, body.name, body.storeBoughtFor));
+    return this.commandBus.execute(new CreateVariation(userId, id, body));
   }
 
   @Post(':id/main')

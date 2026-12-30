@@ -49,7 +49,7 @@ describe('VersionsController', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toEqual({ id: 8 });
-    expect(test.execute.command).toHaveBeenCalledWith(new CreateVariation(TEST_USER.id, 5, undefined));
+    expect(test.execute.command).toHaveBeenCalledWith(new CreateVariation(TEST_USER.id, 5, {}));
   });
 
   it('creates a variation that buys components instead of making them', async () => {
@@ -60,7 +60,9 @@ describe('VersionsController', () => {
       .send({ name: 'Store-bought bread', storeBoughtFor: [7, 7] });
 
     expect(response.status).toBe(201);
-    expect(test.execute.command).toHaveBeenCalledWith(new CreateVariation(TEST_USER.id, 5, 'Store-bought bread', [7]));
+    expect(test.execute.command).toHaveBeenCalledWith(
+      new CreateVariation(TEST_USER.id, 5, { name: 'Store-bought bread', storeBoughtFor: [7] }),
+    );
   });
 
   it('makes a version the main one with 204', async () => {

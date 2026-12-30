@@ -21,6 +21,7 @@ export const ERROR_CODES = [
   'recipe_import_not_set_up',
   'recipe_import_unavailable',
   'recipe_not_found',
+  'recipe_not_changed',
   'only_components_store_bought',
   'no_store_bought',
   'images_not_set_up',
