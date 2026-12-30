@@ -6,8 +6,10 @@ import {
   CreateCookingPlanCommand,
   GetStorePlansQuery,
   GetSuggestionsQuery,
+  PlanComponentParams,
   PlanItemParams,
   PlanTaskParams,
+  SetComponentFrozenCommand,
   SetItemAtHomeCommand,
   SetTaskDoneCommand,
   SuggestMenuQuery,
@@ -18,6 +20,7 @@ import { parse } from '../../shared/http/zod-validation.pipe.js';
 import { CreateCookingPlan } from './commands/create-cooking-plan/create-cooking-plan.handler.js';
 import { DeleteCookingPlan } from './commands/delete-cooking-plan/delete-cooking-plan.handler.js';
 import { SaveDishReview } from './commands/save-dish-review/save-dish-review.handler.js';
+import { SetComponentFrozen } from './commands/set-component-frozen/set-component-frozen.handler.js';
 import { SetItemAtHome } from './commands/set-item-at-home/set-item-at-home.handler.js';
 import { SetTaskDone } from './commands/set-task-done/set-task-done.handler.js';
 import { UpdateCookingPlan } from './commands/update-cooking-plan/update-cooking-plan.handler.js';
@@ -85,6 +88,16 @@ export class PlanController {
     @Body(parse(SetItemAtHomeCommand)) { hasAtHome }: SetItemAtHomeCommand,
   ) {
     return this.commandBus.execute(new SetItemAtHome(userId, id, ingredientId, hasAtHome));
+  }
+
+  @Put('cooking-plans/:id/frozen/:componentId')
+  @HttpCode(204)
+  setComponentFrozen(
+    @UserId() userId: string,
+    @Param(parse(PlanComponentParams)) { id, componentId }: PlanComponentParams,
+    @Body(parse(SetComponentFrozenCommand)) { isFrozen }: SetComponentFrozenCommand,
+  ) {
+    return this.commandBus.execute(new SetComponentFrozen(userId, id, componentId, isFrozen));
   }
 
   @Put('cooking-plans/:id/tasks/:key')

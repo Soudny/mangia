@@ -12,6 +12,7 @@ import { usePlanStores } from '../hooks/use-plan-stores';
 import { usePlanTab } from '../hooks/use-plan-tab';
 import { problemText } from '../model/problem-text';
 import { toBuyCount } from '../model/shopping-list';
+import { FreezerPanel } from './freezer-panel';
 import { PlanReviewsPanel } from './plan-reviews-panel';
 import { PlanTimelinePanel } from './plan-timeline-panel';
 import { ShoppingList } from './shopping-list';
@@ -44,6 +45,7 @@ export function CookingPlanView({ plan }: Props) {
           {problemText(t, problem)}
         </Alert>
       ))}
+      <FreezerPanel plan={plan} />
       <PlanTabs tab={tab} onChange={setTab} />
       {tab === 'timeline' ? (
         <PlanTimelinePanel

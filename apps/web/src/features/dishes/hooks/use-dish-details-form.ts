@@ -17,6 +17,7 @@ export function useDishDetailsForm(dish: DishDetails) {
       description: dish.description ?? '',
       course: dish.course,
       storeBoughtIngredientId: dish.storeBought?.id ?? null,
+      canFreeze: dish.canFreeze,
     },
   });
   const name = useWatch({ control: form.control, name: 'name' });

@@ -32,6 +32,8 @@ export class UpdateDishHandler implements ICommandHandler<UpdateDish, void> {
     }
     if (changes.course && dish.kind !== 'dish')
       throw ValidationError.invalidInput([{ path: 'course', message: 'Only dishes have a course' }]);
+    if (changes.canFreeze && dish.kind !== 'component')
+      throw ValidationError.invalidInput([{ path: 'canFreeze', message: 'Only components can be frozen' }]);
     if (changes.imageId) await this.photos.owned(userId, changes.imageId);
     if (Object.keys(changes).length === 0) return;
     await this.dishes.update(id, changes);

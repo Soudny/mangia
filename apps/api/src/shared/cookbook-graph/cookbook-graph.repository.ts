@@ -32,7 +32,14 @@ export class CookbookGraphRepository {
         .where(eq(ingredients.userId, userId)),
       linkedProductsOf(this.db, userId),
       this.db
-        .select({ id: dishes.id, name: dishes.name, kind: dishes.kind, course: dishes.course, mainVersionId: dishes.championVariantId })
+        .select({
+          id: dishes.id,
+          name: dishes.name,
+          kind: dishes.kind,
+          course: dishes.course,
+          canFreeze: dishes.canFreeze,
+          mainVersionId: dishes.championVariantId,
+        })
         .from(dishes)
         .where(eq(dishes.userId, userId)),
       this.versions(userId),

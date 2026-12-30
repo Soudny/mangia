@@ -18,6 +18,7 @@ export function DishSummary({ dish, onEdit, onShare, onDelete }: Props) {
         </div>
         {dish.description ? <p className="mt-1 max-w-prose text-muted">{dish.description}</p> : null}
         {dish.storeBought ? <p className="mt-1 text-sm text-muted">{t('dishes.canBeBought', { name: dish.storeBought.name })}</p> : null}
+        {dish.canFreeze ? <p className="mt-1 text-sm text-muted">{t('dishes.canFreeze')}</p> : null}
         {dish.sourceUrl ? (
           <p className="mt-1 text-sm text-muted">
             {t('dishes.startingPoint')}:{' '}

@@ -18,6 +18,8 @@ export const DishListItem = z.object({
   mainVersionName: z.string().nullable(),
   versionCount: z.number().int(),
   storeBought: StoreBoughtIngredient.nullable(),
+  /** A component that can be made in advance and frozen: a cooking plan can skip making it. Always false for dishes. */
+  canFreeze: z.boolean(),
   /** The dish's photo, or null. */
   imageId: ImageId.nullable(),
   /** How long before serving to start its main version, components included; 0 when it is all done at once. */

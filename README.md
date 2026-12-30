@@ -87,6 +87,10 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   tabs. The list shows a row per plan, newest first: its dishes, servings, how
   many days it takes and how much is ticked off, with archive and delete.
   Archived plans are kept out of the list until you show them.
+  - **Freezer**: a component can be marked as one to make in advance and
+    freeze (its Edit button). A plan that uses it asks whether it is already in
+    the freezer; if so, the plan skips making it, and what it needs (its own
+    components' ingredients too) comes off the shopping list and the prices.
   - **Timeline**: what to do and when, counted back from serving and grouped
     by day (days before, cook day). Each recipe's method is split where it
     waits ("mix and knead, then leave it for 1 day"); components come before

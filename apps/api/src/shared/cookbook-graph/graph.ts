@@ -38,6 +38,10 @@ export type GraphDish = {
   name: string;
   kind: DishKind;
   course?: Course | null;
+  /** A component that can be made in advance and frozen. */
+  canFreeze?: boolean;
+  /** In a cooking plan: the cook has it premade in the freezer (see `withFrozen`). */
+  isFrozen?: boolean;
   mainVersionId: number | null;
   versionIds: number[];
 };
@@ -84,4 +88,23 @@ export function withChosenVersions(graph: CookbookGraph, chosen: ReadonlyMap<num
     if (dish?.versionIds.includes(versionId)) dishes.set(dishId, { ...dish, mainVersionId: versionId });
   }
   return { ...graph, dishes };
+}
+
+/**
+ * The cookbook with the components in `frozenIds` already made and in the freezer: each stands as a recipe that needs
+ * nothing and takes no time, so whatever is worked out for the dishes that use them leaves out making them.
+ */
+export function withFrozen(graph: CookbookGraph, frozenIds: ReadonlySet<number>): CookbookGraph {
+  if (frozenIds.size === 0) return graph;
+  const dishes = new Map(graph.dishes);
+  const versions = new Map(graph.versions);
+  for (const id of frozenIds) {
+    const dish = dishes.get(id);
+    if (dish?.kind !== 'component') continue;
+    // No stored version has a negative id.
+    const versionId = -id;
+    versions.set(versionId, { id: versionId, dishId: id, lines: [] });
+    dishes.set(id, { ...dish, isFrozen: true, mainVersionId: versionId });
+  }
+  return { ...graph, dishes, versions };
 }

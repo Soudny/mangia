@@ -59,6 +59,13 @@ export const PlanTaskParams = z.object({
 });
 export type PlanTaskParams = z.infer<typeof PlanTaskParams>;
 
+/** Says whether the cook has a component premade in the freezer, so the plan neither makes it nor shops for it. */
+export const SetComponentFrozenCommand = z.object({ isFrozen: z.boolean() });
+export type SetComponentFrozenCommand = z.infer<typeof SetComponentFrozenCommand>;
+
+export const PlanComponentParams = z.object({ id: Id, componentId: Id });
+export type PlanComponentParams = z.infer<typeof PlanComponentParams>;
+
 export const PlanItemParams = z.object({ id: Id, ingredientId: Id });
 export type PlanItemParams = z.infer<typeof PlanItemParams>;
 
@@ -154,6 +161,10 @@ export const PlanTask = z.object({
 });
 export type PlanTask = z.infer<typeof PlanTask>;
 
+/** A component of the plan's dishes that can be frozen, and whether the cook has it in the freezer already. */
+export const FreezableComponent = z.object({ id: Id, name: z.string(), forDishes: z.array(z.string()), isFrozen: z.boolean() });
+export type FreezableComponent = z.infer<typeof FreezableComponent>;
+
 export const CookingPlanDetails = z.object({
   id: Id,
   name: z.string(),
@@ -161,6 +172,8 @@ export const CookingPlanDetails = z.object({
   isArchived: z.boolean(),
   chains: z.array(z.string()),
   dishes: z.array(PlannedDish),
+  /** Components the cook may have premade and frozen; what a frozen one needs is in neither the items nor the timeline. */
+  freezable: z.array(FreezableComponent),
   items: z.array(ShoppingListItem),
   /** What to do and when, earliest first. */
   timeline: z.array(PlanTask),

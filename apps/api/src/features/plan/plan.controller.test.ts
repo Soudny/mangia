@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouteTestApp, TEST_USER, type RouteTestApp } from '../../shared/testing/create-route-test-app.js';
 import { CreateCookingPlan } from './commands/create-cooking-plan/create-cooking-plan.handler.js';
 import { SaveDishReview } from './commands/save-dish-review/save-dish-review.handler.js';
+import { SetComponentFrozen } from './commands/set-component-frozen/set-component-frozen.handler.js';
 import { SetItemAtHome } from './commands/set-item-at-home/set-item-at-home.handler.js';
 import { SetTaskDone } from './commands/set-task-done/set-task-done.handler.js';
 import { UpdateCookingPlan } from './commands/update-cooking-plan/update-cooking-plan.handler.js';
@@ -101,6 +102,15 @@ describe('PlanController', () => {
 
     expect(response.status).toBe(204);
     expect(test.execute.command).toHaveBeenCalledWith(new SetItemAtHome(TEST_USER.id, 3, 7, true));
+  });
+
+  it('marks a component as premade and frozen', async () => {
+    test.execute.command.mockResolvedValue(undefined);
+
+    const response = await request(test.server).put('/cooking-plans/3/frozen/20').send({ isFrozen: true });
+
+    expect(response.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new SetComponentFrozen(TEST_USER.id, 3, 20, true));
   });
 
   it('ticks a timeline task off, refusing a malformed key', async () => {

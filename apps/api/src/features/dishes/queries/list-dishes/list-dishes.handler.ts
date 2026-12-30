@@ -57,6 +57,7 @@ export class ListDishesHandler implements IQueryHandler<ListDishes, DishListItem
         dish.storeBoughtIngredientId !== null && storeBoughtName !== null
           ? { id: dish.storeBoughtIngredientId, name: storeBoughtName }
           : null,
+      canFreeze: dish.canFreeze,
       imageId: dish.imageId,
       leadMinutes: dishLead(graph, dish.id),
       sourceUrl: dish.sourceUrl,

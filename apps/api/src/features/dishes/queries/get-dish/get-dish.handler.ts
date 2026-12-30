@@ -49,6 +49,7 @@ export class GetDishHandler implements IQueryHandler<GetDish, DishDetails> {
       mainVersionName: main?.name ?? null,
       versionCount: versionRows.length,
       storeBought,
+      canFreeze: dish.canFreeze,
       imageId: dish.imageId,
       leadMinutes: dishLead(graph, dish.id),
       sourceUrl: dish.sourceUrl,

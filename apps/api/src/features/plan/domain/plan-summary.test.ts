@@ -39,6 +39,7 @@ const plan = (overrides: Partial<CookingPlanDetails>): CookingPlanDetails => ({
   items: [],
   timeline: [],
   choices: [],
+  freezable: [],
   problems: [],
   ...overrides,
 });

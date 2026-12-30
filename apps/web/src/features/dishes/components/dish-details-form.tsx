@@ -46,6 +46,17 @@ export function DishDetailsForm({ register, storeBoughtChoices, canSave, onSubmi
           <p className="mt-1 text-xs text-muted">{t('dishes.storeBoughtHelp')}</p>
         </div>
       ) : null}
+      {storeBoughtChoices ? (
+        <div>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" className="size-4 shrink-0" aria-describedby="dish-can-freeze-help" {...register('canFreeze')} />
+            {t('dishes.canFreeze')}
+          </label>
+          <p id="dish-can-freeze-help" className="mt-1 text-xs text-muted">
+            {t('dishes.canFreezeHelp')}
+          </p>
+        </div>
+      ) : null}
       <div className="flex gap-2">
         <button type="submit" className="btn-primary" disabled={!canSave}>
           {t('common.save')}

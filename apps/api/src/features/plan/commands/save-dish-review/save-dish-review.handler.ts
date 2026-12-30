@@ -1,12 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { Command, CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { SaveDishReviewCommand } from '@mangia/contracts/lab';
-import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
 import { DB, type Db } from '../../../../shared/db/db.module.js';
 import { NotFoundError, ValidationError } from '../../../../shared/errors/app-error.js';
-import { planGraph } from '../../cooking-plan.reader.js';
 import { CookingPlansRepository } from '../../cooking-plans.repository.js';
 import { cookedVersionId, dishIngredientIds } from '../../domain/plan-reviews.js';
+import { PlanCookbookReader } from '../../plan-cookbook.reader.js';
 import { PlanReviewsRepository } from '../../plan-reviews.repository.js';
 
 export class SaveDishReview extends Command<void> {
@@ -32,15 +31,14 @@ export class SaveDishReviewHandler implements ICommandHandler<SaveDishReview, vo
     @Inject(DB) private readonly db: Db,
     private readonly plans: CookingPlansRepository,
     private readonly reviews: PlanReviewsRepository,
-    private readonly graphs: CookbookGraphRepository,
+    private readonly cookbooks: PlanCookbookReader,
   ) {}
 
   async execute({ userId, planId, dishId, input }: SaveDishReview): Promise<void> {
     await this.plans.owned(userId, planId);
-    const [planned, cookbook] = await Promise.all([this.plans.dishes([planId]), this.graphs.load(userId)]);
+    const { planned, graph } = await this.cookbooks.load(userId, planId);
     const dish = planned.find((row) => row.dishId === dishId);
     if (!dish) throw new NotFoundError('Planned dish');
-    const graph = planGraph(cookbook, planned);
     const versionId = cookedVersionId(graph, dishId);
     if (versionId === null) throw new ValidationError('needs_one_version', 'The dish has no version to review');
     const used = new Set(dishIngredientIds(graph, dish));

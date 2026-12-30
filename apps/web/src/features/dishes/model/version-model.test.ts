@@ -24,6 +24,7 @@ const dish = (mainVersionId: number | null, ids: number[]): DishDetails => ({
   mainVersionName: null,
   versionCount: ids.length,
   storeBought: null,
+  canFreeze: false,
   imageId: null,
   leadMinutes: 0,
   sourceUrl: null,

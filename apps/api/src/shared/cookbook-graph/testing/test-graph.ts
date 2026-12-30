@@ -24,6 +24,7 @@ type DishOptions = {
   waitMinutes?: number;
   makeAheadMinutes?: number;
   instructions?: string;
+  canFreeze?: boolean;
 };
 
 export class GraphBuilder {
@@ -53,6 +54,7 @@ export class GraphBuilder {
       name,
       kind: opts.kind ?? 'dish',
       course: opts.course ?? null,
+      canFreeze: opts.canFreeze ?? false,
       mainVersionId: opts.noMain ? null : versionId,
       versionIds: [versionId],
     });

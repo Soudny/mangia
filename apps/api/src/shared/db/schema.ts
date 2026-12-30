@@ -187,6 +187,8 @@ export const dishes = pgTable(
     }),
     /** A component's store-bought stand-in: the ingredient you can buy instead of making it. */
     storeBoughtIngredientId: integer('store_bought_ingredient_id').references(() => ingredients.id, { onDelete: 'set null' }),
+    /** A component that can be made in advance and frozen. */
+    canFreeze: boolean('can_freeze').notNull().default(false),
     imageId: uuid('image_id').references(() => images.id, { onDelete: 'set null' }),
     /** The link the dish was read from: its starting point. */
     sourceUrl: text('source_url'),
@@ -498,6 +500,20 @@ export const cookingPlanAtHome = pgTable(
     hasAtHome: boolean('has_at_home').notNull(),
   },
   (t) => [primaryKey({ columns: [t.planId, t.ingredientId] }), index('cooking_plan_at_home_ingredient_idx').on(t.ingredientId)],
+);
+
+/** The components the cook has premade in the freezer: the plan skips making them and shopping for them. */
+export const cookingPlanFrozen = pgTable(
+  'cooking_plan_frozen',
+  {
+    planId: integer('plan_id')
+      .notNull()
+      .references(() => cookingPlans.id, { onDelete: 'cascade' }),
+    componentId: integer('component_id')
+      .notNull()
+      .references(() => dishes.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.planId, t.componentId] }), index('cooking_plan_frozen_component_idx').on(t.componentId)],
 );
 
 /** The timeline tasks the cook ticked off, by task key (see `PlanTask.key`). */

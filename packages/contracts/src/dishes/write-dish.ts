@@ -32,6 +32,8 @@ export const UpdateDishCommand = z.object({
   course: Course.nullable().optional(),
   /** Components only: the ingredient to buy instead of making it, or null for none. */
   storeBoughtIngredientId: Id.nullable().optional(),
+  /** Components only: whether it can be made in advance and frozen. */
+  canFreeze: z.boolean().optional(),
   /** The dish's photo, or null for none. */
   imageId: ImageId.nullable().optional(),
 });

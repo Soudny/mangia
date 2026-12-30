@@ -15,6 +15,7 @@ const component = (id: number, name: string, storeBought: { id: number; name: st
   mainVersionName: null,
   versionCount: 1,
   storeBought,
+  canFreeze: false,
   imageId: null,
   leadMinutes: 0,
   sourceUrl: null,

@@ -1,5 +1,5 @@
 import type { Ref } from '@mangia/contracts/cookbook';
-import type { PlanTask } from '@mangia/contracts/plan';
+import type { FreezableComponent, PlanTask } from '@mangia/contracts/plan';
 import type { CookbookGraph, GraphLine, GraphVersion } from '../../../shared/cookbook-graph/graph.js';
 import { methodSessions } from './method-sessions.js';
 import { createResolver, mainVersionOf, NOTHING_ON_HAND } from './resolve.js';
@@ -70,7 +70,7 @@ function recipeTasks(graph: CookbookGraph, recipe: MadeRecipe, doneKeys: Readonl
       kind: 'cook',
       minutesBefore: times[index] ?? 0,
       recipe: { id: recipe.id, name: dish?.name ?? '?', isComponent: dish?.kind === 'component' },
-      forDishes: [...recipe.forDishes].sort((a, b) => a.localeCompare(b)),
+      forDishes: dishNames(recipe),
       session: index + 1,
       sessionCount: sessions.length,
       steps: session.steps,
@@ -93,14 +93,33 @@ const shopTask = (minutesBefore: number, doneKeys: ReadonlySet<string>): PlanTas
   isDone: doneKeys.has(SHOP_TASK_KEY),
 });
 
-/**
- * What to do for the planned dishes and when, earliest first: each recipe's method in sessions split at its waits,
- * components before what uses them, and the shopping before the first recipe that needs something bought.
- */
-export function cookingTimeline(graph: CookbookGraph, dishIds: readonly number[], options: TimelineOptions): PlanTask[] {
+/** Every recipe the planned dishes are made with, components in the freezer included. */
+function recipesOf(graph: CookbookGraph, dishIds: readonly number[]): MadeRecipe[] {
   const collector = new RecipeCollector(graph);
   for (const dishId of dishIds) collector.collect(dishId, 0, graph.dishes.get(dishId)?.name ?? '?');
-  const recipes = [...collector.recipes.values()];
+  return [...collector.recipes.values()];
+}
+
+const dishNames = (recipe: MadeRecipe) => [...recipe.forDishes].sort((a, b) => a.localeCompare(b));
+
+/** The components of the planned dishes that can be frozen, by name; one planned to be made itself is not offered. */
+export function freezableComponents(graph: CookbookGraph, dishIds: readonly number[]): FreezableComponent[] {
+  return recipesOf(graph, dishIds)
+    .flatMap((recipe): FreezableComponent[] => {
+      const dish = graph.dishes.get(recipe.id);
+      const isFrozen = dish?.isFrozen ?? false;
+      if (dish?.kind !== 'component' || dishIds.includes(recipe.id) || !(dish.canFreeze || isFrozen)) return [];
+      return [{ id: dish.id, name: dish.name, forDishes: dishNames(recipe), isFrozen }];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * What to do for the planned dishes and when, earliest first: each recipe's method in sessions split at its waits,
+ * components before what uses them (one in the freezer is not made), and the shopping before the first recipe that needs something bought.
+ */
+export function cookingTimeline(graph: CookbookGraph, dishIds: readonly number[], options: TimelineOptions): PlanTask[] {
+  const recipes = recipesOf(graph, dishIds).filter((recipe) => !graph.dishes.get(recipe.id)?.isFrozen);
   const depthOf = new Map(recipes.map((recipe) => [recipe.id, recipe.depth]));
   const tasks = recipes.flatMap((recipe) => recipeTasks(graph, recipe, options.doneKeys));
   if (options.shopByMinutes !== null) tasks.push(shopTask(options.shopByMinutes, options.doneKeys));

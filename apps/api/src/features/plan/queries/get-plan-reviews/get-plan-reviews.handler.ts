@@ -1,10 +1,9 @@
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import type { PlanReviews } from '@mangia/contracts/lab';
-import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
 import { ProductVerdictsRepository } from '../../../../shared/product-verdicts/product-verdicts.repository.js';
-import { planGraph } from '../../cooking-plan.reader.js';
 import { CookingPlansRepository } from '../../cooking-plans.repository.js';
 import { toPlanReviews } from '../../domain/plan-reviews.js';
+import { PlanCookbookReader } from '../../plan-cookbook.reader.js';
 import { PlanReviewsRepository } from '../../plan-reviews.repository.js';
 
 export class GetPlanReviews extends Query<PlanReviews> {
@@ -22,22 +21,18 @@ export class GetPlanReviewsHandler implements IQueryHandler<GetPlanReviews, Plan
   constructor(
     private readonly plans: CookingPlansRepository,
     private readonly reviews: PlanReviewsRepository,
-    private readonly graphs: CookbookGraphRepository,
+    private readonly cookbooks: PlanCookbookReader,
     private readonly verdicts: ProductVerdictsRepository,
   ) {}
 
   async execute({ userId, planId }: GetPlanReviews): Promise<PlanReviews> {
     await this.plans.owned(userId, planId);
-    const [planned, reviews, cookbook] = await Promise.all([
-      this.plans.dishes([planId]),
-      this.reviews.ofPlan(planId),
-      this.graphs.load(userId),
-    ]);
+    const [{ planned, graph }, reviews] = await Promise.all([this.cookbooks.load(userId, planId), this.reviews.ofPlan(planId)]);
     const earlier = await this.verdicts.forDishes(
       userId,
       planned.map((dish) => dish.dishId),
       planId,
     );
-    return { dishes: toPlanReviews(planGraph(cookbook, planned), planned, reviews, earlier) };
+    return { dishes: toPlanReviews(graph, planned, reviews, earlier) };
   }
 }
