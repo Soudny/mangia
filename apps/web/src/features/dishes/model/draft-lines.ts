@@ -2,11 +2,15 @@ import { newDraftKey } from '@/shared/drafts/new-draft-key';
 import type { NamedRef, Tier } from '@mangia/contracts/cookbook';
 import type { LineView } from '@mangia/contracts/dishes';
 
-export type DraftOption = { key: string; ref: NamedRef | null; tier: Tier; note: string };
+/** An ingredient the cook does not have yet, created when the recipe is saved. */
+export type NewItem = { name: string; isStaple: boolean };
+
+/** What an option or line names: `ref`, or `newItem` while there is no `ref`. */
+export type DraftOption = { key: string; ref: NamedRef | null; newItem?: NewItem; tier: Tier; note: string };
 
 type DraftExtras = { key: string; quantity: string; unit: string; note: string };
 
-export type DraftItemLine = DraftExtras & { kind: 'item'; ref: NamedRef | null };
+export type DraftItemLine = DraftExtras & { kind: 'item'; ref: NamedRef | null; newItem?: NewItem };
 export type DraftSlotLine = DraftExtras & { kind: 'slot'; slotName: string; options: DraftOption[] };
 export type DraftLine = DraftItemLine | DraftSlotLine;
 

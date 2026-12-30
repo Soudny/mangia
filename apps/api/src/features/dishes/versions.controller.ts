@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { IdParams } from '@mangia/contracts/common';
-import { CreateVariationCommand, SaveVersionLinesCommand, UpdateVersionCommand } from '@mangia/contracts/dishes';
+import { CreateVariationCommand, ReviseVersionQuery, SaveVersionLinesCommand, UpdateVersionCommand } from '@mangia/contracts/dishes';
 import { UserId } from '../../shared/http/current-user.decorator.js';
 import { parse } from '../../shared/http/zod-validation.pipe.js';
 import { CreateVariation } from './commands/create-variation/create-variation.handler.js';
@@ -10,6 +10,7 @@ import { SaveVersionLines } from './commands/save-version-lines/save-version-lin
 import { SetMainVersion } from './commands/set-main-version/set-main-version.handler.js';
 import { UpdateVersion } from './commands/update-version/update-version.handler.js';
 import { GetVersion } from './queries/get-version/get-version.handler.js';
+import { ReviseVersion } from './queries/revise-version/revise-version.handler.js';
 
 @Controller('versions')
 export class VersionsController {
@@ -41,6 +42,13 @@ export class VersionsController {
     @Body(parse(SaveVersionLinesCommand)) body: SaveVersionLinesCommand,
   ) {
     return this.commandBus.execute(new SaveVersionLines(userId, id, body.lines));
+  }
+
+  /** The recipe being edited, changed as the cook asks. A read with a large body, so it is a POST. It never writes. */
+  @Post(':id/revision')
+  @HttpCode(200)
+  revise(@UserId() userId: string, @Param(parse(IdParams)) { id }: IdParams, @Body(parse(ReviseVersionQuery)) body: ReviseVersionQuery) {
+    return this.queryBus.execute(new ReviseVersion(userId, id, body));
   }
 
   @Post(':id/variations')

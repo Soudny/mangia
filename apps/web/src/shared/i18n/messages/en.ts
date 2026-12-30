@@ -238,6 +238,9 @@ export const en = {
   recipeSource: {
     language: 'Recipe language',
     languageHelp: 'Written in this language: translated if the source is in the other.',
+    adjustments: 'What would you do differently?',
+    adjustmentsHelp: 'Claude works it into the ingredients and the steps right away.',
+    adjustmentsPlaceholder: 'e.g. Skip the cream, it was too heavy last time. Half the sugar.',
     linkPlaceholder: 'https://…',
     pastePlaceholder: 'Paste the recipe, a video description or transcript, or your own notes…',
     read: 'Fill in from recipe',
@@ -251,6 +254,16 @@ export const en = {
     deletedReason: 'Why: {reason}',
     deletedNoReason: 'You didn’t say why.',
     readAnyway: 'Read it anyway',
+  },
+  revise: {
+    title: 'Say what to change',
+    help: 'Claude changes the ingredients and the steps together. Nothing is saved until you save it.',
+    placeholder: 'e.g. Use coconut milk instead of cream, and make it for 6',
+    send: 'Change the recipe',
+    revising: 'Changing…',
+    undo: 'Undo the change',
+    check: 'Check it below, then save.',
+    newIngredient: 'new',
   },
   newDish: {
     howToStart: 'How do you want to start?',

@@ -2,10 +2,9 @@ import { Logger } from '@nestjs/common';
 import { Query, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import type { DraftRecipeIngredient, ReadRecipeSourceQuery, RecipeDraft } from '@mangia/contracts/dishes';
 import { CookbookGraphRepository } from '../../../../shared/cookbook-graph/cookbook-graph.repository.js';
-import type { CookbookGraph } from '../../../../shared/cookbook-graph/graph.js';
 import { RecipeNotFoundError } from '../../../../shared/errors/app-error.js';
 import { requestLang } from '../../../../shared/http/request-lang.js';
-import type { CookbookCatalogue } from '../../domain/catalogue.js';
+import { toCatalogue } from '../../domain/catalogue.js';
 import {
   allIngredients,
   applyMatches,
@@ -26,11 +25,6 @@ export class ReadRecipeSource extends Query<RecipeDraft> {
     super();
   }
 }
-
-const toCatalogue = (graph: CookbookGraph): CookbookCatalogue => ({
-  ingredients: [...graph.ingredients.values()].map(({ id, name, nameHr, nameEn }) => ({ id, name, nameHr, nameEn })),
-  components: [...graph.dishes.values()].filter((dish) => dish.kind === 'component').map(({ id, name }) => ({ id, name })),
-});
 
 @QueryHandler(ReadRecipeSource)
 export class ReadRecipeSourceHandler implements IQueryHandler<ReadRecipeSource, RecipeDraft> {

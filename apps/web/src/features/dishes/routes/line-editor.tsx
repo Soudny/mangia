@@ -24,11 +24,12 @@ export function LineEditor({ line, isFirst, isLast, excludeComponentId, onChange
         {line.kind === 'item' ? (
           <RefPicker
             value={line.ref}
+            newName={line.newItem?.name}
             onChange={(ref) => {
               onChange({ ...line, ref });
             }}
             excludeComponentId={excludeComponentId}
-            shouldAutoFocus={!line.ref}
+            shouldAutoFocus={!line.ref && !line.newItem}
           />
         ) : (
           <input

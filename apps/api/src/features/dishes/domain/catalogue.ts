@@ -1,5 +1,6 @@
 import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
 import { ingredientNames } from '@mangia/contracts/ingredients';
+import type { CookbookGraph } from '../../../shared/cookbook-graph/graph.js';
 
 /** Something the cook has: its name, and for an ingredient its Croatian and English names. */
 type Named = { id: number; name: string; nameHr?: string | null; nameEn?: string | null };
@@ -17,6 +18,11 @@ export const namesOf = (item: Named): string[] => {
 
 /** The cook's ingredients and components, which read ingredients are matched against. */
 export type CookbookCatalogue = { ingredients: Named[]; components: Named[] };
+
+export const toCatalogue = (graph: CookbookGraph): CookbookCatalogue => ({
+  ingredients: [...graph.ingredients.values()].map(({ id, name, nameHr, nameEn }) => ({ id, name, nameHr, nameEn })),
+  components: [...graph.dishes.values()].filter((dish) => dish.kind === 'component').map(({ id, name }) => ({ id, name })),
+});
 
 export const catalogueKey = (ref: Ref): string => `${ref.type === 'ingredient' ? 'i' : 'c'}${String(ref.id)}`;
 

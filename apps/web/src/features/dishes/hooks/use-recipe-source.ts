@@ -19,7 +19,9 @@ export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeD
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
   const [language, setLanguage] = useState<Lang>(lang);
-  const source = ReadRecipeSourceQuery.safeParse(mode === 'url' ? { kind: 'url', url, language } : { kind: 'text', text, language });
+  const [adjustments, setAdjustments] = useState('');
+  const options = { language, adjustments: adjustments.trim() || undefined };
+  const source = ReadRecipeSourceQuery.safeParse(mode === 'url' ? { kind: 'url', url, ...options } : { kind: 'text', text, ...options });
   const deletedBefore: DeletedDish[] = deletions.data ?? [];
   const isBusy = readSource.isPending || deletions.isPending;
 
@@ -44,6 +46,9 @@ export function useRecipeSource(mode: RecipeSourceMode, onDraft: (draft: RecipeD
     /** The language the recipe is written in. */
     language,
     changeLanguage: setLanguage,
+    /** What the cook wants done differently from the source, in their own words. */
+    adjustments,
+    changeAdjustments: setAdjustments,
     canRead: source.success && !isBusy && deletedBefore.length === 0,
     isReading: isBusy,
     isFilled: readSource.isSuccess,

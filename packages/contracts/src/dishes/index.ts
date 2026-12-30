@@ -3,6 +3,7 @@ export * from './dish-details.js';
 export * from './dish-list-item.js';
 export * from './line.js';
 export * from './recipe-source.js';
+export * from './revise-version.js';
 export * from './save-version-lines.js';
 export * from './store-bought.js';
 export * from './timing.js';

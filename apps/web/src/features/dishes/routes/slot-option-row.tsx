@@ -17,6 +17,7 @@ export function SlotOptionRow({ option, excludeComponentId, canRemove, onChange,
     <div className="flex flex-wrap items-center gap-2">
       <RefPicker
         value={option.ref}
+        newName={option.newItem?.name}
         onChange={(ref) => {
           onChange({ ...option, ref });
         }}

@@ -33,7 +33,9 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   first asks which language to write the recipe in (Croatian or English, the
   UI's by default) and translates it when the source is in the other. A read
   recipe is metric: ounces, pounds and cups become grams or millilitres,
-  °F becomes °C and inches centimetres; spoons, pinches, cloves and cans stay. The method
+  °F becomes °C and inches centimetres; spoons, pinches, cloves and cans stay.
+  Before reading, the cook can also say what they would do differently ("skip
+  the cream, half the sugar"), which is worked into the ingredients and steps. The method
   stays plain text, with tools for it: Enter continues the numbered steps, and
   buttons add a step, number the lines, put a pause or a photo on the step the
   cursor is in, and preview it as the recipe page shows it. A dish read from
@@ -42,6 +44,11 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   it only if you choose "Read it anyway". Links count as the same without
   `www.`, tracking parameters or a trailing slash, and a YouTube video counts
   as the same however its link is written.
+- **Editing by asking**: when editing a recipe, the cook can say what to change
+  ("coconut milk instead of cream, for 6") and Claude changes the ingredients,
+  method, servings and timing together, in the form, for them to check, undo or
+  ask again. Nothing is saved, and no new ingredient created, until they save.
+  Needs `ANTHROPIC_API_KEY`, like recipe import.
 - **Variations**: a version copied from another highlights what differs from
   it: ingredients and steps added, changed (amount, note, options, wording or
   wait) or taken out (struck through). Hovering one, or tapping its tag, shows

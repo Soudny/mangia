@@ -32,6 +32,21 @@ function lineToInput(line: DraftLine): LineInput | DraftProblem {
   return { kind: 'item', ref: toRef(line.ref), ...extrasOf(line) };
 }
 
+const isNamed = ({ ref, newItem }: Pick<DraftOption, 'ref' | 'newItem'>) => ref !== null || newItem !== undefined;
+
+/** What keeps the lines from being saved, or null. A new ingredient is no problem: saving creates it. */
+export function draftProblem(drafts: readonly DraftLine[]): DraftProblem | null {
+  for (const draft of drafts) {
+    if (draft.kind === 'item') {
+      if (!isNamed(draft)) return 'missingRef';
+      continue;
+    }
+    if (!draft.slotName.trim() || !draft.options.some(isNamed)) return 'missingChoiceName';
+    if (!draft.options.every(isNamed)) return 'missingRef';
+  }
+  return null;
+}
+
 export function fromDrafts(drafts: readonly DraftLine[]): Conversion {
   const lines: LineInput[] = [];
   for (const draft of drafts) {

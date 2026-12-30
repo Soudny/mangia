@@ -240,6 +240,9 @@ export const hr: Messages = {
   recipeSource: {
     language: 'Jezik recepta',
     languageHelp: 'Recept se piše na ovom jeziku: prevodi se ako je izvor na drugom.',
+    adjustments: 'Što bi drukčije?',
+    adjustmentsHelp: 'Claude to odmah uklopi u sastojke i korake.',
+    adjustmentsPlaceholder: 'npr. Bez vrhnja, prošli put je bilo preteško. Upola manje šećera.',
     linkPlaceholder: 'https://…',
     pastePlaceholder: 'Zalijepi recept, opis ili transkript videa, ili svoje bilješke…',
     read: 'Ispuni iz recepta',
@@ -253,6 +256,16 @@ export const hr: Messages = {
     deletedReason: 'Zašto: {reason}',
     deletedNoReason: 'Nisi napisao zašto.',
     readAnyway: 'Ipak pročitaj',
+  },
+  revise: {
+    title: 'Reci što želiš promijeniti',
+    help: 'Claude mijenja sastojke i korake zajedno. Ništa se ne sprema dok ne spremiš.',
+    placeholder: 'npr. Umjesto vrhnja stavi kokosovo mlijeko i preračunaj za 6 osoba',
+    send: 'Promijeni recept',
+    revising: 'Mijenjam…',
+    undo: 'Poništi promjenu',
+    check: 'Provjeri recept ispod pa spremi.',
+    newIngredient: 'novo',
   },
   newDish: {
     howToStart: 'Kako želiš početi?',

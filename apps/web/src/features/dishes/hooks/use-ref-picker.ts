@@ -10,11 +10,13 @@ import { useCloseOnOutsideClick } from './use-close-on-outside-click';
 type Options = {
   wrapperRef: RefObject<HTMLElement | null>;
   value: NamedRef | null;
+  /** Shown while there is no `value`: a new ingredient that is created when the recipe is saved. */
+  pendingName?: string;
   onChange: (ref: NamedRef) => void;
   excludeComponentId?: number;
 };
 
-export function useRefPicker({ wrapperRef, value, onChange, excludeComponentId }: Options) {
+export function useRefPicker({ wrapperRef, value, pendingName = '', onChange, excludeComponentId }: Options) {
   const ingredients = useIngredients();
   const components = useDishes('component');
   const createIngredient = useCreateIngredient();
@@ -22,7 +24,7 @@ export function useRefPicker({ wrapperRef, value, onChange, excludeComponentId }
   const [typed, setTyped] = useState<string | null>(null);
   const [active, setActive] = useState(0);
 
-  const text = typed ?? value?.name ?? '';
+  const text = typed ?? value?.name ?? pendingName;
   const ingredientList = ingredients.data ?? [];
   const options = pickerOptions({ ingredients: ingredientList, components: components.data ?? [], text, value, excludeComponentId });
   const canCreate = canCreateIngredient(ingredientList, text, value);

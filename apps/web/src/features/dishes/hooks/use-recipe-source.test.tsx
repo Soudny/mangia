@@ -54,7 +54,7 @@ describe('useRecipeSource', () => {
     expect(onDraft).toHaveBeenCalledWith(DRAFT, 'https://example.com/pancakes');
   });
 
-  it('writes the recipe in the app’s language unless the cook picks the other', async () => {
+  it('writes the recipe in the app’s language unless the cook picks the other, with their adjustments', async () => {
     let body: unknown;
     server.use(
       http.post('/api/dishes/read-source', async ({ request }) => {
@@ -69,13 +69,19 @@ describe('useRecipeSource', () => {
     act(() => {
       result.current.changeText('Pancakes: flour, milk and eggs; fry them.');
       result.current.changeLanguage('hr');
+      result.current.changeAdjustments(' Half the sugar ');
     });
     act(() => {
       result.current.read();
     });
 
     await waitFor(() => {
-      expect(body).toEqual({ kind: 'text', text: 'Pancakes: flour, milk and eggs; fry them.', language: 'hr' });
+      expect(body).toEqual({
+        kind: 'text',
+        text: 'Pancakes: flour, milk and eggs; fry them.',
+        language: 'hr',
+        adjustments: 'Half the sugar',
+      });
     });
   });
 

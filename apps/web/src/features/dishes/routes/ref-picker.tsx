@@ -6,16 +6,18 @@ import { useRefPicker } from '../hooks/use-ref-picker';
 
 type Props = {
   value: NamedRef | null;
+  /** The name of a new ingredient, created when the recipe is saved, while there is no `value`. */
+  newName?: string;
   onChange: (ref: NamedRef) => void;
   excludeComponentId?: number;
   shouldAutoFocus?: boolean;
 };
 
-export function RefPicker({ value, onChange, excludeComponentId, shouldAutoFocus = false }: Props) {
+export function RefPicker({ value, newName, onChange, excludeComponentId, shouldAutoFocus = false }: Props) {
   const t = useT();
   const listId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const picker = useRefPicker({ wrapperRef, value, onChange, excludeComponentId });
+  const picker = useRefPicker({ wrapperRef, value, pendingName: newName, onChange, excludeComponentId });
   return (
     <div ref={wrapperRef} className="relative min-w-0 flex-1">
       <input
@@ -36,6 +38,11 @@ export function RefPicker({ value, onChange, excludeComponentId, shouldAutoFocus
       {value?.type === 'component' && !picker.isOpen ? (
         <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted">
           {t('dishes.kindComponent')}
+        </span>
+      ) : null}
+      {!value && newName && !picker.isOpen ? (
+        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-basil">
+          {t('revise.newIngredient')}
         </span>
       ) : null}
       {picker.isOpen ? (

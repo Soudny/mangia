@@ -22,12 +22,15 @@ import { GetVersionHandler } from './queries/get-version/get-version.handler.js'
 import { ListDishesHandler } from './queries/list-dishes/list-dishes.handler.js';
 import { ListSourceDeletionsHandler } from './queries/list-source-deletions/list-source-deletions.handler.js';
 import { ReadRecipeSourceHandler } from './queries/read-recipe-source/read-recipe-source.handler.js';
+import { ReviseVersionHandler } from './queries/revise-version/revise-version.handler.js';
 import { RecipeRefsRepository } from './recipe-refs.repository.js';
 import { ClaudeIngredientMatcher } from './recipe-source/claude-ingredient-matcher.js';
 import { ClaudeRecipeReader } from './recipe-source/claude-recipe-reader.js';
+import { ClaudeRecipeReviser } from './recipe-source/claude-recipe-reviser.js';
 import { IngredientMatcher } from './recipe-source/ingredient-matcher.js';
 import { RecipePages, WebRecipePages } from './recipe-source/recipe-pages.js';
 import { RecipeReader } from './recipe-source/recipe-reader.js';
+import { RecipeReviser } from './recipe-source/recipe-reviser.js';
 import { SourceMaterials } from './recipe-source/source-material.js';
 import { SupadataTranscripts } from './recipe-source/supadata-transcripts.js';
 import { VideoTranscripts } from './recipe-source/video-transcripts.js';
@@ -54,6 +57,7 @@ import { VersionsRepository } from './versions.repository.js';
     SharedRecipeReader,
     SharedRecipeCopier,
     { provide: RecipeReader, useClass: ClaudeRecipeReader },
+    { provide: RecipeReviser, useClass: ClaudeRecipeReviser },
     { provide: IngredientMatcher, useClass: ClaudeIngredientMatcher },
     { provide: RecipePages, useClass: WebRecipePages },
     {
@@ -66,6 +70,7 @@ import { VersionsRepository } from './versions.repository.js';
     ReadRecipeSourceHandler,
     GetDishHandler,
     GetVersionHandler,
+    ReviseVersionHandler,
     CreateDishHandler,
     UpdateDishHandler,
     DeleteDishHandler,

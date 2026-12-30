@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useT } from '@/shared/i18n/use-i18n';
 import type { Lang } from '@mangia/contracts/common';
 import type { RecipeSourceMode } from '../hooks/use-recipe-source';
+import { RecipeAdjustmentsField } from './recipe-adjustments-field';
 import { RecipeLanguagePicker } from './recipe-language-picker';
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
   onTextChange: (text: string) => void;
   language: Lang;
   onLanguageChange: (language: Lang) => void;
+  adjustments: string;
+  onAdjustmentsChange: (adjustments: string) => void;
   canRead: boolean;
   isReading: boolean;
   onRead: () => void;
@@ -63,6 +66,7 @@ export function RecipeSourceFields(props: Props) {
           }}
         />
       )}
+      <RecipeAdjustmentsField value={props.adjustments} onChange={props.onAdjustmentsChange} isDisabled={props.isReading} />
       {props.children}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn-primary" disabled={!props.canRead}>

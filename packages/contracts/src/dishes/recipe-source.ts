@@ -12,10 +12,16 @@ export const SourceUrl = z
 export const CookLanguage = z.enum(['hr', 'en']);
 export type CookLanguage = z.infer<typeof CookLanguage>;
 
-/** `language` is the app's language: new ingredients are named in it when the cook has none yet to go by. */
+const readingOptions = {
+  /** The app's language: new ingredients are named in it when the cook has none yet to go by. */
+  language: CookLanguage.optional(),
+  /** What the cook wants done differently from the source, in their own words ("no cream, half the sugar"). */
+  adjustments: z.string().trim().max(2000).optional(),
+};
+
 export const ReadRecipeSourceQuery = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('url'), url: SourceUrl, language: CookLanguage.optional() }),
-  z.object({ kind: z.literal('text'), text: z.string().trim().min(20).max(50_000), language: CookLanguage.optional() }),
+  z.object({ kind: z.literal('url'), url: SourceUrl, ...readingOptions }),
+  z.object({ kind: z.literal('text'), text: z.string().trim().min(20).max(50_000), ...readingOptions }),
 ]);
 export type ReadRecipeSourceQuery = z.infer<typeof ReadRecipeSourceQuery>;
 
