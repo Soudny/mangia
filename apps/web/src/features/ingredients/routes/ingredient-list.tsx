@@ -3,6 +3,7 @@ import { useT } from '@/shared/i18n/use-i18n';
 import { useProductImages } from '@/shared/products/use-product-images';
 import { EmptyState } from '@/shared/ui/empty-state';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
+import { IngredientColumns } from '../components/ingredient-columns';
 import { IngredientFilters } from '../components/ingredient-filters';
 import { useIngredientFilter } from '../hooks/use-ingredient-filter';
 import { AddIngredientPanel } from './add-ingredient-panel';
@@ -32,18 +33,21 @@ export function IngredientList({ ingredients }: Props) {
           <IngredientFilters filter={filter} onFilter={setFilter} category={category} categories={categories} onCategory={setCategory} />
           {shown.length === 0 ? <EmptyState>{t('ingredients.noneShown')}</EmptyState> : null}
           {shown.length > 0 ? (
-            <ul className="card divide-y divide-line">
-              {shown.map((ingredient) => (
-                <IngredientRow
-                  key={ingredient.id}
-                  ingredient={ingredient}
-                  imageUrl={images[ingredient.products[0]?.ean ?? '']}
-                  onLink={() => {
-                    setLinkingId(ingredient.id);
-                  }}
-                />
-              ))}
-            </ul>
+            <div className="card @container">
+              <IngredientColumns />
+              <ul className="divide-y divide-line">
+                {shown.map((ingredient) => (
+                  <IngredientRow
+                    key={ingredient.id}
+                    ingredient={ingredient}
+                    imageUrl={images[ingredient.products[0]?.ean ?? '']}
+                    onLink={() => {
+                      setLinkingId(ingredient.id);
+                    }}
+                  />
+                ))}
+              </ul>
+            </div>
           ) : null}
         </>
       )}

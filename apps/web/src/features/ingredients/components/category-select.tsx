@@ -8,7 +8,7 @@ export function CategorySelect({ name, category, isBusy, onChange }: Props) {
   const t = useT();
   return (
     <select
-      className="input w-44 py-1 text-sm sm:w-56"
+      className="input py-1 text-sm"
       aria-label={t('ingredients.categoryOf', { name })}
       value={category ?? ''}
       disabled={isBusy}

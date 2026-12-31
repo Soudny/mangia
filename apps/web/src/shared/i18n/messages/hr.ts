@@ -155,6 +155,7 @@ export const hr: Messages = {
     filter: 'Filtriraj namirnice',
     filterCategory: 'Filtriraj po kategoriji',
     allCategories: 'Sve kategorije',
+    category: 'Kategorija',
     categoryOf: 'Kategorija: {name}',
     noneShown: 'Nijedna namirnica ne odgovara.',
     namePlaceholder: 'npr. gouda, bosiljak, žuti senf',

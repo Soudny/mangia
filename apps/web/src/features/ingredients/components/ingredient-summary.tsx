@@ -9,7 +9,7 @@ export function IngredientSummary({ ingredient, onEdit }: Props) {
   const own = lang === 'hr' ? ingredient.nameHr : ingredient.nameEn;
   const other = lang === 'hr' ? { lang: 'en', label: 'EN', name: ingredient.nameEn } : { lang: 'hr', label: 'HR', name: ingredient.nameHr };
   return (
-    <div className="min-w-40 flex-1">
+    <div className="col-span-2 min-w-0 @4xl:col-span-1">
       <button type="button" className="text-left font-semibold hover:text-basil" onClick={onEdit}>
         {ingredient.name}
       </button>

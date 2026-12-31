@@ -9,26 +9,26 @@ export function ProductLinkActions({ ingredient, onManage }: Props) {
   const [preferred, ...alternatives] = ingredient.products;
   if (!preferred) {
     return (
-      <div className="flex min-w-52 flex-wrap items-center gap-2 text-sm">
-        <button type="button" className="btn-secondary px-2.5 py-1" onClick={onManage}>
-          {t('ingredients.linkProduct')}
-        </button>
-      </div>
+      <button type="button" className="btn-secondary px-2.5 py-1 text-sm" onClick={onManage}>
+        {t('ingredients.linkProduct')}
+      </button>
     );
   }
   return (
-    <div className="flex min-w-52 flex-wrap items-center gap-2 text-sm">
-      <span className="max-w-56 truncate" title={`${preferred.label} · ${preferred.ean}`}>
+    <div className="text-sm">
+      <p className="truncate" title={`${preferred.label} · ${preferred.ean}`}>
         {preferred.label}
-      </span>
-      {alternatives.length > 0 ? (
-        <span className="chip" title={alternatives.map((product) => product.label).join('\n')}>
-          {t('ingredients.alternativesCount', { count: alternatives.length })}
-        </span>
-      ) : null}
-      <button type="button" className="text-basil hover:underline" onClick={onManage}>
-        {t('ingredients.manageProducts')}
-      </button>
+      </p>
+      <div className="flex items-center gap-2">
+        <button type="button" className="text-basil hover:underline" onClick={onManage}>
+          {t('ingredients.manageProducts')}
+        </button>
+        {alternatives.length > 0 ? (
+          <span className="chip" title={alternatives.map((product) => product.label).join('\n')}>
+            {t('ingredients.alternativesCount', { count: alternatives.length })}
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }

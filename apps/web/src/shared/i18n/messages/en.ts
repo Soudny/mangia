@@ -153,6 +153,7 @@ export const en = {
     filter: 'Filter ingredients',
     filterCategory: 'Filter by category',
     allCategories: 'All categories',
+    category: 'Category',
     categoryOf: 'Category of {name}',
     noneShown: 'No ingredients match.',
     namePlaceholder: 'e.g. Gouda, basil, yellow mustard',
