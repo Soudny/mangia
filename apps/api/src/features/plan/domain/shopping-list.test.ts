@@ -7,7 +7,7 @@ import { shoppingNeeds } from './shopping-needs.js';
 describe('toShoppingList', () => {
   const b = new GraphBuilder()
     .ingredient(1, 'Salt', { staple: true })
-    .ingredient(2, 'Flour', { ean: '123' })
+    .ingredient(2, 'Flour', { ean: '123', category: 'baking' })
     .ingredient(3, 'Basil')
     .dish(10, 'Bread', [item(ing(2), 333.333, 'g'), item(ing(1), 1, 'tsp'), item(ing(3))], { servings: 1 });
   const { needs } = shoppingNeeds(b.graph, [{ dishId: 10, portions: 1 }]);
@@ -36,7 +36,10 @@ describe('toShoppingList', () => {
         [3, true],
       ]),
     );
-    expect(itemsToBuy(list).map((entry) => entry.name)).toEqual(['Flour', 'Salt']);
+    expect(itemsToBuy(list).map((entry) => [entry.name, entry.category])).toEqual([
+      ['Flour', 'baking'],
+      ['Salt', null],
+    ]);
   });
 
   it('warns of products the cook said to avoid in a dish of the plan, and only those', () => {

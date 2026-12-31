@@ -43,6 +43,17 @@ describe('IngredientsController', () => {
     expect(response.status).toBe(400);
   });
 
+  it('takes a category of the store, and only a known one', async () => {
+    test.execute.command.mockResolvedValue(undefined);
+
+    const moved = await request(test.server).patch('/ingredients/3').send({ category: 'dairy' });
+    const unknown = await request(test.server).patch('/ingredients/3').send({ category: 'garden' });
+
+    expect(moved.status).toBe(204);
+    expect(test.execute.command).toHaveBeenCalledWith(new UpdateIngredient(TEST_USER.id, 3, { category: 'dairy' }));
+    expect(unknown.status).toBe(400);
+  });
+
   it('updates with 204 and no body', async () => {
     test.execute.command.mockResolvedValue(undefined);
 

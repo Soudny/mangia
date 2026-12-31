@@ -1,4 +1,5 @@
 import type { Course, DishKind, Ref, Tier } from '@mangia/contracts/cookbook';
+import type { IngredientCategory } from '@mangia/contracts/ingredients';
 
 export type GraphIngredient = {
   id: number;
@@ -8,6 +9,8 @@ export type GraphIngredient = {
   nameHr?: string | null;
   nameEn?: string | null;
   isStaple: boolean;
+  /** Where in the store it is found; none until worked out. */
+  category?: IngredientCategory | null;
   /** The store products it is bought as: the preferred one first, then alternatives. */
   products: { ean: string; label: string }[];
 };

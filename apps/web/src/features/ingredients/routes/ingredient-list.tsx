@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useT } from '@/shared/i18n/use-i18n';
+import { useProductImages } from '@/shared/products/use-product-images';
 import { EmptyState } from '@/shared/ui/empty-state';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
+import { IngredientFilters } from '../components/ingredient-filters';
 import { useIngredientFilter } from '../hooks/use-ingredient-filter';
 import { AddIngredientPanel } from './add-ingredient-panel';
 import { IngredientProductsDialog } from './ingredient-products-dialog';
@@ -11,7 +13,9 @@ type Props = { ingredients: IngredientListItem[] };
 
 export function IngredientList({ ingredients }: Props) {
   const t = useT();
-  const { filter, setFilter, shown } = useIngredientFilter(ingredients);
+  const { filter, setFilter, category, setCategory, categories, shown } = useIngredientFilter(ingredients);
+  // Of every ingredient's preferred product, not only those shown, so filtering looks nothing up again.
+  const images = useProductImages(ingredients.flatMap(({ products }) => products.slice(0, 1).map((product) => product.ean)));
   // By id, so the dialog shows the ingredient's products as they are after each change.
   const [linkingId, setLinkingId] = useState<number | null>(null);
   const linking = ingredients.find((ingredient) => ingredient.id === linkingId) ?? null;
@@ -25,26 +29,22 @@ export function IngredientList({ ingredients }: Props) {
         <EmptyState>{t('ingredients.empty')}</EmptyState>
       ) : (
         <>
-          <input
-            type="search"
-            className="input mb-3 max-w-xs"
-            placeholder={t('ingredients.filter')}
-            value={filter}
-            onChange={(event) => {
-              setFilter(event.target.value);
-            }}
-          />
-          <ul className="card divide-y divide-line">
-            {shown.map((ingredient) => (
-              <IngredientRow
-                key={ingredient.id}
-                ingredient={ingredient}
-                onLink={() => {
-                  setLinkingId(ingredient.id);
-                }}
-              />
-            ))}
-          </ul>
+          <IngredientFilters filter={filter} onFilter={setFilter} category={category} categories={categories} onCategory={setCategory} />
+          {shown.length === 0 ? <EmptyState>{t('ingredients.noneShown')}</EmptyState> : null}
+          {shown.length > 0 ? (
+            <ul className="card divide-y divide-line">
+              {shown.map((ingredient) => (
+                <IngredientRow
+                  key={ingredient.id}
+                  ingredient={ingredient}
+                  imageUrl={images[ingredient.products[0]?.ean ?? '']}
+                  onLink={() => {
+                    setLinkingId(ingredient.id);
+                  }}
+                />
+              ))}
+            </ul>
+          ) : null}
         </>
       )}
       {linking ? <IngredientProductsDialog ingredient={linking} onClose={closeDialog} /> : null}

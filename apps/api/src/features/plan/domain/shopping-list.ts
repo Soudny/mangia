@@ -42,6 +42,7 @@ export function toShoppingList(
           name: ingredient.name,
           searchNames: ingredientNames(ingredient),
           isStaple: ingredient.isStaple,
+          category: ingredient.category ?? null,
           hasAtHome: hasAtHome(ingredient.isStaple, atHome.get(ingredient.id)),
           amounts: toAmounts(need.amounts),
           hasUnmeasured: need.hasUnmeasured,
@@ -58,4 +59,6 @@ export function toShoppingList(
 
 /** The items the plan buys, ready to price. */
 export const itemsToBuy = (items: readonly ShoppingListItem[]): PricedItem[] =>
-  items.filter((item) => !item.hasAtHome).map(({ ingredientId, name, products, avoid }) => ({ ingredientId, name, products, avoid }));
+  items
+    .filter((item) => !item.hasAtHome)
+    .map(({ ingredientId, name, category, products, avoid }) => ({ ingredientId, name, category, products, avoid }));

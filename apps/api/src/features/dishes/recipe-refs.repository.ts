@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import type { DishKind } from '@mangia/contracts/cookbook';
+import type { IngredientCategory } from '@mangia/contracts/ingredients';
 import type { DbExecutor } from '../../shared/db/db.module.js';
 import { dishes, ingredients } from '../../shared/db/schema.js';
 import { ingredientNamedSql, nameInLang } from '../../shared/ingredient-names/ingredient-name-sql.js';
@@ -30,13 +31,12 @@ export class RecipeRefsRepository {
 
   /**
    * The cook's ingredient going by either of these names, added with both when they have none: an ingredient copied
-   * from another cook's recipe keeps its translation.
+   * from another cook's recipe keeps its translation and store category.
    */
   async ingredientWithNames(
     executor: DbExecutor,
     userId: string,
-    names: { nameHr: string | null; nameEn: string | null },
-    isStaple: boolean,
+    names: { nameHr: string | null; nameEn: string | null; category: IngredientCategory | null; isStaple: boolean },
   ): Promise<number> {
     for (const name of [names.nameHr, names.nameEn]) {
       const existing = name ? await this.findIngredient(executor, userId, name) : null;
@@ -44,7 +44,7 @@ export class RecipeRefsRepository {
     }
     const [inserted] = await executor
       .insert(ingredients)
-      .values({ userId, ...names, isStaple })
+      .values({ userId, ...names })
       .returning({ id: ingredients.id });
     if (!inserted) throw new Error('Adding an ingredient returned no row');
     return inserted.id;

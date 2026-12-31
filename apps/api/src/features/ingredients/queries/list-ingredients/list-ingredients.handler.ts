@@ -46,6 +46,7 @@ export class ListIngredientsHandler implements IQueryHandler<ListIngredients, In
         nameHr: ingredients.nameHr,
         nameEn: ingredients.nameEn,
         isStaple: ingredients.isStaple,
+        category: ingredients.category,
       })
       .from(ingredients)
       .where(eq(ingredients.userId, userId))

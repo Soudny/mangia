@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Id } from '../common/index.js';
+import { IngredientCategory } from '../ingredients/index.js';
 import { Product } from '../prices/index.js';
 
 export const DEFAULT_VISIT_COST_CENTS = 200;
@@ -14,6 +15,8 @@ export type GetStorePlansQuery = z.infer<typeof GetStorePlansQuery>;
 export const PlanItem = z.object({
   ingredientId: Id,
   name: z.string(),
+  /** Where in the store it is found; null until worked out. */
+  category: IngredientCategory.nullable(),
   cents: z.number().int(),
   /** The product bought. */
   productLabel: z.string().nullable(),

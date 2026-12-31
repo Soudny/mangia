@@ -17,7 +17,7 @@ export class CreateIngredient extends Command<CreatedId> {
 
 /**
  * Adds an ingredient by its name in the cook's language, unless they already have one going by that name in either
- * language. Its name in the other language is worked out before the command answers.
+ * language. Its name in the other language and where in the store it is found are worked out before the command answers.
  */
 @CommandHandler(CreateIngredient)
 export class CreateIngredientHandler implements ICommandHandler<CreateIngredient, CreatedId> {

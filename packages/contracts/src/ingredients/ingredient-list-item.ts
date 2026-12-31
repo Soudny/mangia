@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Id } from '../common/index.js';
+import { IngredientCategory } from './ingredient-category.js';
 import { LinkedProduct } from './linked-products.js';
 
 export const IngredientListItem = z.object({
@@ -10,6 +11,8 @@ export const IngredientListItem = z.object({
   nameHr: z.string().nullable(),
   nameEn: z.string().nullable(),
   isStaple: z.boolean(),
+  /** Where in the store it is found; null until worked out. */
+  category: IngredientCategory.nullable(),
   /** The store products it is bought as: the one the cook prefers first, then alternatives. */
   products: z.array(LinkedProduct),
   usageCount: z.number().int(),

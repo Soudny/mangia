@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
+import { categoryFilters, inCategory } from './category-filter';
 import { filterIngredients } from './filter-ingredients';
 import { findDuplicateIngredient } from './find-duplicate-ingredient';
 
@@ -9,6 +10,7 @@ const ingredient = (id: number, name: string, productLabel: string | null = null
   nameHr: name,
   nameEn,
   isStaple: false,
+  category: null,
   products: productLabel ? [{ ean: '123', label: productLabel }] : [],
   usageCount: 0,
 });
@@ -44,5 +46,32 @@ describe('filterIngredients', () => {
 
   it('returns everything for an empty filter', () => {
     expect(filterIngredients(list, ' ')).toBe(list);
+  });
+});
+
+describe('category filter', () => {
+  const sorted = [
+    { ...ingredient(1, 'Peas'), category: 'frozen' as const },
+    { ...ingredient(2, 'Mystery') },
+    { ...ingredient(3, 'Basil'), category: 'produce' as const },
+    { ...ingredient(4, 'Lemon'), category: 'produce' as const },
+  ];
+
+  it('offers the categories in use, in the order of the store, unsorted last', () => {
+    expect(categoryFilters(sorted, 'all')).toEqual([
+      { value: 'produce', count: 2 },
+      { value: 'frozen', count: 1 },
+      { value: 'unsorted', count: 1 },
+    ]);
+  });
+
+  it('keeps the picked category once nothing is left in it', () => {
+    expect(categoryFilters([], 'dairy')).toEqual([{ value: 'dairy', count: 0 }]);
+  });
+
+  it('shows one category, or those not sorted yet', () => {
+    expect(inCategory(sorted, 'produce').map(({ name }) => name)).toEqual(['Basil', 'Lemon']);
+    expect(inCategory(sorted, 'unsorted').map(({ name }) => name)).toEqual(['Mystery']);
+    expect(inCategory(sorted, 'all')).toBe(sorted);
   });
 });

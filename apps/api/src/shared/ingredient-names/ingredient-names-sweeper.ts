@@ -4,9 +4,9 @@ import { IngredientNames } from './ingredient-names.js';
 
 const FIRST_SWEEP_MS = 60 * 1000;
 const SWEEP_EVERY_MS = 60 * 60 * 1000;
-const MAX_BATCHES = 20;
+const MAX_BATCHES = 40;
 
-/** Translates the ingredients that still have no Croatian or English name: older ones, and those a translation missed. */
+/** Completes the ingredients still missing a name or a store category: older ones, and those a failed try left out. */
 @Injectable()
 export class IngredientNamesSweeper implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(IngredientNamesSweeper.name);
@@ -21,7 +21,7 @@ export class IngredientNamesSweeper implements OnApplicationBootstrap, OnApplica
     if (this.config.env.NODE_ENV === 'test') return;
     const run = () => {
       this.sweep().catch((error: unknown) => {
-        this.logger.warn(`Translating ingredient names failed: ${error instanceof Error ? error.message : String(error)}`);
+        this.logger.warn(`Naming and sorting ingredients failed: ${error instanceof Error ? error.message : String(error)}`);
       });
     };
     this.timers = [setTimeout(run, FIRST_SWEEP_MS), setInterval(run, SWEEP_EVERY_MS)];
@@ -32,7 +32,7 @@ export class IngredientNamesSweeper implements OnApplicationBootstrap, OnApplica
     for (const timer of this.timers) clearTimeout(timer);
   }
 
-  /** Translates batches until none are left (or a cap is reached); answers how many ingredients it did. */
+  /** Completes batches until none are left (or a cap is reached); answers how many ingredients it did. */
   async sweep(): Promise<number> {
     let done = 0;
     for (let batch = 0; batch < MAX_BATCHES; batch++) {
@@ -40,7 +40,7 @@ export class IngredientNamesSweeper implements OnApplicationBootstrap, OnApplica
       done += count;
       if (count === 0) break;
     }
-    if (done > 0) this.logger.log(`Translated the names of ${String(done)} ingredients`);
+    if (done > 0) this.logger.log(`Named and sorted ${String(done)} ingredients`);
     return done;
   }
 }

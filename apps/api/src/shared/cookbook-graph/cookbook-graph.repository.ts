@@ -20,16 +20,7 @@ export class CookbookGraphRepository {
   /** The cook's cookbook, with ingredients named in the request's language. */
   async load(userId: string): Promise<CookbookGraph> {
     const [ingredientRows, products, dishRows, versionRows, lineRows, optionRows] = await Promise.all([
-      this.db
-        .select({
-          id: ingredients.id,
-          name: ingredientNameSql(),
-          nameHr: ingredients.nameHr,
-          nameEn: ingredients.nameEn,
-          isStaple: ingredients.isStaple,
-        })
-        .from(ingredients)
-        .where(eq(ingredients.userId, userId)),
+      this.ingredients(userId),
       linkedProductsOf(this.db, userId),
       this.db
         .select({
@@ -98,6 +89,21 @@ export class CookbookGraphRepository {
       );
     }
     return graph;
+  }
+
+  /** The cook's ingredients, named in the request's language. */
+  private ingredients(userId: string) {
+    return this.db
+      .select({
+        id: ingredients.id,
+        name: ingredientNameSql(),
+        nameHr: ingredients.nameHr,
+        nameEn: ingredients.nameEn,
+        isStaple: ingredients.isStaple,
+        category: ingredients.category,
+      })
+      .from(ingredients)
+      .where(eq(ingredients.userId, userId));
   }
 
   /** The cook's versions, with their methods and how long each one waits. */

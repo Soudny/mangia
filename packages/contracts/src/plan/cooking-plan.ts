@@ -3,7 +3,7 @@ import { ChainCode } from '../chains/index.js';
 import { Id, IsoDateTime } from '../common/index.js';
 import { Course } from '../cookbook/index.js';
 import { AheadComponent } from '../dishes/index.js';
-import { LinkedProduct } from '../ingredients/index.js';
+import { IngredientCategory, LinkedProduct } from '../ingredients/index.js';
 import { ChoiceMade, ResolveProblem } from './suggestions.js';
 
 export const MAX_PORTIONS = 100;
@@ -99,6 +99,8 @@ export const ShoppingListItem = z.object({
   /** The names to look for it by in stores, Croatian first: stores may label it either way. */
   searchNames: z.array(z.string()),
   isStaple: z.boolean(),
+  /** Where in the store it is found; null until worked out. */
+  category: IngredientCategory.nullable(),
   /** Staples start at home and everything else to buy; the cook can flip either. */
   hasAtHome: z.boolean(),
   /** What the picked dishes need of it, scaled to their portions, summed per unit. */

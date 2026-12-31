@@ -20,6 +20,11 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   each ("Kikiriki maslac" and "Peanut butter"), as do the ingredient filter,
   the recipe line picker and the duplicate check. Translation needs
   `ANTHROPIC_API_KEY`; without it the names stay as entered.
+- **Ingredient categories**: every ingredient has the part of the store it is
+  found in (fruit & vegetables, dairy & eggs, frozen…), worked out by Claude
+  together with its missing name, by the same sweep for older ones, and
+  changeable on the ingredients page, which filters by it. The page also shows
+  the photo of each ingredient's preferred product.
 - **Timing**: a step can end with a wait (`[wait 12h]`, `[čekaj 30m]`) and a
   version can say how long before it is eaten or used it has to be ready
   (make ahead). From those and its components', every dish knows how far
@@ -99,6 +104,7 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
     Tick off what's done; the ticks are saved with the plan.
   - **Shopping**: amounts scaled to the portions, staples ticked as at home
     (untick what ran out), everything else to buy (tick what you have),
+    grouped by where it is in the store in the order you walk it,
     product options per item, and prices compared live across the plan's
     stores. A product you said to avoid in one of the plan's dishes is
     flagged on the item, and the shopping plan buys an alternative instead

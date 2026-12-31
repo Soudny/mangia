@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, ne, or } from 'drizzle-orm';
-import type { LinkedProduct } from '@mangia/contracts/ingredients';
+import type { IngredientCategory, LinkedProduct } from '@mangia/contracts/ingredients';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
 import { ingredientProducts, ingredients } from '../../shared/db/schema.js';
 import { ingredientNamedSql } from '../../shared/ingredient-names/ingredient-name-sql.js';
 
 export type NewIngredient = { userId: string; nameHr?: string | null; nameEn?: string | null; isStaple: boolean };
-export type IngredientChanges = { nameHr?: string | null; nameEn?: string | null; isStaple?: boolean };
+export type IngredientChanges = { nameHr?: string | null; nameEn?: string | null; isStaple?: boolean; category?: IngredientCategory };
 
 @Injectable()
 export class IngredientsRepository {

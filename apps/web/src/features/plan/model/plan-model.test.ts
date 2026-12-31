@@ -35,6 +35,7 @@ const item = (name: string, overrides: Partial<ShoppingListItem> = {}): Shopping
   name,
   searchNames: [name],
   isStaple: false,
+  category: null,
   hasAtHome: false,
   amounts: [],
   hasUnmeasured: false,
@@ -116,9 +117,12 @@ describe('course filter', () => {
 });
 
 describe('shopping list', () => {
-  it('puts staples apart and counts what is still to buy', () => {
+  it('puts staples at home apart, and counts what is still to buy', () => {
     const items = [item('Salt', { isStaple: true, hasAtHome: true }), item('Basil'), item('Oil', { isStaple: true, hasAtHome: false })];
-    expect(splitItems(items).staples.map((entry) => entry.name)).toEqual(['Salt', 'Oil']);
+    const { toBuy, staples } = splitItems(items);
+    // One that ran out is bought with the rest.
+    expect(toBuy.map((entry) => entry.name)).toEqual(['Basil', 'Oil']);
+    expect(staples.map((entry) => entry.name)).toEqual(['Salt']);
     expect(toBuyCount(items)).toBe(2);
   });
 

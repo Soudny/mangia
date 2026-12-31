@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { IngredientCategory } from './ingredient-category.js';
 import { IngredientName } from './ingredient-names.js';
 
 /**
@@ -9,6 +10,7 @@ export const UpdateIngredientCommand = z
     nameHr: IngredientName.nullable().optional(),
     nameEn: IngredientName.nullable().optional(),
     isStaple: z.boolean().optional(),
+    category: IngredientCategory.optional(),
   })
   .refine((changes) => changes.nameHr !== null || changes.nameEn !== null, { error: 'Keep one of its names', path: ['nameHr'] });
 export type UpdateIngredientCommand = z.infer<typeof UpdateIngredientCommand>;

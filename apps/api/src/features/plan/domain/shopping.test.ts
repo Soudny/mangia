@@ -149,6 +149,7 @@ describe('planShopping', () => {
           cents: 500,
           productLabel: 'Product GOUDA',
           preferredLabel: null,
+          category: null,
           swapReason: null,
           avoidFor: [],
         },
@@ -168,6 +169,7 @@ describe('planShopping', () => {
       expect(atLidl?.stores[0]!.items[0]).toMatchObject({
         productLabel: 'Product EDAM',
         preferredLabel: 'Product GOUDA',
+        category: null,
         swapReason: 'notSold',
         cents: 300,
       });
@@ -196,6 +198,7 @@ describe('planShopping', () => {
       expect(plans[0]!.stores[0]!.items[0]).toMatchObject({
         productLabel: 'Product EDAM',
         preferredLabel: 'Product GOUDA',
+        category: null,
         swapReason: 'avoided',
         avoidFor: [],
       });

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { NamedRef, Ref } from '@mangia/contracts/cookbook';
 import type { LineInput, LineView, SharedComponent } from '@mangia/contracts/dishes';
+import type { IngredientCategory } from '@mangia/contracts/ingredients';
 import { DB, type Db, type DbExecutor } from '../../shared/db/db.module.js';
 import { ingredients } from '../../shared/db/schema.js';
 import { ConflictError } from '../../shared/errors/app-error.js';
@@ -11,7 +12,7 @@ import { RecipeRefsRepository } from './recipe-refs.repository.js';
 import type { SharedTree } from './shared-recipe.reader.js';
 import { VersionsRepository } from './versions.repository.js';
 
-type IngredientNames = { nameHr: string | null; nameEn: string | null; isStaple: boolean };
+type IngredientNames = { nameHr: string | null; nameEn: string | null; category: IngredientCategory | null; isStaple: boolean };
 
 /** One copy in progress: whose cookbook it goes to, what the source has, and what has been copied so far. */
 type Copying = {
@@ -42,7 +43,7 @@ export class SharedRecipeCopier {
     private readonly refs: RecipeRefsRepository,
   ) {}
 
-  /** The names, in both languages, of the ingredients the shared recipe uses; read before copying. */
+  /** The names, in both languages, and store categories of the ingredients the shared recipe uses; read before copying. */
   async ingredientNames(tree: SharedTree): Promise<Map<number, IngredientNames>> {
     const all = [tree.recipe, ...tree.components].flatMap((version) =>
       version.lines.flatMap((line) => (line.kind === 'item' ? [line.ref] : line.options.map((option) => option.ref))),
@@ -50,7 +51,13 @@ export class SharedRecipeCopier {
     const ids = [...new Set(all.filter((ref) => ref.type === 'ingredient').map((ref) => ref.id))];
     if (ids.length === 0) return new Map();
     const rows = await this.db
-      .select({ id: ingredients.id, nameHr: ingredients.nameHr, nameEn: ingredients.nameEn, isStaple: ingredients.isStaple })
+      .select({
+        id: ingredients.id,
+        nameHr: ingredients.nameHr,
+        nameEn: ingredients.nameEn,
+        category: ingredients.category,
+        isStaple: ingredients.isStaple,
+      })
       .from(ingredients)
       .where(and(eq(ingredients.userId, tree.dish.userId), inArray(ingredients.id, ids)));
     return new Map(rows.map(({ id, ...names }) => [id, names]));
@@ -107,8 +114,8 @@ export class SharedRecipeCopier {
     const known = copying.copied.get(refKey(ref));
     if (known) return known;
     if (ref.type === 'component') return this.componentFor(copying, ref);
-    const names = copying.ingredients.get(ref.id) ?? { nameHr: ref.name, nameEn: null, isStaple: false };
-    const copied: Ref = { type: 'ingredient', id: await this.refs.ingredientWithNames(copying.tx, copying.userId, names, names.isStaple) };
+    const names = copying.ingredients.get(ref.id) ?? { nameHr: ref.name, nameEn: null, category: null, isStaple: false };
+    const copied: Ref = { type: 'ingredient', id: await this.refs.ingredientWithNames(copying.tx, copying.userId, names) };
     copying.copied.set(refKey(ref), copied);
     return copied;
   }

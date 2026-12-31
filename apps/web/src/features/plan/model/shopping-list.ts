@@ -2,9 +2,10 @@ import type { TFunction } from '@/shared/i18n/translate';
 import { isRecipeUnit } from '@mangia/contracts/cookbook';
 import type { ShoppingAmount, ShoppingListItem } from '@mangia/contracts/plan';
 
-/** Everything else first (assumed to be bought), then staples (assumed at home). */
+/** What there is to buy, staples that ran out included, and apart from it the staples that are at home. */
 export function splitItems(items: readonly ShoppingListItem[]) {
-  return { others: items.filter((item) => !item.isStaple), staples: items.filter((item) => item.isStaple) };
+  const isStapleAtHome = (item: ShoppingListItem) => item.isStaple && item.hasAtHome;
+  return { toBuy: items.filter((item) => !isStapleAtHome(item)), staples: items.filter(isStapleAtHome) };
 }
 
 export const toBuyCount = (items: readonly ShoppingListItem[]): number => items.filter((item) => !item.hasAtHome).length;

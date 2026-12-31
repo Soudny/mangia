@@ -108,6 +108,24 @@ export const COURSES = [
   'snack',
   'drink',
 ] as const;
+/** Where in the store an ingredient is found. */
+export const INGREDIENT_CATEGORIES = [
+  'produce',
+  'bakery',
+  'meat',
+  'fish',
+  'deli',
+  'dairy',
+  'grains',
+  'baking',
+  'canned',
+  'sauces',
+  'spices',
+  'snacks',
+  'drinks',
+  'frozen',
+  'other',
+] as const;
 
 const id = () => integer('id').primaryKey().generatedAlwaysAsIdentity();
 const ownerId = () =>
@@ -128,13 +146,15 @@ export const ingredients = pgTable(
     nameHr: text('name_hr'),
     nameEn: text('name_en'),
     isStaple: boolean('is_staple').notNull().default(false),
+    /** Where in the store it is found: worked out with its missing name, null until then, and the cook can change it. */
+    category: text('category', { enum: INGREDIENT_CATEGORIES }),
     ...timestamps,
   },
   (t) => [
     check('ingredients_named_ck', sql`${t.nameHr} is not null or ${t.nameEn} is not null`),
-    index('ingredients_untranslated_idx')
+    index('ingredients_incomplete_idx')
       .on(t.id)
-      .where(sql`${t.nameHr} is null or ${t.nameEn} is null`),
+      .where(sql`${t.nameHr} is null or ${t.nameEn} is null or ${t.category} is null`),
   ],
 );
 

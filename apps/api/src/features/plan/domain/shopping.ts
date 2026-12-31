@@ -1,9 +1,12 @@
+import type { IngredientCategory } from '@mangia/contracts/ingredients';
 import type { PlanItem, StorePlan, UnpricedIngredient } from '@mangia/contracts/plan';
 
 /** An item to buy and the products it can be bought as, the cook's preferred one first. */
 export type PricedItem = {
   ingredientId: number;
   name: string;
+  /** Where in the store it is found, if worked out. */
+  category?: IngredientCategory | null;
   products: readonly { ean: string; label: string }[];
   /** Products to avoid in some of the plan's dishes that use the item, and in which. */
   avoid?: readonly { ean: string; dishNames: readonly string[] }[];
@@ -82,6 +85,7 @@ function buyAt(item: PricedItem, combo: readonly string[], priceAt: PriceAt): { 
       planItem: {
         ingredientId: item.ingredientId,
         name: item.name,
+        category: item.category ?? null,
         cents: cheapest.cents,
         productLabel: product.label,
         ...swapOf(item, product),
