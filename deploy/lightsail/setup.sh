@@ -68,8 +68,7 @@ else
   sed -i "s|^BETTER_AUTH_URL=.*|BETTER_AUTH_URL=https://$SITE|" /etc/mangia/env
 fi
 
-sed "s|{\$SITE_ADDRESS}|$SITE|g" "$HERE/Caddyfile" > /etc/caddy/Caddyfile
-systemctl reload-or-restart caddy
+"$HERE/setup-caddy.sh" "$SITE"
 
 install -m 755 "$HERE/deploy.sh" /usr/local/bin/mangia-deploy
 for unit in mangia.service mangia-prices.service mangia-prices.timer mangia-backup.service mangia-backup.timer mangia-deploy.service mangia-deploy.timer; do

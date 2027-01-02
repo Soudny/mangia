@@ -299,8 +299,26 @@ the price import, a nightly database backup and deploys. The files are in
   `s3:DeleteObject` on the bucket's objects and `s3:ListBucket` on the bucket;
   backups use the same keys. In development, photos go to `.data/images`.
 - **Changing the address:** run `setup.sh` again with the new one; it updates
-  Caddy and `BETTER_AUTH_URL` and keeps the rest. Caddy also redirects `www.`
+  Mangia's Caddy file and `BETTER_AUTH_URL` and keeps the rest. Caddy also redirects `www.`
   to the bare address.
+- **Other apps on the server:** each has its own Caddy file in
+  `/etc/caddy/sites/`; Mangia's is `mangia.caddy`, and its scripts touch no
+  other. Point the app's domain at the static IP, run it on a free port on
+  127.0.0.1 (Mangia has 3000) and add `/etc/caddy/sites/<app>.caddy`:
+
+  ```
+  app.example.com {
+  	encode zstd gzip
+  	reverse_proxy 127.0.0.1:3001
+  }
+  ```
+
+  Then check and load it:
+  `sudo caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile && sudo systemctl reload caddy`.
+  Always check first: one broken file stops Caddy from starting for every app.
+  Give each app its own system user, and its own Postgres role and database.
+  A server set up before this needs
+  `sudo /srv/mangia/current/deploy/lightsail/setup-caddy.sh <site address>` once.
 
 ## Deploy as one Node process
 
