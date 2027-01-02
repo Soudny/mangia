@@ -119,7 +119,7 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
 - Croatian and English UI. Each cook's choice is kept with their account and
   applied whenever they sign in, on any device.
 
-One Node 22 process serves the NestJS API under `/api` and the built React
+One Node 24 process serves the NestJS API under `/api` and the built React
 app for every other route. Postgres is the only other moving part. No Docker.
 
 ## Requirements
@@ -273,11 +273,12 @@ ingredient is linked to.
 
 One Lightsail instance (`micro_3_0`: 1 GB, about $7/month, IPv4 included) runs
 everything: the Node server, Postgres, Caddy for HTTPS, and systemd timers for
-the price import, a nightly database backup and deploys. The files are in
-`deploy/lightsail/`.
+the price import and a nightly database backup. GitHub Actions builds and deploys
+it. The files are in `deploy/lightsail/`.
 
 1. Create an Ubuntu 24.04 instance with a static IP, ports 22, 80 and 443 open.
-2. Copy `deploy/lightsail/` to it and run `sudo ./setup.sh <site address>`:
+2. Copy `deploy/lightsail/` to it and run
+   `sudo ./setup.sh <site address> "<public deploy key>"`:
    a domain pointing at the static IP, or `<ip-with-dashes>.sslip.io` until
    there is one. It creates the database and `/etc/mangia/env` with generated
    secrets.
@@ -285,11 +286,16 @@ the price import, a nightly database backup and deploys. The files are in
    `sudo systemctl restart mangia`. Add `<site>/api/auth/callback/google` to the
    Google OAuth client's redirect URIs.
 
-- **Deploys:** `mangia-deploy.timer` checks master every 2 minutes, builds a new
-  commit into `/srv/mangia/releases/<sha>`, switches `/srv/mangia/current` and
-  restarts; when the new release fails `/api/health` it goes back to the previous
-  one. Deploy by hand with `sudo FORCE=1 mangia-deploy`; logs:
-  `journalctl -u mangia-deploy -u mangia`.
+- **Deploys:** a push to master runs the CI workflow on GitHub; when its checks
+  pass, it packs the build and sends it to the server, where `mangia-release`
+  unpacks it into `/srv/mangia/releases/`, switches `/srv/mangia/current` and
+  restarts; when the new release fails `/api/health` it goes back to the
+  previous one and the workflow fails. The steps and their output are in the
+  run's `deploy` job. Deploy again by re-running it, or with "Run workflow".
+- **Deploy access:** the workflow's `production` environment (master only) has the
+  secret `DEPLOY_SSH_KEY` and the variables `DEPLOY_HOST` and
+  `DEPLOY_KNOWN_HOSTS` (from `ssh-keyscan -t ed25519 <host>`). The key's public half
+  is `setup.sh`'s second argument; on the server it can only run `mangia-release`.
 - **Prices:** `mangia-prices.timer`, at 15:00 and 21:00 UTC.
 - **Backups:** `mangia-backup.timer` dumps the database nightly to
   `s3://$S3_BUCKET/backups/`, kept 14 days by a bucket lifecycle rule. Restore

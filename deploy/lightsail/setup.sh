@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Prepares a fresh Ubuntu 24.04 Lightsail instance for Mangia: swap, Node 22,
+# Prepares a fresh Ubuntu 24.04 Lightsail instance for Mangia: swap, Node 24,
 # Postgres, Caddy (HTTPS), the app's systemd units and its env file. Safe to run
 # again: it keeps the database, the env file and existing secrets.
-# Usage, as root, from a copy of this folder: ./setup.sh <site address>
-#   e.g. ./setup.sh 18-199-42-68.sslip.io   (or mangia.example.com)
+# Usage, as root, from a copy of this folder: ./setup.sh <site address> [deploy key]
+#   e.g. ./setup.sh 18-199-42-68.sslip.io "ssh-ed25519 AAAA… mangia-deploy"
+# The deploy key is the public half of the key GitHub Actions releases with.
 set -euo pipefail
 SITE=${1:?site address, e.g. 18-199-42-68.sslip.io}
+DEPLOY_KEY=${2:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 export DEBIAN_FRONTEND=noninteractive
 
-# Swap: builds and the price import need more than 1 GB at their peak.
+# Swap: the price import can need more than 1 GB at their peak.
 if ! swapon --show | grep -q /swapfile; then
   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
   grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
@@ -17,14 +19,12 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 apt-get update -q
-apt-get install -yq ca-certificates curl gnupg git debian-keyring debian-archive-keyring apt-transport-https unattended-upgrades postgresql
+apt-get install -yq ca-certificates curl gnupg debian-keyring debian-archive-keyring apt-transport-https unattended-upgrades postgresql
 
-if ! command -v node >/dev/null || [[ $(node -v) != v22.* ]]; then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+if ! command -v node >/dev/null || [[ $(node -v) != v24.* ]]; then
+  curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
   apt-get install -yq nodejs
 fi
-# Scripts call `pnpm` by name: put Corepack's shims on the PATH.
-corepack enable
 
 if ! command -v caddy >/dev/null; then
   curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -70,13 +70,23 @@ fi
 
 "$HERE/setup-caddy.sh" "$SITE"
 
-install -m 755 "$HERE/deploy.sh" /usr/local/bin/mangia-deploy
-for unit in mangia.service mangia-prices.service mangia-prices.timer mangia-backup.service mangia-backup.timer mangia-deploy.service mangia-deploy.timer; do
+# GitHub Actions logs in as mangia-deploy, whose key can only run mangia-release.
+install -m 755 "$HERE/release.sh" /usr/local/bin/mangia-release
+id mangia-deploy >/dev/null 2>&1 || useradd --system --create-home --home-dir /var/lib/mangia-deploy --shell /bin/bash mangia-deploy
+echo 'mangia-deploy ALL=(root) NOPASSWD: /usr/local/bin/mangia-release' | install -m 440 /dev/stdin /etc/sudoers.d/mangia-deploy
+visudo -cqf /etc/sudoers.d/mangia-deploy
+if [[ -n "$DEPLOY_KEY" ]]; then
+  install -d -m 700 -o mangia-deploy -g mangia-deploy /var/lib/mangia-deploy/.ssh
+  echo "restrict,command=\"sudo /usr/local/bin/mangia-release \\\"\$SSH_ORIGINAL_COMMAND\\\"\" $DEPLOY_KEY" |
+    install -m 600 -o mangia-deploy -g mangia-deploy /dev/stdin /var/lib/mangia-deploy/.ssh/authorized_keys
+fi
+
+for unit in mangia.service mangia-prices.service mangia-prices.timer mangia-backup.service mangia-backup.timer; do
   install -m 644 "$HERE/$unit" "/etc/systemd/system/$unit"
 done
 systemctl daemon-reload
-systemctl enable mangia.service mangia-prices.timer mangia-backup.timer mangia-deploy.timer
-systemctl start mangia-prices.timer mangia-backup.timer mangia-deploy.timer
+systemctl enable mangia.service mangia-prices.timer mangia-backup.timer
+systemctl start mangia-prices.timer mangia-backup.timer
 # Picks up a changed BETTER_AUTH_URL; does nothing before the first deploy.
 systemctl try-restart mangia
 echo "Set up for https://$SITE. Fill in the keys in /etc/mangia/env, then: systemctl restart mangia"

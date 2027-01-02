@@ -43,3 +43,4 @@ Thumbs.db
 
 # Images kept locally in development
 .data/
+release.tgz

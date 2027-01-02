@@ -22,7 +22,7 @@ independent users.
   Docker or docker-compose.
 - **Single process in production.** The Node server serves the API under
   `/api` and the built frontend for every other route.
-- **TypeScript everywhere**, strict mode, Node 22.
+- **TypeScript everywhere**, strict mode, Node 24.
 - **Backend:** NestJS with `@nestjs/cqrs`, using CQRS from day one.
 - **Frontend:** React with Tailwind CSS, built with Vite.
 - **Database:** Postgres through `DATABASE_URL`, either installed locally or
@@ -364,7 +364,7 @@ home-cook scale (hundreds of recipes) that's fine.
 
 - **Better Auth and Nest modules:** Better Auth ships ESM while Nest compiles
   to CommonJS. Use TypeScript ≥ 5.8 with `"module": "NodeNext"` and
-  `"moduleResolution": "NodeNext"` in the server tsconfig. Node 22 can then
+  `"moduleResolution": "NodeNext"` in the server tsconfig. Node 24 can then
   `require()` the ESM package.
 - **Better Auth and body parsing:** create the Nest app with
   `bodyParser: false`. Mount `toNodeHandler(auth)` on the Express instance at
