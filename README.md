@@ -33,8 +33,9 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
   is the 8 hours before serving: anything earlier is the day before, and so on.
   Recipe import reads waits, and a part the recipe makes separately (a pizza's
   dough) becomes a component with its own ingredients and steps.
-- **New dishes**: start from a link, from a recipe you paste, or write it
-  yourself; a read recipe fills in the same form for you to check. Reading
+- **New dishes**: start from a link or from a recipe (or just notes) you
+  paste; the read recipe fills in a form for you to check. This needs
+  `ANTHROPIC_API_KEY`. Reading
   first asks which language to write the recipe in (Croatian or English, the
   UI's by default) and translates it when the source is in the other. A read
   recipe is metric: ounces, pounds and cups become grams or millilitres,

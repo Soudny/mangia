@@ -298,8 +298,6 @@ export const hr: Messages = {
     fromLinkHelp: 'Stranica s receptom ili video kuhanja.',
     fromText: 'Zalijepi recept',
     fromTextHelp: 'Tvoj stari recept ili bilješke, kao tekst.',
-    write: 'Napiši ga sam',
-    writeHelp: 'Kreni od praznog recepta.',
     otherWay: 'Kreni drukčije',
     addIngredient: 'Dodaj sastojak',
     noIngredients: 'Još nema sastojaka.',

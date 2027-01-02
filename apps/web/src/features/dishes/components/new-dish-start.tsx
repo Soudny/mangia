@@ -2,19 +2,20 @@ import type { MessageKey } from '@/shared/i18n/translate';
 import { useT } from '@/shared/i18n/use-i18n';
 import type { NewDishStart } from '../model/dishes-path';
 
-type Props = { onStart: (start: Exclude<NewDishStart, 'choose'>) => void };
+type Way = Exclude<NewDishStart, 'choose' | 'check'>;
 
-const WAYS: { start: Exclude<NewDishStart, 'choose'>; title: MessageKey; help: MessageKey }[] = [
+type Props = { onStart: (start: Way) => void };
+
+const WAYS: { start: Way; title: MessageKey; help: MessageKey }[] = [
   { start: 'url', title: 'newDish.fromLink', help: 'newDish.fromLinkHelp' },
   { start: 'text', title: 'newDish.fromText', help: 'newDish.fromTextHelp' },
-  { start: 'write', title: 'newDish.write', help: 'newDish.writeHelp' },
 ];
 
-/** The three ways to start a dish: read it from a link, from a recipe the cook pastes, or write it. */
+/** The two ways to start a dish: read it from a link, or from a recipe the cook pastes. */
 export function NewDishStartChoices({ onStart }: Props) {
   const t = useT();
   return (
-    <ul className="grid gap-3 sm:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {WAYS.map((way) => (
         <li key={way.start}>
           <button

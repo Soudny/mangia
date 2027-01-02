@@ -12,23 +12,24 @@ import { dishesPath, newDishPath, toNewDishStart, type NewDishStart } from '../m
 import { NewDishForm } from './new-dish-form';
 
 /**
- * A new dish or component: the cook picks how to start (a link, a recipe they paste, or writing it), and a read
- * recipe fills in the same form they would write, for them to check.
+ * A new dish or component: the cook picks how to start (a link, or a recipe they paste), and the read recipe fills in
+ * a form for them to check. Opened at the check with nothing read, as after a reload, it asks how to start.
  */
 export function NewDishPage() {
   const t = useT();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const kind: DishKind = params.get('kind') === 'component' ? 'component' : 'dish';
-  const start = toNewDishStart(params.get('start'));
+  const asked = toNewDishStart(params.get('start'));
   const form = useNewDishForm(kind);
   const go = (next: NewDishStart) => {
     void navigate(newDishPath(kind, next));
   };
-  const source = useRecipeSource(start === 'text' ? 'text' : 'url', (draft, sourceUrl) => {
+  const source = useRecipeSource(asked === 'text' ? 'text' : 'url', (draft, sourceUrl) => {
     form.fillFromDraft(draft, sourceUrl);
-    go('write');
+    go('check');
   });
+  const start = asked === 'check' && !source.isFilled ? 'choose' : asked;
   const back = () => {
     source.reset();
     go('choose');
@@ -67,11 +68,10 @@ export function NewDishPage() {
           <ErrorAlert error={source.error} />
         </RecipeSourceFields>
       ) : null}
-      {start === 'write' ? (
+      {start === 'check' ? (
         <NewDishForm
           kind={kind}
           form={form}
-          isRead={source.isFilled}
           onCancel={() => {
             void navigate(dishesPath(kind));
           }}

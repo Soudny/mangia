@@ -15,8 +15,6 @@ type Props = {
   onChange: (index: number, change: DraftIngredientChange) => void;
   /** Changes an ingredient of the recipe of the component at `index`. */
   onChangeInRecipe: (index: number, at: number, change: DraftIngredientChange) => void;
-  /** Whether the rows were read from a recipe, which the help then explains. */
-  isRead: boolean;
   /** Under the list: adding an ingredient. */
   footer?: ReactNode;
 };
@@ -28,7 +26,7 @@ const CHOICE_LABELS: Record<Exclude<IngredientChoice, 'match'>, MessageKey> = {
   skip: 'draftIngredients.skip',
 };
 
-export function DraftIngredientList({ rows, newCount, undecided, renderPicker, onChange, onChangeInRecipe, isRead, footer }: Props) {
+export function DraftIngredientList({ rows, newCount, undecided, renderPicker, onChange, onChangeInRecipe, footer }: Props) {
   const t = useT();
   const optionLabel = (option: ChoiceOption) => {
     switch (option.kind) {
@@ -49,7 +47,7 @@ export function DraftIngredientList({ rows, newCount, undecided, renderPicker, o
       <h3 id="draft-ingredients" className="mb-1 font-semibold">
         {t('versions.ingredients')}
       </h3>
-      {isRead ? <p className="mb-2 text-sm text-muted">{t('draftIngredients.help')}</p> : null}
+      <p className="mb-2 text-sm text-muted">{t('draftIngredients.help')}</p>
       {rows.length === 0 ? <p className="text-sm text-muted">{t('newDish.noIngredients')}</p> : null}
       {undecided > 0 ? <p className="mb-2 text-sm font-semibold">{t('draftIngredients.undecided', { count: undecided })}</p> : null}
       <ul className={rows.length === 0 ? 'hidden' : 'divide-y divide-line rounded-md border border-line'}>

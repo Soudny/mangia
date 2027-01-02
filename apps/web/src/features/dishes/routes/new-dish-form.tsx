@@ -13,13 +13,11 @@ import { RefPicker } from './ref-picker';
 type Props = {
   kind: DishKind;
   form: ReturnType<typeof useNewDishForm>;
-  /** Whether it was filled in from a read recipe. */
-  isRead: boolean;
   onCancel: () => void;
 };
 
-/** The new dish's form: written by the cook, or filled in from a recipe for them to check. */
-export function NewDishForm({ kind, form, isRead, onCancel }: Props) {
+/** The new dish's form, filled in from a recipe for the cook to check. */
+export function NewDishForm({ kind, form, onCancel }: Props) {
   const t = useT();
   const instructions = useController({ control: form.control, name: 'instructions' });
   const renderPicker = (onPick: (ref: NamedRef) => void) => <RefPicker value={null} onChange={onPick} shouldAutoFocus />;
@@ -39,7 +37,6 @@ export function NewDishForm({ kind, form, isRead, onCancel }: Props) {
           rows={form.ingredients.rows}
           newCount={form.ingredients.newCount}
           undecided={form.ingredients.undecided}
-          isRead={isRead}
           renderPicker={renderPicker}
           onChange={form.ingredients.change}
           onChangeInRecipe={form.ingredients.changeInRecipe}
@@ -55,7 +52,7 @@ export function NewDishForm({ kind, form, isRead, onCancel }: Props) {
         />
       }
     >
-      {isRead ? <p className="rounded-md bg-basil-soft px-3 py-2 text-sm">{t('recipeSource.filled')}</p> : null}
+      <p className="rounded-md bg-basil-soft px-3 py-2 text-sm">{t('recipeSource.filled')}</p>
       <ErrorAlert error={form.error ?? form.photo.error} />
     </NewDishFields>
   );

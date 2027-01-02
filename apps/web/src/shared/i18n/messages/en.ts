@@ -296,8 +296,6 @@ export const en = {
     fromLinkHelp: 'A recipe page or a cooking video.',
     fromText: 'Paste a recipe',
     fromTextHelp: 'Your own old recipe or notes, as text.',
-    write: 'Write it yourself',
-    writeHelp: 'Start from an empty recipe.',
     otherWay: 'Start another way',
     addIngredient: 'Add an ingredient',
     noIngredients: 'No ingredients yet.',

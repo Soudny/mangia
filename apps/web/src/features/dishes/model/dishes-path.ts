@@ -4,8 +4,8 @@ export const dishesPath = (kind: DishKind): string => (kind === 'component' ? '/
 
 export const dishPath = (id: number): string => `/dishes/${String(id)}`;
 
-/** How the cook starts a new dish: picking a way, reading a link or pasted recipe, or writing it (`write`). */
-export const NEW_DISH_STARTS = ['choose', 'url', 'text', 'write'] as const;
+/** How the cook starts a new dish: picking a way, reading a link or pasted recipe, then checking what was read (`check`). */
+export const NEW_DISH_STARTS = ['choose', 'url', 'text', 'check'] as const;
 export type NewDishStart = (typeof NEW_DISH_STARTS)[number];
 
 export const toNewDishStart = (value: string | null): NewDishStart => NEW_DISH_STARTS.find((start) => start === value) ?? 'choose';
