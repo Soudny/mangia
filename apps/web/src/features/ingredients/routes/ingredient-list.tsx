@@ -30,7 +30,14 @@ export function IngredientList({ ingredients }: Props) {
         <EmptyState>{t('ingredients.empty')}</EmptyState>
       ) : (
         <>
-          <IngredientFilters filter={filter} onFilter={setFilter} category={category} categories={categories} onCategory={setCategory} />
+          <IngredientFilters
+            filter={filter}
+            onFilter={setFilter}
+            category={category}
+            total={ingredients.length}
+            categories={categories}
+            onCategory={setCategory}
+          />
           {shown.length === 0 ? <EmptyState>{t('ingredients.noneShown')}</EmptyState> : null}
           {shown.length > 0 ? (
             <div className="card @container">

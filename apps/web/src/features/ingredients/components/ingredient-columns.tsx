@@ -7,8 +7,8 @@ export function IngredientColumns() {
   return (
     <div className="hidden border-b border-line py-2 text-xs font-semibold text-muted @4xl:block" aria-hidden="true">
       <div className={INGREDIENT_GRID}>
-        <span className="col-start-3">{t('ingredients.name')}</span>
         <span>{t('ingredients.category')}</span>
+        <span className="col-start-3">{t('ingredients.name')}</span>
         <span title={t('ingredients.stapleHelp')}>{t('ingredients.staple')}</span>
         <span>{t('ingredients.product')}</span>
       </div>

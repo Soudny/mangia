@@ -1,19 +1,22 @@
 import { useT } from '@/shared/i18n/use-i18n';
 import type { CategoryCount, CategoryFilter } from '../model/category-filter';
+import { CategoryPills } from './category-pills';
 
 type Props = {
   filter: string;
   onFilter: (filter: string) => void;
   category: CategoryFilter;
+  /** How many ingredients there are in all. */
+  total: number;
   categories: readonly CategoryCount[];
   onCategory: (category: CategoryFilter) => void;
 };
 
 /** Narrows the list down by a word and by where in the store the ingredients are. */
-export function IngredientFilters({ filter, onFilter, category, categories, onCategory }: Props) {
+export function IngredientFilters({ filter, onFilter, category, total, categories, onCategory }: Props) {
   const t = useT();
   return (
-    <div className="mb-3 flex flex-wrap gap-3">
+    <div className="mb-3 space-y-3">
       <input
         type="search"
         className="input w-full sm:w-72"
@@ -24,21 +27,7 @@ export function IngredientFilters({ filter, onFilter, category, categories, onCa
           onFilter(event.target.value);
         }}
       />
-      <select
-        className="input w-full sm:w-64"
-        aria-label={t('ingredients.filterCategory')}
-        value={category}
-        onChange={(event) => {
-          onCategory(event.target.value as CategoryFilter);
-        }}
-      >
-        <option value="all">{t('ingredients.allCategories')}</option>
-        {categories.map(({ value, count }) => (
-          <option key={value} value={value}>
-            {`${t(`categories.${value}`)} (${String(count)})`}
-          </option>
-        ))}
-      </select>
+      <CategoryPills value={category} total={total} categories={categories} onChange={onCategory} />
     </div>
   );
 }

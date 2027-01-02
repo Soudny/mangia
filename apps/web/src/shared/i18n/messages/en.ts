@@ -155,6 +155,7 @@ export const en = {
     allCategories: 'All categories',
     category: 'Category',
     categoryOf: 'Category of {name}',
+    changeCategory: 'Move to another category',
     noneShown: 'No ingredients match.',
     namePlaceholder: 'e.g. Gouda, basil, yellow mustard',
     nameHelp: 'Name the kind of ingredient, not the brand. Below you will see the store products it covers.',

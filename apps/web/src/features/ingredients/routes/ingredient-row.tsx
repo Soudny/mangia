@@ -1,14 +1,16 @@
+import { useCallback, useState } from 'react';
 import { ProductPhoto } from '@/shared/products/product-photo';
 import { ErrorAlert } from '@/shared/ui/error-alert';
 import type { IngredientListItem } from '@mangia/contracts/ingredients';
 import { useDeleteIngredient } from '../api/use-delete-ingredient';
 import { useUpdateIngredient } from '../api/use-update-ingredient';
-import { CategoryIcon } from '../components/category-icon';
+import { CategoryButton } from '../components/category-button';
 import { IngredientControls } from '../components/ingredient-controls';
 import { IngredientNameForm } from '../components/ingredient-name-form';
 import { IngredientSummary } from '../components/ingredient-summary';
 import { useRenameIngredientForm } from '../hooks/use-rename-ingredient-form';
 import { INGREDIENT_GRID } from '../model/ingredient-grid';
+import { CategoryDialog } from './category-dialog';
 
 type Props = {
   ingredient: IngredientListItem;
@@ -21,15 +23,26 @@ export function IngredientRow({ ingredient, imageUrl, onLink }: Props) {
   const rename = useRenameIngredientForm(ingredient);
   const updateIngredient = useUpdateIngredient();
   const deleteIngredient = useDeleteIngredient();
+  const [isMoving, setIsMoving] = useState(false);
+  const stopMoving = useCallback(() => {
+    setIsMoving(false);
+  }, []);
   const error = rename.error ?? updateIngredient.error ?? deleteIngredient.error;
 
   return (
     <li className="py-3">
       <div className={INGREDIENT_GRID}>
-        <CategoryIcon category={ingredient.category} />
+        <CategoryButton
+          name={ingredient.name}
+          category={ingredient.category}
+          isBusy={updateIngredient.isPending}
+          onClick={() => {
+            setIsMoving(true);
+          }}
+        />
         {ingredient.products.length > 0 ? <ProductPhoto url={imageUrl} /> : <span />}
         {rename.isEditing ? (
-          <div className="col-span-full @4xl:col-span-5 @4xl:col-start-3">
+          <div className="col-span-full @4xl:col-span-4 @4xl:col-start-3">
             <IngredientNameForm
               register={rename.register}
               isSaving={rename.isSaving}
@@ -44,7 +57,6 @@ export function IngredientRow({ ingredient, imageUrl, onLink }: Props) {
             <IngredientSummary ingredient={ingredient} onEdit={rename.startEditing} />
             <IngredientControls
               ingredient={ingredient}
-              isBusy={updateIngredient.isPending}
               onChange={(changes) => {
                 updateIngredient.mutate({ id: ingredient.id, changes });
               }}
@@ -56,6 +68,17 @@ export function IngredientRow({ ingredient, imageUrl, onLink }: Props) {
           </>
         )}
       </div>
+      {isMoving ? (
+        <CategoryDialog
+          name={ingredient.name}
+          category={ingredient.category}
+          onPick={(category) => {
+            stopMoving();
+            if (category !== ingredient.category) updateIngredient.mutate({ id: ingredient.id, changes: { category } });
+          }}
+          onClose={stopMoving}
+        />
+      ) : null}
       {error ? (
         <div className="mt-2 px-4">
           <ErrorAlert error={error} />

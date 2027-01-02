@@ -23,7 +23,7 @@ and plan the cheapest way to shop for it, using live Croatian store prices.
 - **Ingredient categories**: every ingredient has the part of the store it is
   found in (fruit & vegetables, dairy & eggs, frozen…), worked out by Claude
   together with its missing name, by the same sweep for older ones, and
-  changeable on the ingredients page, which filters by it. The page also shows
+  changeable on the ingredients page by pressing its icon; pills there filter by it. The page also shows
   the photo of each ingredient's preferred product.
 - **Timing**: a step can end with a wait (`[wait 12h]`, `[čekaj 30m]`) and a
   version can say how long before it is eaten or used it has to be ready

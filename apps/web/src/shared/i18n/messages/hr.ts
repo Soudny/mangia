@@ -157,6 +157,7 @@ export const hr: Messages = {
     allCategories: 'Sve kategorije',
     category: 'Kategorija',
     categoryOf: 'Kategorija: {name}',
+    changeCategory: 'Premjesti u drugu kategoriju',
     noneShown: 'Nijedna namirnica ne odgovara.',
     namePlaceholder: 'npr. gouda, bosiljak, žuti senf',
     nameHelp: 'Upiši vrstu namirnice, ne marku. Ispod ćeš vidjeti koje proizvode iz trgovina obuhvaća.',
